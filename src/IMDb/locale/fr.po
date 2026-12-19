@@ -748,3 +748,9 @@ msgstr "Voir"
 
 msgid "votes"
 msgstr "votes"
+
+msgid "Cast"
+msgstr "Distribution"
+
+msgid "Crew"
+msgstr "Équipe"

@@ -797,3 +797,9 @@ msgstr "Visualizza"
 
 msgid "votes"
 msgstr "voti"
+
+msgid "Cast"
+msgstr "Cast"
+
+msgid "Crew"
+msgstr "Troupe"

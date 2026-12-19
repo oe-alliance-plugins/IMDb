@@ -759,3 +759,9 @@ msgstr "Pokaż"
 
 msgid "votes"
 msgstr "głosów"
+
+msgid "Cast"
+msgstr "Obsada"
+
+msgid "Crew"
+msgstr "Ekipa"

@@ -749,3 +749,9 @@ msgstr "Bekijken"
 
 msgid "votes"
 msgstr "stemmen"
+
+msgid "Cast"
+msgstr "Cast"
+
+msgid "Crew"
+msgstr "Crew"

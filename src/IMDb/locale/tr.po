@@ -742,3 +742,9 @@ msgstr "Görüntüle"
 
 msgid "votes"
 msgstr "oy"
+
+msgid "Cast"
+msgstr "Oyuncular"
+
+msgid "Crew"
+msgstr "Ekip"

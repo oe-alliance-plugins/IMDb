@@ -287,6 +287,19 @@ def translationLanguage():
 SCROLL_LABELS = ("detailslabel", "castlabel", "extralabel")
 
 
+def personCard(credit, role, kind):
+	# One card of the cast & crew screen, from a principalCreditsV2 credit.
+	return {
+		"id": get(credit, ("name", "id")),
+		"caption": get(credit, ("name", "nameText", "text")),
+		"sub": role,
+		"thumb": get(credit, ("name", "primaryImage", "url")) or None,
+		"width": get(credit, ("name", "primaryImage", "width")),
+		"height": get(credit, ("name", "primaryImage", "height")),
+		"kind": kind,
+	}
+
+
 def refreshScrollLabel(label):
 	# Set the same text again so the ScrollLabel recomputes its pages for its now-visible area.
 	text = None
@@ -381,6 +394,7 @@ class IMDB(Screen, HelpableScreen):
 		self.originalName = ""
 		self.reviewsJSON = None
 		self.people = []
+		self.peopleCards = []
 		self.seriesInfo = None
 		self.seasonsTotal = 0
 		self.isClosed = False
@@ -915,6 +929,11 @@ query TitleStoryline {
           nameText {
             text
           }
+          primaryImage {
+            url
+            width
+            height
+          }
         }
       }
     }
@@ -1300,7 +1319,9 @@ query TitleReviewsRefine {
 		credits_by_cat = {}
 		crew_label = {}
 		crew_people = {}
+		crew_credits = {}
 		self.people = []  # (menu label, nameId, name) for the cast & crew list.
+		self.peopleCards = []  # Photo cards for the cast & crew screen.
 		self.seriesInfo = None
 		self.seasonsTotal = 0
 		crew = get(title, "crewV2", []) or []
@@ -1320,6 +1341,7 @@ query TitleReviewsRefine {
 			if cat:
 				credits_by_cat[cat] = ", ".join(get(name, ("name", "nameText", "text")) for name in credits)
 				crew_people[cat] = [(get(name, ("name", "nameText", "text")), get(name, ("name", "id"))) for name in credits]
+				crew_credits[cat] = [c for c in credits if get(c, ("name", "id"))]
 
 		for cat in ("director", "creator", "writer"):
 			if cat in credits_by_cat:
@@ -1327,6 +1349,8 @@ query TitleReviewsRefine {
 				for personName, personId in crew_people.get(cat, []):
 					if personId:
 						self.people.append(("%s  (%s)" % (personName, crew_label[cat]), personId, personName))
+				for credit in crew_credits.get(cat, []):
+					self.peopleCards.append(personCard(credit, crew_label[cat], "crew"))
 
 		# Episode of a series: remember the series, to open it from the menu.
 		seriesId = get(title, ("series", "series", "id"))
@@ -1415,12 +1439,15 @@ query TitleReviewsRefine {
 
 			Castlist = [_("Top cast") + ":"]
 			castPeople = []
+			castCards = []
 			for node in cast:
 				Castlist.append(character(node))
 				personId = get(node, ("name", "id"))
 				if personId:
 					castPeople.append((character(node), personId, get(node, ("name", "nameText", "text"))))
+					castCards.append(personCard(node, character(node).split(" " + _("as") + " ", 1)[1] if (" " + _("as") + " ") in character(node) else "", "cast"))
 			self.people = castPeople + self.people
+			self.peopleCards = castCards + self.peopleCards
 			self.castTxt = "\n ".join(Castlist)
 		else:
 			self.castTxt = _("No cast list found in the database.")
@@ -1705,6 +1732,10 @@ query TitleReviewsRefine {
 			self.showDetails()
 
 	def openPeople(self):
+		if self.peopleCards:
+			from .gallery import IMDbCastGrid  # Loaded only when the cast screen is opened.
+			self.session.open(IMDbCastGrid, self.eventName, self.peopleCards, self.imdbGraphQLHeaders())
+			return
 		if self.people:
 			self.session.openWithCallback(
 				self.peopleCallback,
@@ -1921,6 +1952,7 @@ query TitleReviewsRefine {
 		self.originalName = ""
 		self.reviewsJSON = None
 		self.people = []
+		self.peopleCards = []
 		self.seriesInfo = None
 		self.seasonsTotal = 0
 		self.json = self.posterurl = None

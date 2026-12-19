@@ -751,3 +751,9 @@ msgstr "Открыть"
 
 msgid "votes"
 msgstr "голосов"
+
+msgid "Cast"
+msgstr "Актёры"
+
+msgid "Crew"
+msgstr "Съёмочная группа"

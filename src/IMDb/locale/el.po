@@ -745,3 +745,9 @@ msgstr "Προβολή"
 
 msgid "votes"
 msgstr "ψήφοι"
+
+msgid "Cast"
+msgstr "Ηθοποιοί"
+
+msgid "Crew"
+msgstr "Συντελεστές"

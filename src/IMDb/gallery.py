@@ -13,38 +13,43 @@ from Screens.Screen import Screen
 
 from . import _
 from .extras import fetchInThread
-from .layout import C_BG, C_DIM, C_SEL, C_TEXT, fitUrl, pluginFile, screenSkin
+from .layout import C_BG, C_DIM, C_SEL, C_TEXT, fitUrl, imdbImageUrl, pluginFile, screenSkin
 from .ui import arrowActions, downloadPage, get, safeRemove
 
-COLS, ROWS = 3, 2
-CELLS = COLS * ROWS
-# Cell geometry on the 1920x1080 base (scaled by screenSkin).
-CELL_X, CELL_Y, CELL_W, CELL_H, GAP_X, GAP_Y = 80, 150, 585, 370, 0, 10
+# Grid geometry on the 1920x1080 base (scaled by screenSkin): columns, rows, origin, cell size, gaps,
+# caption lines under the image (0, 1 = title, 2 = title + smaller second line).
+GALLERY = {"cols": 3, "rows": 2, "x": 80, "y": 150, "w": 585, "h": 370, "gapX": 0, "gapY": 10, "lines": 0}
 
 
-def gridSkin(name, captions):
+def gridSkin(name, g):
 	body = []
-	imgH = CELL_H - 20 - (60 if captions else 0)
-	for i in range(CELLS):
-		x = CELL_X + (i % COLS) * (CELL_W + GAP_X)
-		y = CELL_Y + (i // COLS) * (CELL_H + GAP_Y)
-		body.append('<widget name="sel%d" position="%d,%d" size="%d,%d" backgroundColor="%s" zPosition="1" />' % (i, x, y, CELL_W, CELL_H, C_SEL))
-		body.append('<widget name="thumb%d" position="%d,%d" size="%d,%d" alphatest="on" zPosition="2" />' % (i, x + 10, y + 10, CELL_W - 20, imgH))
-		if captions:
-			body.append('<widget name="caption%d" position="%d,%d" size="%d,54" font="Regular;30" halign="center" valign="center" foregroundColor="%s" backgroundColor="%s" transparent="1" zPosition="3" />' % (i, x + 5, y + 10 + imgH + 4, CELL_W - 10, C_TEXT, C_BG))
+	textH = {0: 0, 1: 60, 2: 96}[g["lines"]]
+	imgH = g["h"] - 20 - textH
+	for i in range(g["cols"] * g["rows"]):
+		x = g["x"] + (i % g["cols"]) * (g["w"] + g["gapX"])
+		y = g["y"] + (i // g["cols"]) * (g["h"] + g["gapY"])
+		body.append('<widget name="sel%d" position="%d,%d" size="%d,%d" backgroundColor="%s" zPosition="1" />' % (i, x, y, g["w"], g["h"], C_SEL))
+		body.append('<widget name="thumb%d" position="%d,%d" size="%d,%d" alphatest="on" zPosition="2" />' % (i, x + 10, y + 10, g["w"] - 20, imgH))
+		if g["lines"]:
+			font = 30 if g["lines"] == 1 else 26
+			body.append('<widget name="caption%d" position="%d,%d" size="%d,%d" font="Regular;%d" halign="center" valign="center" foregroundColor="%s" backgroundColor="%s" transparent="1" zPosition="3" />' % (i, x + 5, y + 10 + imgH + 4, g["w"] - 10, 52 if g["lines"] == 1 else 38, font, C_TEXT, C_BG))
+		if g["lines"] == 2:
+			body.append('<widget name="sub%d" position="%d,%d" size="%d,40" font="Regular;22" halign="center" valign="top" foregroundColor="%s" backgroundColor="%s" transparent="1" zPosition="3" />' % (i, x + 5, y + 10 + imgH + 44, g["w"] - 10, C_DIM, C_BG))
 	body.append('<widget name="empty" position="80,440" size="1760,80" font="Regular;36" halign="center" valign="center" foregroundColor="%s" backgroundColor="%s" transparent="1" zPosition="3" />' % (C_DIM, C_BG))
 	return screenSkin(name, "\n".join(body), menu=False)
 
 
 class IMDbGrid(Screen, HelpableScreen):
-	# 3x2 thumbnail grid: arrows move, P+/P- change page, OK opens the selected item.
-	captions = False
+	# Thumbnail grid: arrows move, P+/P- change page, OK opens the selected item.
+	grid = GALLERY
 
 	def __init__(self, session, title):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
 		self.skinName = self.__class__.__name__
-		self.skin = gridSkin(self.__class__.__name__, self.captions)
+		self.cols, self.cells = self.grid["cols"], self.grid["cols"] * self.grid["rows"]
+		self.lines = self.grid["lines"]
+		self.skin = gridSkin(self.__class__.__name__, self.grid)
 		self.setTitle(title)
 		self.entries = []
 		self.index = 0
@@ -52,11 +57,13 @@ class IMDbGrid(Screen, HelpableScreen):
 		self.isClosed = False
 		self.loads = []
 		self.files = set()
-		for i in range(CELLS):
+		for i in range(self.cells):
 			self["sel%d" % i] = Label("")
 			self["thumb%d" % i] = Pixmap()
-			if self.captions:
+			if self.lines:
 				self["caption%d" % i] = Label("")
+			if self.lines == 2:
+				self["sub%d" % i] = Label("")
 			load = ePicLoad()
 			load.PictureData.get().append(lambda picInfo=None, i=i: self.paintCell(i))
 			self.loads.append(load)
@@ -76,10 +83,10 @@ class IMDbGrid(Screen, HelpableScreen):
 			"yellow": (self.yellow, _("Show posters")),
 			"blue": (self.blue, _("Show stills")),
 		}, -2)
-		self["actionsDir"] = arrowActions(self, {"up": lambda: self.moveCursor(-COLS), "down": lambda: self.moveCursor(COLS), "left": lambda: self.moveCursor(-1), "right": lambda: self.moveCursor(1)})
+		self["actionsDir"] = arrowActions(self, {"up": lambda: self.moveCursor(-self.cols), "down": lambda: self.moveCursor(self.cols), "left": lambda: self.moveCursor(-1), "right": lambda: self.moveCursor(1)})
 		self["actionsChannel"] = HelpableActionMap(self, "ChannelSelectBaseActions", {
-			"nextBouquet": (lambda: self.moveCursor(CELLS), _("Next page")),
-			"prevBouquet": (lambda: self.moveCursor(-CELLS), _("Previous page")),
+			"nextBouquet": (lambda: self.moveCursor(self.cells), _("Next page")),
+			"prevBouquet": (lambda: self.moveCursor(-self.cells), _("Previous page")),
 		}, -2)
 		self.onClose.append(self.cleanup)
 
@@ -110,9 +117,9 @@ class IMDbGrid(Screen, HelpableScreen):
 		self.refreshGrid()
 
 	def refreshGrid(self):
-		page = self.index // CELLS
-		for i in range(CELLS):
-			if i == self.index % CELLS and self.entries:
+		page = self.index // self.cells
+		for i in range(self.cells):
+			if i == self.index % self.cells and self.entries:
 				self["sel%d" % i].show()
 			else:
 				self["sel%d" % i].hide()
@@ -123,7 +130,7 @@ class IMDbGrid(Screen, HelpableScreen):
 
 	def updateStatus(self):
 		if self.entries:
-			pages = (len(self.entries) + CELLS - 1) // CELLS
+			pages = (len(self.entries) + self.cells - 1) // self.cells
 			self["statusbar"].setText("%s %d/%d  (%s %d/%d)" % (self.itemName(self.entries[self.index]), self.index + 1, len(self.entries), _("Page"), self.page + 1, pages))
 		else:
 			self["statusbar"].setText("")
@@ -133,20 +140,24 @@ class IMDbGrid(Screen, HelpableScreen):
 
 	def loadPage(self):
 		page = self.page
-		for i in range(CELLS):
-			n = page * CELLS + i
+		for i in range(self.cells):
+			n = page * self.cells + i
 			widget = self["thumb%d" % i]
 			if widget.instance:
 				widget.instance.setPixmap(None)
-			if self.captions:
+			if self.lines:
 				self["caption%d" % i].setText("")
+			if self.lines == 2:
+				self["sub%d" % i].setText("")
 			if n >= len(self.entries):
 				widget.hide()
 				continue
 			widget.show()
 			item = self.entries[n]
-			if self.captions:
+			if self.lines:
 				self["caption%d" % i].setText(item.get("caption") or "")
+			if self.lines == 2:
+				self["sub%d" % i].setText(item.get("sub") or "")
 			url = item.get("thumb")
 			if not url or not widget.instance:
 				self.decode(i, pluginFile("no_poster.png"))
@@ -154,8 +165,11 @@ class IMDbGrid(Screen, HelpableScreen):
 			size = widget.instance.size()
 			filename = "/tmp/imdb-grid-%d-%d.jpg" % (id(self) % 100000, i)
 			self.files.add(filename)
-			downloadPage(fitUrl(url, item.get("width"), item.get("height"), size.width(), size.height()), filename).addCallback(
+			downloadPage(self.thumbUrl(item, size.width(), size.height()), filename).addCallback(
 				self.gotThumb, i, page, filename).addErrback(lambda failure, i=i: self.decode(i, pluginFile("no_poster.png")))
+
+	def thumbUrl(self, item, width, height):
+		return fitUrl(item["thumb"], item.get("width"), item.get("height"), width, height)
 
 	def gotThumb(self, failed, cell, page, filename):
 		if self.isClosed or page != self.page:
@@ -309,7 +323,7 @@ class IMDbImageViewer(Screen, HelpableScreen):
 
 
 class IMDbVideoGallery(IMDbGrid):
-	captions = True
+	grid = dict(GALLERY, lines=1)
 
 	def __init__(self, session, titleId, titleName, headers, videos=None):
 		IMDbGrid.__init__(self, session, _("Video gallery") + ": " + titleName)
@@ -367,3 +381,49 @@ class IMDbVideoGallery(IMDbGrid):
 			ref = eServiceReference(4097, 0, item["url"])
 			ref.setName("%s - %s" % (self.titleName, item["caption"]))
 			self.session.open(IMDbPlayer, ref)
+
+
+class IMDbCastGrid(IMDbGrid):
+	# Cast & crew as photo cards: name and role under each photo. Yellow = cast, blue = crew, OK = person.
+	grid = {"cols": 6, "rows": 2, "x": 80, "y": 140, "w": 290, "h": 385, "gapX": 4, "gapY": 5, "lines": 2}
+
+	def __init__(self, session, titleName, people, headers):
+		IMDbGrid.__init__(self, session, _("Cast & crew") + ": " + titleName)
+		self.people = people  # [{"id", "caption" (name), "sub" (role), "thumb", "width", "height", "kind": "cast"/"crew"}]
+		self.headers = headers
+		self.kind = None
+		self["key_green"].setText(_("Details"))
+		self["key_yellow"].setText(_("Cast") if any(p["kind"] == "cast" for p in people) else "")
+		self["key_blue"].setText(_("Crew") if any(p["kind"] == "crew" for p in people) else "")
+		self.onLayoutFinish.append(self.start)
+
+	def start(self):
+		self.showKind(None)
+
+	def showKind(self, kind):
+		self.kind = kind
+		self.setItems([p for p in self.people if kind is None or p["kind"] == kind])
+
+	def yellow(self):
+		self.showKind(None if self.kind == "cast" else "cast")
+
+	def blue(self):
+		self.showKind(None if self.kind == "crew" else "crew")
+
+	def itemName(self, item):
+		return item.get("caption") or ""
+
+	def thumbUrl(self, item, width, height):
+		# Fill the card, cropping from the top so the face stays in the picture.
+		w, h = item.get("width"), item.get("height")
+		if w and h and float(w) / h < float(width) / height:
+			scaledH = int(round(float(h) * width / w))
+			base = item["thumb"].split("._V1_")[0] if "._V1_" in item["thumb"] else item["thumb"].rsplit(".", 1)[0]
+			return "%s._V1_QL75_UX%d_CR0,0,%d,%d_.jpg" % (base, width, width, min(height, scaledH))
+		return imdbImageUrl(item["thumb"], width, height, crop=(w, h))
+
+	def openItem(self):
+		if self.entries:
+			from .extras import IMDbPerson  # Loaded only when a person is opened.
+			person = self.entries[self.index]
+			self.session.open(IMDbPerson, person["id"], person["caption"], headers=self.headers)

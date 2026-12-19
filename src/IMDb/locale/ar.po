@@ -780,3 +780,9 @@ msgstr "عرض"
 
 msgid "votes"
 msgstr "صوتًا"
+
+msgid "Cast"
+msgstr "الممثلون"
+
+msgid "Crew"
+msgstr "فريق العمل"

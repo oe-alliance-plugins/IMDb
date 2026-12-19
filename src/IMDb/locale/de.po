@@ -751,3 +751,9 @@ msgstr "Ansehen"
 
 msgid "votes"
 msgstr "Stimmen"
+
+msgid "Cast"
+msgstr "Besetzung"
+
+msgid "Crew"
+msgstr "Stab"

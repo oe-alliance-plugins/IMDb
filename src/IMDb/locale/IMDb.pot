@@ -774,3 +774,9 @@ msgstr ""
 
 msgid "votes"
 msgstr ""
+
+msgid "Cast"
+msgstr ""
+
+msgid "Crew"
+msgstr ""
