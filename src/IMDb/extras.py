@@ -3,10 +3,9 @@
 # Every query comes with simpler fallbacks: IMDb's public GraphQL schema is not
 # documented, and one unknown field makes the whole query fail.
 from json import dumps, loads
-from re import sub
 from twisted.internet.threads import deferToThread
 
-from enigma import ePicLoad, getDesktop
+from enigma import ePicLoad
 
 from Components.ActionMap import HelpableActionMap
 from Components.Label import Label
@@ -18,26 +17,11 @@ from Screens.Screen import Screen
 from Tools.Directories import SCOPE_PLUGINS, resolveFilename
 
 from . import _
+from .layout import C_ACCENT, C_BG, C_DIM, C_SEL, C_TEXT, screenSkin
 from .ui import arrowActions, downloadPage, get, imdb_translate, listIndex, moveList, safeRemove, text2label, translationLanguage
 
-
-def scaleSkin(skin):
-	# The skins below are drawn for 1280x720: scale coordinates and fonts to the desktop (e.g. 1920x1080).
-	try:
-		factor = getDesktop(0).size().width() / 1280.0
-	except Exception:
-		factor = 1.0
-	if abs(factor - 1.0) < 0.01:
-		return skin
-
-	def scale(match):
-		values = []
-		for value in match.group(2).split(","):
-			value = value.strip()
-			values.append(str(int(round(int(value) * factor))) if value.isdigit() else value)
-		return '%s="%s"' % (match.group(1), ",".join(values))
-	skin = sub(r'(position|size)="([^"]+)"', scale, skin)
-	return sub(r'font="(\w+);(\d+)"', lambda m: 'font="%s;%d"' % (m.group(1), int(round(int(m.group(2)) * factor))), skin)
+# Selection list colours, shared by the person and episode screens.
+LIST = 'backgroundColor="%(bg)s" backgroundColorSelected="%(sel)s" foregroundColor="%(text)s" foregroundColorSelected="%(text)s" transparent="1"'
 
 
 def runQueries(queries, headers, accept):
@@ -84,15 +68,15 @@ PAGE = 8  # Rows per page jump with Left/Right and P+/P-.
 
 
 class IMDbText(Screen, HelpableScreen):
-	skin = """
-		<screen name="IMDbText" position="center,center" size="900,560" title="IMDb">
-			<widget name="text" position="10,10" size="880,540" font="Regular;20" />
-		</screen>"""
+
 
 	def __init__(self, session, title, text):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
-		self.skin = scaleSkin(IMDbText.skin)
+		self.skinName = "IMDbText"
+		self.skin = screenSkin("IMDbText", '<widget name="text" position="80,150" size="1760,765" font="Regular;32" foregroundColor="%s" backgroundColor="%s" transparent="1" zPosition="2" />' % (C_TEXT, C_BG), keys=("red",), menu=False)
+		self["key_red"] = Label(_("Close"))
+		self["statusbar"] = Label("")
 		self.setTitle(title)
 		self["text"] = ScrollLabel(text2label(text))
 		self["actionsOk"] = HelpableActionMap(self, "OkCancelActions", {
@@ -111,29 +95,21 @@ class IMDbText(Screen, HelpableScreen):
 		self["text"].pageDown()
 
 
-BUTTONS = """
-			<widget name="key_red" position="10,8" size="200,36" font="Regular;20" valign="center" halign="center" backgroundColor="#9f1313" foregroundColor="#ffffff" />
-			<widget name="key_green" position="220,8" size="200,36" font="Regular;20" valign="center" halign="center" backgroundColor="#1f771f" foregroundColor="#ffffff" />
-			<widget name="key_yellow" position="430,8" size="200,36" font="Regular;20" valign="center" halign="center" backgroundColor="#a08500" foregroundColor="#ffffff" />
-			<widget name="key_blue" position="640,8" size="200,36" font="Regular;20" valign="center" halign="center" backgroundColor="#18188b" foregroundColor="#ffffff" />"""
-
-
 class IMDbPerson(Screen, HelpableScreen):
-	skin = """
-		<screen name="IMDbPerson" position="center,center" size="900,580" title="IMDb">""" + BUTTONS + """
-			<widget name="photo" position="10,55" size="170,250" alphatest="on" />
-			<widget name="name" position="195,52" size="695,34" font="Regular;26" />
-			<widget name="details" position="195,90" size="695,85" font="Regular;18" foregroundColor="#cccccc" />
-			<widget name="bio" position="195,180" size="695,125" font="Regular;18" />
-			<widget name="knownlabel" position="10,312" size="880,26" font="Regular;20" foregroundColor="#f0b400" />
-			<widget name="list" position="10,342" size="880,200" scrollbarMode="showOnDemand" />
-			<widget name="statusbar" position="10,550" size="880,24" font="Regular;17" foregroundColor="#cccccc" />
-		</screen>"""
+
 
 	def __init__(self, session, nameId, nameText="", headers=None):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
-		self.skin = scaleSkin(IMDbPerson.skin)
+		self.skinName = "IMDbPerson"
+		self.skin = screenSkin("IMDbPerson", """
+	<widget name="photo" position="85,150" size="300,450" alphatest="on" zPosition="2" />
+	<widget name="name" position="420,145" size="1420,70" font="Regular;52" valign="center" foregroundColor="%(accent)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="details" position="420,222" size="1420,100" font="Regular;30" foregroundColor="%(dim)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="bio" position="420,330" size="1420,270" font="Regular;30" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="knownlabel" position="85,615" size="1760,46" font="Regular;34" valign="center" foregroundColor="%(accent)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="list" position="85,665" size="1760,250" font="Regular;30" itemHeight="50" scrollbarMode="showOnDemand" %(list)s zPosition="2" />
+""" % {"accent": C_ACCENT, "bg": C_BG, "dim": C_DIM, "text": C_TEXT, "list": LIST % {"bg": C_BG, "sel": C_SEL, "text": C_TEXT}}, menu=False)
 		self.nameId = nameId
 		self.nameText = nameText
 		self.headers = headers or {}
@@ -176,7 +152,7 @@ class IMDbPerson(Screen, HelpableScreen):
 		self.isClosed = True
 		safeRemove(self.photoFile)
 
-	def move(self, step):
+	def moveCursor(self, step):
 		index, how = moveList(self["list"], step, len(self.known))
 		# Position on success; on failure the reason, so a user report shows what went wrong.
 		if index is None:
@@ -185,16 +161,16 @@ class IMDbPerson(Screen, HelpableScreen):
 			self["statusbar"].setText("%d/%d" % (index + 1, len(self.known)))
 
 	def keyUp(self):
-		self.move(-1)
+		self.moveCursor(-1)
 
 	def keyDown(self):
-		self.move(1)
+		self.moveCursor(1)
 
 	def keyLeft(self):
-		self.move(-PAGE)
+		self.moveCursor(-PAGE)
 
 	def keyRight(self):
-		self.move(PAGE)
+		self.moveCursor(PAGE)
 
 	def download(self):
 		nid = dumps(self.nameId)
@@ -277,7 +253,7 @@ class IMDbPerson(Screen, HelpableScreen):
 		self["details"].setText(text2label("\n".join(details)))
 
 		self.bioText = bio or ""
-		self["bio"].setText(text2label(shorten(self.bioText, 330) or _("No biography available.")))
+		self["bio"].setText(text2label(shorten(self.bioText, 560) or _("No biography available.")))
 		self["key_green"].setText(_("Biography") if self.bioText else "")
 
 		self.known = []
@@ -310,7 +286,7 @@ class IMDbPerson(Screen, HelpableScreen):
 		# with the text alone counts as a non-selectable separator and the cursor can't move.
 		self["list"].setList([(x[0], x[1]) for x in self.known])
 		self["knownlabel"].setText(_("Known for") + (" (OK = " + _("details") + ")" if self.known else ": -"))
-		self["statusbar"].setText(_("Up/Down: titles - Left/Right: page - OK: details - Green: biography") if self.known else "")
+		self["statusbar"].setText("1/%d" % len(self.known) if self.known else "")
 
 		url = get(person, ("primaryImage", "url"))
 		if url:
@@ -344,18 +320,17 @@ class IMDbPerson(Screen, HelpableScreen):
 
 
 class IMDbEpisodes(Screen, HelpableScreen):
-	skin = """
-		<screen name="IMDbEpisodes" position="center,center" size="900,580" title="IMDb">""" + BUTTONS + """
-			<widget name="season" position="10,52" size="880,34" font="Regular;24" halign="center" />
-			<widget name="list" position="10,92" size="880,320" scrollbarMode="showOnDemand" />
-			<widget name="plot" position="10,420" size="880,125" font="Regular;18" />
-			<widget name="statusbar" position="10,550" size="880,24" font="Regular;17" foregroundColor="#cccccc" />
-		</screen>"""
+
 
 	def __init__(self, session, titleId, seriesName="", seasonsTotal=0, headers=None):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
-		self.skin = scaleSkin(IMDbEpisodes.skin)
+		self.skinName = "IMDbEpisodes"
+		self.skin = screenSkin("IMDbEpisodes", """
+	<widget name="season" position="80,140" size="1760,64" font="Regular;42" halign="center" valign="center" foregroundColor="%(accent)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="list" position="80,212" size="1760,480" font="Regular;32" itemHeight="60" scrollbarMode="showOnDemand" %(list)s zPosition="2" />
+	<widget name="plot" position="80,705" size="1760,210" font="Regular;30" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+""" % {"accent": C_ACCENT, "bg": C_BG, "text": C_TEXT, "list": LIST % {"bg": C_BG, "sel": C_SEL, "text": C_TEXT}}, menu=False)
 		self.titleId = titleId
 		self.seriesName = seriesName
 		self.headers = headers or {}
@@ -398,7 +373,7 @@ class IMDbEpisodes(Screen, HelpableScreen):
 	def markClosed(self):
 		self.isClosed = True
 
-	def move(self, step):
+	def moveCursor(self, step):
 		index, how = moveList(self["list"], step, len(self.episodes))
 		if index is None:
 			self["statusbar"].setText("%s %+d: %s" % (_("List did not move"), step, how)[:160])
@@ -407,10 +382,10 @@ class IMDbEpisodes(Screen, HelpableScreen):
 		self.showPlot()
 
 	def keyUp(self):
-		self.move(-1)
+		self.moveCursor(-1)
 
 	def keyDown(self):
-		self.move(1)
+		self.moveCursor(1)
 
 	def downloadSeasons(self):
 		query = """query { title(id: %s) {
@@ -529,14 +504,14 @@ class IMDbEpisodes(Screen, HelpableScreen):
 		self.plotFor = epId
 		plot = get(ep, ("plot", "plotText", "plainText")) if ep else ""
 		self.plotText = plot
-		self["plot"].setText(text2label(shorten(plot, 380)))
+		self["plot"].setText(text2label(shorten(plot, 600)))
 		lang = translationLanguage()
 		if plot and lang:
 			def show(translated, epId=get(ep, "id")):
 				cur = self.currentEpisode()
 				if not self.isClosed and cur and get(cur, "id") == epId:
 					self.plotText = translated
-					self["plot"].setText(text2label(shorten(translated, 380)))
+					self["plot"].setText(text2label(shorten(translated, 600)))
 			deferToThread(imdb_translate, plot, lang).addCallback(show)
 
 	def fullPlot(self):

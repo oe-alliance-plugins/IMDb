@@ -15,6 +15,9 @@ config.plugins.imdb.showlongmenuinfo = ConfigYesNo(default=False)
 config.plugins.imdb.showepisoderesults = ConfigYesNo(default=False)
 config.plugins.imdb.showepisodeinfo = ConfigYesNo(default=False)
 config.plugins.imdb.translate_texts = ConfigYesNo(default=False)
+config.plugins.imdb.fullscreen = ConfigYesNo(default=True)  # Plugin's own full-screen layout (HD/FHD/WQHD/UHD).
+config.plugins.imdb.backdrop = ConfigYesNo(default=True)  # Darkened still behind the details (needs Pillow).
+config.plugins.imdb.include_adult = ConfigYesNo(default=False)
 
 
 def eventinfo(session, eventName="", **kwargs):
