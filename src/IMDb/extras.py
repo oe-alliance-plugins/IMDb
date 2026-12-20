@@ -18,7 +18,7 @@ from Tools.Directories import SCOPE_PLUGINS, resolveFilename
 
 from . import _
 from .layout import C_ACCENT, C_BG, C_DIM, C_SEL, C_TEXT, screenSkin
-from .ui import downloadPage, get, imdb_translate, listIndex, moveList, safeRemove, text2label, translationLanguage
+from .ui import downloadPage, get, graphQLRequest, imdb_translate, listIndex, moveList, safeRemove, text2label, translationLanguage
 
 # Selection list colours, shared by the person and episode screens.
 LIST = 'backgroundColor="%(bg)s" backgroundColorSelected="%(sel)s" foregroundColor="%(text)s" foregroundColorSelected="%(text)s" transparent="1"'
@@ -27,10 +27,9 @@ LIST = 'backgroundColor="%(bg)s" backgroundColorSelected="%(sel)s" foregroundCol
 def runQueries(queries, headers, accept):
 	# Try each query in turn; return the first parsed answer that accept() likes (or None).
 	# Runs inside a worker thread, so blocking requests are fine here.
-	from requests import post as requestsPost
 	for query in queries:
 		try:
-			r = requestsPost("https://caching.graphql.imdb.com/", data=dumps({"query": query}), headers=headers, timeout=30.05)
+			r = graphQLRequest(query, headers)  # Same host fallback as the details page.
 			data = loads(r.content.decode("utf8"))
 		except Exception as e:
 			print("[IMDb] extras query failed:", str(e))
