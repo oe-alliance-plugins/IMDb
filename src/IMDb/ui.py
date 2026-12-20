@@ -138,9 +138,9 @@ def move_list(menu, step, count=None):
 		target = target % count if abs(step) == 1 else max(0, min(count - 1, target))
 	else:
 		target = None
-	names, oldNames, constant = LIST_METHODS.get(step, ((), (), None))
+	names, old_names, constant = LIST_METHODS.get(step, ((), (), None))
 	attempts = []
-	for name in names + oldNames:
+	for name in names + old_names:
 		attempts.append((name, lambda name=name: getattr(menu, name)()))
 	if constant:
 		attempts.append(("moveSelection(%s)" % constant, lambda: instance.moveSelection(getattr(instance, constant))))
@@ -167,19 +167,24 @@ def move_list(menu, step, count=None):
 ARROW_CONTEXTS = ["DirectionActions", "NavigationActions", "WizardActions"]
 
 
-def arrow_actions(screen, handlers, prio=-2, contexts=None):
+def cast_and_crew_text():
+	# One place for this label (used by the yellow key, the menu and the list title).
+	return _("Cast & crew")
+
+
+def arrow_actions(handlers, prio=-2, contexts=None):
 	from time import time
 	from Components.ActionMap import ActionMap
 	last = {"key": None, "time": 0.0}
 
 	def guarded(key, handler):
 		def call():
+			# ActionMap treats a None result as "handled", so the key stops here either way.
 			now = time()
 			if last["key"] == key and now - last["time"] < 0.08:
-				return 1  # Same press delivered by a second context.
+				return  # Same press delivered by a second context.
 			last["key"], last["time"] = key, now
 			handler()
-			return 1
 		return call
 	actions = {key: guarded(key, handler) for key, handler in handlers.items()}
 	return ActionMap(contexts or ARROW_CONTEXTS, actions, prio)
@@ -518,7 +523,7 @@ class IMDB(Screen, HelpableScreen):
 			"up": (self.pageUp, _("Page up")),
 		}, -1)
 		# The same Up/Down also from the contexts newer images use (see arrow_actions).
-		self["actionsNav"] = arrow_actions(self, {"up": self.pageUp, "down": self.pageDown}, prio=-1, contexts=ARROW_CONTEXTS[1:])
+		self["actionsNav"] = arrow_actions({"up": self.pageUp, "down": self.pageDown}, prio=-1, contexts=ARROW_CONTEXTS[1:])
 
 		self.onLayoutFinish.append(self.updateRichLayout)  # First layout pass, now that the widgets exist.
 		self.onLayoutFinish.append(self.getIMDB)
@@ -1644,7 +1649,7 @@ query TitleReviewsRefine {
 		self["detailslabel"].show()
 
 		if self.resultlist and self.Page == 0:
-			title, title_id, plot = self.currentResult() if self.rich else self["menu"].getCurrent()
+			title, title_id, _plot = self.currentResult() if self.rich else self["menu"].getCurrent()
 			self.downloadTitle(title, title_id)
 			self["menu"].hide()
 			self.resetLabels()
@@ -1729,7 +1734,7 @@ query TitleReviewsRefine {
 				self.showExtras(reviews=True)
 
 	def updateYellow(self):
-		self["key_yellow"].setText(_("Cast & crew") if self.Page == 1 and self.people else _("Details"))
+		self["key_yellow"].setText(cast_and_crew_text() if self.Page == 1 and self.people else _("Details"))
 
 	def yellowPressed(self):
 		if self.hideBigPoster():
@@ -1748,7 +1753,7 @@ query TitleReviewsRefine {
 			self.session.openWithCallback(
 				self.peopleCallback,
 				ChoiceBox,
-				title=_("Cast & crew") + ": " + self.eventName,
+				title=cast_and_crew_text() + ": " + self.eventName,
 				list=[(label, (person_id, name)) for label, person_id, name in self.people],
 			)
 
@@ -1777,7 +1782,7 @@ query TitleReviewsRefine {
 			if self.videos:
 				entries.append((_("Video gallery"), self.openVideos))
 			if self.people:
-				entries.append((_("Cast & crew"), self.openPeople))
+				entries.append((cast_and_crew_text(), self.openPeople))
 			if self.seasonsTotal:
 				entries.append((_("Seasons and episodes"), self.openEpisodes))
 			if self.seriesInfo:

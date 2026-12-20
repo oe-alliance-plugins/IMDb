@@ -16,6 +16,8 @@ from .extras import fetch_in_thread
 from .layout import C_BG, C_DIM, C_SEL, C_TEXT, fit_url, imdb_image_url, plugin_file, screen_skin
 from .ui import arrow_actions, downloadPage, get, safeRemove, stream_rank
 
+NO_IMAGE = "no_poster.png"  # Placeholder for missing or failed thumbnails.
+
 # Widget names of the grid cells (index appended).
 W_SEL, W_THUMB, W_CAPTION, W_SUB = "sel%d", "thumb%d", "caption%d", "sub%d"
 
@@ -50,7 +52,9 @@ class IMDbGrid(Screen, HelpableScreen):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
 		self.skinName = self.__class__.__name__
-		self.cols, self.cells = self.grid["cols"], self.grid["cols"] * self.grid["rows"]
+		# At least one column and one row, so page arithmetic never divides by zero.
+		self.cols = max(1, self.grid["cols"])
+		self.cells = self.cols * max(1, self.grid["rows"])
 		self.lines = self.grid["lines"]
 		self.skin = grid_skin(self.__class__.__name__, self.grid)
 		self.setTitle(title)
@@ -86,7 +90,7 @@ class IMDbGrid(Screen, HelpableScreen):
 			"yellow": (self.yellow, _("Show posters")),
 			"blue": (self.blue, _("Show stills")),
 		}, -2)
-		self["actionsDir"] = arrow_actions(self, {"up": lambda: self.moveCursor(-self.cols), "down": lambda: self.moveCursor(self.cols), "left": lambda: self.moveCursor(-1), "right": lambda: self.moveCursor(1)})
+		self["actionsDir"] = arrow_actions({"up": lambda: self.moveCursor(-self.cols), "down": lambda: self.moveCursor(self.cols), "left": lambda: self.moveCursor(-1), "right": lambda: self.moveCursor(1)})
 		self["actionsChannel"] = HelpableActionMap(self, "ChannelSelectBaseActions", {
 			"nextBouquet": (lambda: self.moveCursor(self.cells), _("Next page")),
 			"prevBouquet": (lambda: self.moveCursor(-self.cells), _("Previous page")),
@@ -166,13 +170,13 @@ class IMDbGrid(Screen, HelpableScreen):
 				self[W_SUB % i].setText(item.get("sub") or "")
 			url = item.get("thumb")
 			if not url or not widget.instance:
-				self.decode(i, plugin_file("no_poster.png"))
+				self.decode(i, plugin_file(NO_IMAGE))
 				continue
 			size = widget.instance.size()
 			filename = "/tmp/imdb-grid-%d-%d.jpg" % (id(self) % 100000, i)
 			self.files.add(filename)
 			downloadPage(self.thumbUrl(item, size.width(), size.height()), filename).addCallback(
-				self.gotThumb, i, page, filename).addErrback(lambda failure, i=i: self.decode(i, plugin_file("no_poster.png")))
+				self.gotThumb, i, page, filename).addErrback(lambda failure, i=i: self.decode(i, plugin_file(NO_IMAGE)))
 
 	def thumbUrl(self, item, width, height):
 		return fit_url(item["thumb"], item.get("width"), item.get("height"), width, height)
@@ -180,7 +184,7 @@ class IMDbGrid(Screen, HelpableScreen):
 	def gotThumb(self, failed, cell, page, filename):
 		if self.isClosed or page != self.page:
 			return
-		self.decode(cell, plugin_file("no_poster.png") if failed else filename)
+		self.decode(cell, plugin_file(NO_IMAGE) if failed else filename)
 
 	def decode(self, cell, filename):
 		widget = self[W_THUMB % cell]
@@ -289,7 +293,7 @@ class IMDbImageViewer(Screen, HelpableScreen):
 			"red": (self.close, _("Close")),
 			"green": (self.next, _("Next image")),
 		}, -2)
-		self["actionsDir"] = arrow_actions(self, {"left": self.prev, "right": self.next, "up": self.prev, "down": self.next})
+		self["actionsDir"] = arrow_actions({"left": self.prev, "right": self.next, "up": self.prev, "down": self.next})
 		self.onClose.append(self.cleanup)
 		self.onLayoutFinish.append(self.showImage)
 

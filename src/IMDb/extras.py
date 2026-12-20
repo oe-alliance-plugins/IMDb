@@ -86,7 +86,7 @@ class IMDbText(Screen, HelpableScreen):
 		self["actionsColor"] = HelpableActionMap(self, "ColorActions", {
 			"red": (self.close, _("Close")),
 		}, -1)
-		self["actionsDir"] = arrow_actions(self, {"up": self.pageUp, "down": self.pageDown, "left": self.pageUp, "right": self.pageDown})
+		self["actionsDir"] = arrow_actions({"up": self.pageUp, "down": self.pageDown, "left": self.pageUp, "right": self.pageDown})
 
 	def pageUp(self):
 		self["text"].pageUp()
@@ -140,7 +140,7 @@ class IMDbPerson(Screen, HelpableScreen):
 			"green": (self.showBio, _("Show the full biography")),
 		}, -2)
 		# Priority -2: these keys must reach this screen before anything else on the image.
-		self["actionsDir"] = arrow_actions(self, {"up": self.keyUp, "down": self.keyDown, "left": self.keyLeft, "right": self.keyRight})
+		self["actionsDir"] = arrow_actions({"up": self.keyUp, "down": self.keyDown, "left": self.keyLeft, "right": self.keyRight})
 		self["actionsChannel"] = HelpableActionMap(self, "ChannelSelectBaseActions", {
 			"nextBouquet": (self.keyLeft, _("Page up")),
 			"prevBouquet": (self.keyRight, _("Page down")),
@@ -364,7 +364,7 @@ class IMDbEpisodes(Screen, HelpableScreen):
 			"yellow": (self.nextSeason, self.nextText),
 			"blue": (self.fullPlot, _("Show the full plot of the selected episode")),
 		}, -2)
-		self["actionsDir"] = arrow_actions(self, {"up": self.keyUp, "down": self.keyDown, "left": self.prevSeason, "right": self.nextSeason})
+		self["actionsDir"] = arrow_actions({"up": self.keyUp, "down": self.keyDown, "left": self.prevSeason, "right": self.nextSeason})
 		self["actionsChannel"] = HelpableActionMap(self, "ChannelSelectBaseActions", {
 			"nextBouquet": (self.nextSeason, self.nextText),
 			"prevBouquet": (self.prevSeason, self.prevText),
