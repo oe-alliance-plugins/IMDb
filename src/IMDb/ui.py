@@ -4,11 +4,12 @@ from os import makedirs, remove
 from os.path import isdir, split, splitext
 from re import escape, sub
 from shutil import copy
+from threading import Lock
 from time import strftime, strptime
 from urllib.parse import quote_plus
 from twisted.internet.threads import deferToThread
 
-from enigma import ePicLoad, eServiceCenter, eServiceReference
+from enigma import ePicLoad, eServiceCenter, eServiceReference, eTimer
 
 from Components.ActionMap import HelpableActionMap
 from Components.Button import Button
@@ -32,6 +33,7 @@ from Screens.VirtualKeyBoard import VirtualKeyBoard
 from Tools.Directories import SCOPE_PLUGINS, fileExists, isPluginInstalled, resolveFilename
 
 from . import _, ngettext, __version__
+from .layout import stars, yearRange
 from .plugin import config
 
 
@@ -56,9 +58,14 @@ def savePage(response, filename):
 		return e
 
 
+def fetchToFile(url, filename, params, headers):
+	return savePage(IMDbNetwork.fetch(url, params, None, headers), filename)
+
+
 def downloadPage(url, filename, params=None, headers=None):
-	# Pass headers by name: positionally they ended up in the "data" argument.
-	return getPage(url, params=params, headers=headers).addCallback(savePage, filename)
+	# Download and write the file in a worker thread (backdrops are a few 100 KB: no disk I/O in the
+	# GUI thread). The result is None, or the exception when writing failed; HTTP errors fail.
+	return deferToThread(fetchToFile, url, filename, params, headers)
 
 
 def writeText(filename, text):
@@ -73,6 +80,7 @@ def writeText(filename, text):
 # first; when a host fails (no connection, timeout, HTTP 403/429/5xx, bot check), the
 # request is repeated on the next one, and the host that answered is tried first next time.
 GRAPHQL_HOSTS = ["https://caching.graphql.imdb.com/", "https://api.graphql.imdb.com/", "https://graphql.imdb.com/"]
+GRAPHQL_LOCK = Lock()
 
 
 class IMDbBlocked(Exception):
@@ -85,8 +93,10 @@ def graphQLRequest(query, headers=None):
 	# that answered; GraphQL errors in the body are left to the caller.
 	from requests import RequestException, post as requestsPost
 	data = dumps({"query": query})
+	with GRAPHQL_LOCK:
+		hosts = list(GRAPHQL_HOSTS)
 	error = None
-	for host in list(GRAPHQL_HOSTS):
+	for host in hosts:
 		try:
 			response = requestsPost(host, data=data, headers=headers or {}, timeout=20)
 		except RequestException as e:
@@ -98,9 +108,10 @@ def graphQLRequest(query, headers=None):
 		if response.status_code in (403, 429) or response.status_code >= 500:
 			error = RequestException("HTTP %d" % response.status_code)
 			continue
-		if host != GRAPHQL_HOSTS[0]:
-			GRAPHQL_HOSTS.remove(host)
-			GRAPHQL_HOSTS.insert(0, host)
+		with GRAPHQL_LOCK:  # Worker threads share the list: the host that answered goes first.
+			if host in GRAPHQL_HOSTS and host != GRAPHQL_HOSTS[0]:
+				GRAPHQL_HOSTS.remove(host)
+				GRAPHQL_HOSTS.insert(0, host)
 		return response
 	raise error
 
@@ -131,16 +142,22 @@ def suggestionSearch(term):
 		edges.append({"node": {"entity": {
 			"id": item["id"],
 			"titleText": {"text": item.get("l", "")},
-			"titleType": {"text": item.get("q", "")},
+			"titleType": {"id": item.get("qid", ""), "text": item.get("q", "")},
 			"releaseYear": {"year": item.get("y"), "endYear": int(years[1]) if len(years) > 1 and years[1].isdigit() else None},
 			"primaryImage": {"url": image.get("imageUrl"), "width": image.get("width"), "height": image.get("height")} if image.get("imageUrl") else None,
 		}}})
 	return edges
 
 
-def postGraphQL(query, operation_name=None, variables=None, headers=None):
-	# Keep the payload minimal and inline variables into the query string.
+def postGraphQL(query, headers=None):
+	# The query carries its values inline (no GraphQL variables); the request runs in a worker thread.
 	return deferToThread(graphQLRequest, query, headers)
+
+
+def bestPlaybackUrl(video):
+	# The video's stream: HLS before MP4 before the rest (WebM at the time of writing).
+	urls = [get(v, "url") for v in get(video, "playbackURLs", []) if get(v, "url")]
+	return sorted(urls, key=lambda u: 1 if ".m3u8" in u else 2 if ".mp4" in u else 3)[0] if urls else None
 
 
 def safeRemove(*names):
@@ -205,6 +222,8 @@ def get(json, path, default=""):
 		if key not in json:
 			return default
 		json = json[key]
+	if json is None:  # JSON null: IMDb sends it for many missing fields.
+		return default
 	if isinstance(json, str):
 		# It's possible UTF-8 has itself been converted to UTF-8
 		# (e.g. the storyline of "As You Want Me" / "Come mi vuoi",
@@ -220,27 +239,34 @@ def get(json, path, default=""):
 			pass
 	return json
 
-# High‑quality translation using Google Translate (no API key required)
-
-
 TRANSLATE_CHUNK = 4000  # Characters per request; longer texts are split on paragraph/sentence boundaries.
 _translateCache = {}
 
 
 def _splitForTranslation(text, limit=TRANSLATE_CHUNK):
+	# [(chunk, separator)]: the separator (line break or space) is put back after the translation,
+	# Google trims the chunks.
 	chunks = []
 	while len(text) > limit:
-		cut = max(text.rfind("\n", 0, limit), text.rfind(". ", 0, limit))
-		cut = cut + 1 if cut > 0 else limit
-		chunks.append(text[:cut])
-		text = text[cut:]
+		newline = text.rfind("\n", 0, limit)
+		sentence = text.rfind(". ", 0, limit)
+		if newline > 0 and newline >= sentence:
+			chunks.append((text[:newline], "\n"))
+			text = text[newline + 1:]
+		elif sentence > 0:
+			chunks.append((text[:sentence + 1], " "))
+			text = text[sentence + 2:]
+		else:
+			chunks.append((text[:limit], ""))
+			text = text[limit:]
 	if text:
-		chunks.append(text)
+		chunks.append((text, ""))
 	return chunks
 
 
 def imdb_translate(text, lang):
-	# Blocking: call it from a worker thread (deferToThread), never from the GUI thread.
+	# Google Translate (gtx client, no API key). Blocking: call it from a worker thread (deferToThread).
+	# Returns the original text when translating fails.
 	if not text or not lang or lang == "en":
 		return text
 	key = (lang, text)
@@ -249,7 +275,7 @@ def imdb_translate(text, lang):
 	try:
 		from requests import post as requestsPost  # Needed only when translating.
 		out = []
-		for chunk in _splitForTranslation(text):
+		for chunk, separator in _splitForTranslation(text):
 			# POST keeps long synopses and reviews out of the URL (GET failed with "URI too long").
 			r = requestsPost(
 				"https://translate.googleapis.com/translate_a/single",
@@ -259,8 +285,8 @@ def imdb_translate(text, lang):
 			)
 			r.raise_for_status()
 			# Google returns nested lists, extract the translated text
-			out.append("".join(part[0] for part in r.json()[0] if part and part[0]))
-		translated = "".join(out) or text
+			out.append("".join(part[0] for part in r.json()[0] if part and part[0]) + separator)
+		translated = "".join(out).strip() or text
 	except Exception as e:
 		print("[IMDb] translation failed:", str(e))
 		return text
@@ -329,6 +355,8 @@ def fullScreenSkin():
 
 class IMDB(Screen, HelpableScreen):
 	openScreens = 0
+	# enigma2 clears the instance dict when a screen closes: late callbacks then see this class value.
+	isClosed = True
 	skin = """
 		<screen name="IMDB" position="center,center" size="600,420">
 			<ePixmap pixmap="skin_default/buttons/red.png" position="0,0" zPosition="0" size="140,40" transparent="1" alphatest="on" />
@@ -383,11 +411,14 @@ class IMDB(Screen, HelpableScreen):
 		self.pendingTitleId = None
 		self.originalName = ""
 		self.reviewsJSON = None
+		self.reviewsPending = None  # Title id whose reviews are being downloaded.
 		self.people = []
 		self.peopleCards = []
 		self.seriesInfo = None
 		self.seasonsTotal = 0
 		self.isClosed = False
+		self.plotTimer = eTimer()
+		self.plotTimer.callback.append(self.translatePlot)
 		self.onClose.append(self.markClosed)
 		# The first IMDb screen keeps the usual /tmp/poster.jpg; screens opened on top of it
 		# (from a person or an episode) get their own files so they don't overwrite it.
@@ -557,17 +588,17 @@ class IMDB(Screen, HelpableScreen):
 
 	def markClosed(self):
 		self.isClosed = True
+		self.plotTimer.stop()
 		IMDB.openScreens = max(0, IMDB.openScreens - 1)
 		safeRemove(self.posterFile, self.posterBigFile)
 		if self.backdropFile:
-			safeRemove(self.backdropFile, self.backdropFile + ".src")
+			safeRemove(self.backdropFile)
 
 	def exit(self):
 		if self.hideBigPoster():
 			return
 
-		safeRemove(self.posterFile, self.posterBigFile)
-		if self.callbackNeeded:
+		if self.callbackNeeded:  # The poster files are removed in markClosed().
 			self.close([self.callbackData, self.callbackGenre])
 		else:
 			self.close()
@@ -608,10 +639,11 @@ class IMDB(Screen, HelpableScreen):
 		else:  # self.Page in (2, 3, 4):
 			self["extralabel"].pageDown()
 
-	def showMenu(self):
+	def showMenu(self, force=False):
+		# force: show the list also when Page is already 0 (a new search with several results).
 		self.hideBigPoster()
 
-		if self.Page != 0 and self.resultlist:
+		if (self.Page != 0 or force) and self.resultlist:
 			self["menu"].show()
 			self["stars"].hide()
 			self["starsbg"].hide()
@@ -673,6 +705,7 @@ query Search {
               text
             }
             titleType {
+              id
               text
             }
             releaseYear {
@@ -802,6 +835,7 @@ query TitleStoryline {
       text
     }
     titleType {
+      id
       text
     }
     releaseYear {
@@ -1208,13 +1242,13 @@ query TitleReviewsRefine {
 """ % title_id
 
 	def imdbGraphQLSearch(self):
-		return postGraphQL(self.searchQueryGraphQL(self.eventName), "Search", headers=self.imdbGraphQLHeaders())
+		return postGraphQL(self.searchQueryGraphQL(self.eventName), headers=self.imdbGraphQLHeaders())
 
 	def imdbGraphQLTitle(self, titleId, more=True):
-		return postGraphQL(self.storylineQueryGraphQL(titleId, more), "TitleStoryline", headers=self.imdbGraphQLHeaders())
+		return postGraphQL(self.storylineQueryGraphQL(titleId, more), headers=self.imdbGraphQLHeaders())
 
 	def imdbGraphQLReviews(self, titleId):
-		return postGraphQL(self.reviewsQueryGraphQL(titleId), "TitleReviews", headers=self.imdbGraphQLHeaders())
+		return postGraphQL(self.reviewsQueryGraphQL(titleId), headers=self.imdbGraphQLHeaders())
 
 	def downloadTitle(self, title, titleId, more=True):
 		self["statusbar"].setText(_("Re-Query IMDb: %s...") % (title or titleId))
@@ -1222,8 +1256,12 @@ query TitleReviewsRefine {
 		download = self.imdbGraphQLTitle(titleId, more)
 		download.addCallback(self.IMDBparse, titleId, more).addErrback(self.http_failed)
 
-	def gotReviews(self, response):
+	def gotReviews(self, response, titleId):
 		if self.isClosed:
+			return
+		if self.reviewsPending == titleId:
+			self.reviewsPending = None
+		if titleId != self.titleId:  # Another title was opened meanwhile.
 			return
 		self["statusbar"].setText(_("Parsing reviews..."))
 		self.reviewsJSON = response.content.decode("utf8")
@@ -1240,8 +1278,9 @@ query TitleReviewsRefine {
 			except Exception:
 				return date
 
-		for review in reviews:
-			review = review['node']
+		parsed = []
+		for edge in reviews:
+			review = edge['node']
 			try:
 				helpful = review['helpfulness']['upVotes']
 				total = helpful + review['helpfulness']['downVotes']
@@ -1251,7 +1290,7 @@ query TitleReviewsRefine {
 					helpful = ""
 			except Exception:
 				helpful = ""
-			self.reviews.append({
+			parsed.append({
 				'rating': get(review, 'authorRating'),
 				'title': get(review, ('summary', 'originalText')),
 				'author': get(review, ('author', 'username', 'text')),
@@ -1260,34 +1299,47 @@ query TitleReviewsRefine {
 				'review': get(review, ('text', 'originalText', 'plainText')),
 				'helpful': helpful
 			})
+		self.reviews = parsed
 		self["statusbar"].setText(_("IMDb Reviews parsed"))
 		self.showExtras(reviews=True)
 
 	def downloadReviews(self):
+		titleId = self.titleId
+		if self.reviewsPending == titleId:  # Key pressed again before the answer came.
+			return
+		self.reviewsPending = titleId
 		self["statusbar"].setText(_("Downloading reviews..."))
-		download = self.imdbGraphQLReviews(self.titleId)
-		download.addCallback(self.gotReviews).addErrback(self.http_failed)
+
+		def failed(failure):
+			if not self.isClosed and self.reviewsPending == titleId:
+				self.reviewsPending = None
+			self.http_failed(failure)
+		self.imdbGraphQLReviews(titleId).addCallbacks(self.gotReviews, failed, callbackArgs=(titleId,))
 
 	def IMDBparse(self, response, titleId=None, more=False):
 		if self.isClosed or (titleId and titleId != self.pendingTitleId):
 			return  # Screen closed, or the user has already picked another title: drop this stale answer.
 		self["statusbar"].setText(_("IMDb Re-Download completed"))
 		self.json = response.content.decode("utf8")
-		if self.json.startswith('{"errors') and more and titleId:
-			print("[IMDb] title query with the extra fields failed, retrying without:", graphQLError(response)[:300])
-			self.downloadTitle(self.eventName, titleId, more=False)
-			return
-		if self.json.startswith('{"errors'):
-			self["detailslabel"].setText(_("IMDb title failed!"))
-			self["statusbar"].setText(_("IMDb Download failed") + ": " + graphQLError(response)[:120])
-			print("[IMDb] error getting title", self.json[:1000])
-			return
-
 		try:
-			title = (loads(self.json).get("data") or {}).get("title") or {}
+			body = loads(self.json)
 		except Exception as e:
 			print("[IMDb] json parse failed:", str(e))
-			title = {}
+			body = {}
+		# IMDb may send field errors together with the title: only a missing title is a failure.
+		title = (body.get("data") or {}).get("title") or {}
+		error = get(body.get("errors"), "message")
+		if not title and error and more and titleId:
+			print("[IMDb] title query with the extra fields failed, retrying without:", error[:300])
+			self.downloadTitle(self.eventName, titleId, more=False)
+			return
+		if not title and error:
+			self["detailslabel"].setText(_("IMDb title failed!"))
+			self["statusbar"].setText(_("IMDb Download failed") + ": " + error[:120])
+			print("[IMDb] error getting title", self.json[:1000])
+			return
+		if error:
+			print("[IMDb] title query field errors:", error[:300])
 
 		if not title:
 			self["detailslabel"].setText(_("No details found."))
@@ -1303,9 +1355,9 @@ query TitleReviewsRefine {
 			def translateAll():
 				return {key: imdb_translate(text, lang) for key, text in texts.items()}
 
-			deferToThread(translateAll).addCallback(
-				lambda translated: self.showTitle(title, translated, titleId)
-			).addErrback(lambda failure: self.showTitle(title, {}, titleId))
+			deferToThread(translateAll).addCallbacks(
+				lambda translated: self.showTitle(title, translated, titleId),
+				lambda failure: self.showTitle(title, {}, titleId))  # Only a failed translation: showTitle() itself runs once.
 		else:
 			self.showTitle(title, {}, titleId)
 
@@ -1335,6 +1387,7 @@ query TitleReviewsRefine {
 
 		self.Page = 1
 		if self.backdropFile and self.imagesFor != get(title, "id"):
+			safeRemove(self.backdropFile)
 			self.backdropFile = None
 			if self["backdrop"].instance:
 				self["backdrop"].instance.setPixmap(None)
@@ -1379,7 +1432,7 @@ query TitleReviewsRefine {
 				cat = "creator"
 				crew_label[cat] = ngettext("Creator", "Creators", len(credits))
 			if cat:
-				credits_by_cat[cat] = ", ".join(get(name, ("name", "nameText", "text")) for name in credits)
+				credits_by_cat[cat] = ", ".join(get(name, ("name", "nameText", "text")) for name in credits if get(name, ("name", "nameText", "text")))
 				crew_people[cat] = [(get(name, ("name", "nameText", "text")), get(name, ("name", "id"))) for name in credits]
 				crew_credits[cat] = [c for c in credits if get(c, ("name", "id"))]
 
@@ -1460,9 +1513,9 @@ query TitleReviewsRefine {
 				char = get(credit, ("name", "nameText", "text"))
 				characters = get(credit, ("creditedRoles", "edges", "node", "characters", "edges"))
 				if characters:
-					char += " " + _("as") + " " + " / ".join(get(ch, ("node", "name")) for ch in characters)
-				# if credit["attributes"]:
-				#	char += " (%s)" % "; ".join(get(attr, "text") for attr in name["attributes"])
+					roles = " / ".join(get(ch, ("node", "name")) for ch in characters if get(ch, ("node", "name")))
+					if roles:
+						char += " " + _("as") + " " + roles
 				if config.plugins.imdb.showepisodeinfo.value:
 					eps = get(credit, ("episodeCredits", "total"))
 					years = get(credit, ("episodeCredits", "yearRange"))
@@ -1470,10 +1523,7 @@ query TitleReviewsRefine {
 						char += " [" + ngettext("{n} ep", "{n} eps", eps).format(n=eps)
 						year = get(years, "year")
 						if year:
-							char += ", %s" % year
-							endYear = get(years, "endYear")
-							if endYear:
-								char += "-" + str(endYear)
+							char += ", " + yearRange(year, get(years, "endYear"))
 						char += "]"
 				return char
 
@@ -1535,11 +1585,11 @@ query TitleReviewsRefine {
 			if summary_author:
 				summary += " \u2014" + summary_author
 		synopsis = tr("synopsis", get(title, ("synopses", "edges", "node", "plotText", "plainText")))
-		keywords = " | ".join(get(k, ("node", "text")) for k in get(title, ("storylineKeywords", "edges"), []))
+		keywords = " | ".join(get(k, ("node", "text")) for k in get(title, ("storylineKeywords", "edges"), []) if get(k, ("node", "text")))
 		tagline = get(title, ("taglines", "edges", "node", "text"))
 		cert = get(title, ("certificate", "rating"))
 		cert_reason = get(title, ("certificate", "ratingReason"))
-		if cert_reason:
+		if cert and cert_reason:
 			body = get(title, ("certificate", "ratingsBody", "id"))
 			if body:
 				cert_reason = body + ": " + cert_reason
@@ -1549,7 +1599,7 @@ query TitleReviewsRefine {
 		aspect = get(title, ("technicalSpecifications", "aspectRatios", "items", "aspectRatio"))
 		sound = " | ".join(get(s, "text") for s in get(title, ("technicalSpecifications", "soundMixes", "items"), []) if get(s, "text"))
 		locations = get(title, ("filmingLocations", "edges", "node", "text"))
-		companies = ", ".join(get(node, ("node", "company", "companyText", "text")) for node in get(title, ("production", "edges"), []) or [])
+		companies = ", ".join(get(node, ("node", "company", "companyText", "text")) for node in get(title, ("production", "edges"), []) if get(node, ("node", "company", "companyText", "text")))
 		trivia = tr("trivia", get(title, ("trivia", "edges", "node", "text", "plainText")))
 		goofs = tr("goofs", get(title, ("goofs", "edges", "node", "text", "plainText")))
 		quotes = tr("quotes", get(title, ("quotes", "edges", "node", "displayableArticle", "body", "plainText")))
@@ -1666,12 +1716,9 @@ query TitleReviewsRefine {
 				name = desc if desc and len(desc) < 70 and desc != name else typ
 			name = name or _("Video")
 			runtime = get(video, ("runtime", "value"), 0) or 0
-			# Prefer HLS to MP4 to whatever (WebM at time of writing).
-			playback = [v for v in get(video, "playbackURLs", []) or [] if get(v, "url")]
-			if not playback:
+			url = bestPlaybackUrl(video)
+			if not url:
 				continue
-			url = sorted(playback, key=lambda v:
-				1 if ".m3u8" in v["url"] else 2 if ".mp4" in v["url"] else 3)[0]["url"]
 			if self.eventName.lower() in name.lower():
 				videoTitle = name
 			else:
@@ -1707,7 +1754,10 @@ query TitleReviewsRefine {
 		self["detailslabel"].show()
 
 		if self.resultlist and self.Page == 0:
-			title, titleId, plot = self.currentResult() if self.rich else self["menu"].getCurrent()
+			cur = self.currentResult()
+			if not cur:
+				return
+			title, titleId = cur[:2]
 			self.downloadTitle(title, titleId)
 			self["menu"].hide()
 			self.resetLabels()
@@ -1856,7 +1906,7 @@ query TitleReviewsRefine {
 		))
 
 		if self.saving:
-			if self.savingpath is not None and self.titleId:
+			if self.titleId:
 				list.extend((
 					(_("Save current Details as .json for offline use"), self.saveJsonDetails),
 					(_("Save current Details as .txt"), self.saveTxtDetails),
@@ -1893,15 +1943,14 @@ query TitleReviewsRefine {
 
 	def saveJsonDetails(self):
 		try:
-			if self.savingpath is not None:
-				isave = self.savingpath + "-" + self.titleId
-				writeText(isave + ".json", self.json)
-				if self.reviewsJSON:
-					writeText(isave + "-reviews.json", self.reviewsJSON)
-				try:
-					copy(self.posterFile, isave + ".jpg")
-				except OSError:
-					pass
+			isave = self.savingpath + "-" + self.titleId
+			writeText(isave + ".json", self.json)
+			if self.reviewsJSON:
+				writeText(isave + "-reviews.json", self.reviewsJSON)
+			try:
+				copy(self.posterFile, isave + ".jpg")
+			except OSError:
+				pass
 			self["statusbar"].setText(_("IMDb save completed") + ": " + isave + ".json")
 		except Exception as e:
 			print('[IMDb] saveJsonDetails exception failure:', str(e))
@@ -1909,15 +1958,14 @@ query TitleReviewsRefine {
 
 	def saveTxtDetails(self, poster=False):
 		try:
-			if self.savingpath is not None:
-				getTXT = self.IMDBsavetxt(poster)
-				if getTXT is not None:
-					filename = self.savingpath + "-" + self.titleId + ".txt"
-					writeText(filename, getTXT)
-					self["statusbar"].setText(_("IMDb save completed") + ": " + filename)
-				else:
-					from Screens.MessageBox import MessageBox
-					self.session.open(MessageBox, (_('IMDb can not get Movie Information to write to .txt file!')), MessageBox.TYPE_INFO, 10)
+			getTXT = self.IMDBsavetxt(poster)
+			if getTXT is not None:
+				filename = self.savingpath + "-" + self.titleId + ".txt"
+				writeText(filename, getTXT)
+				self["statusbar"].setText(_("IMDb save completed") + ": " + filename)
+			else:
+				from Screens.MessageBox import MessageBox
+				self.session.open(MessageBox, (_('IMDb can not get Movie Information to write to .txt file!')), MessageBox.TYPE_INFO, 10)
 		except Exception as e:
 			print('[IMDb] saveTxtDetails exception failure:', str(e))
 			self["statusbar"].setText(_("IMDb save failed") + ": " + str(e))
@@ -2094,6 +2142,8 @@ query TitleReviewsRefine {
 		self.showResults(searchresults)
 
 	def searchFailed(self, failure):
+		if self.isClosed:
+			return
 		self.http_failed(failure)
 		self.searchSuggestions(self["statusbar"].getText())
 
@@ -2137,13 +2187,10 @@ query TitleReviewsRefine {
 						if titles[t] >= i:
 							titles[t] += 1
 				else:
-					title = get(series, ("titleText", "text"))
+					title = get(series, ("titleText", "text")) or sid
 					year = get(series, ("releaseYear", "year"))
 					if year:
-						year_text = str(year)
-						endYear = get(series, ("releaseYear", "endYear"))
-						if endYear:
-							year_text += "-%s" % endYear
+						year_text = yearRange(year, get(series, ("releaseYear", "endYear")))
 					country = get(series, ("countriesOfOrigin", "countries", "id"))
 					extras = []
 					if year:
@@ -2164,27 +2211,24 @@ query TitleReviewsRefine {
 				e = get(x, ("series", "episodeNumber", "episodeNumber"))
 				if e:
 					s = get(x, ("series", "episodeNumber", "seasonNumber"))
-					title += _("S%d E%d - ") % (s, e)
+					title += _("S%d E%d - ") % (s, e) if s else "E%d - " % e
 			else:
 				title = ""
 				i = len(self.resultlist)
-			title += get(x, ("titleText", "text"))
+			title += get(x, ("titleText", "text")) or get(x, "id")
 			baseTitle = title  # Before year/country are appended: the full-screen row shows them apart.
 			country = get(x, ("countriesOfOrigin", "countries", "id"))
 			year = get(x, ("releaseYear", "year"))
 			endYear = get(x, ("releaseYear", "endYear"))
 			if config.plugins.imdb.showlongmenuinfo.value:
 				typ = get(x, ("titleType", "text")) or ""
-				genres = "/".join(g["text"] for g in get(x, ("genres", "genres"), []))
+				genres = "/".join(get(g, "text") for g in get(x, ("genres", "genres"), []) if get(g, "text"))
 				runtime = get(x, ("runtime", "displayableProperty", "value", "plainText"))
 			else:
 				typ = genres = runtime = ""
 			extras = []
 			if year:
-				year_text = str(year)
-				if endYear:
-					year_text += "-%s" % endYear
-				extras.append(year_text)
+				extras.append(yearRange(year, endYear))
 			if country:
 				extras.append(country)
 			if runtime:
@@ -2200,7 +2244,8 @@ query TitleReviewsRefine {
 			# Everything the full-screen list row shows (type, year, rating, poster thumbnail...).
 			info = [get(x, ("titleType", "text"))]
 			if year:
-				info.append(str(year) + ("-%s" % endYear if endYear else ("\u2013" if get(x, ("titleType", "text")) in ("TV Series", "TV Mini Series") else "")))
+				running = not endYear and get(x, ("titleType", "id")) in ("tvSeries", "tvMiniSeries")  # The id: the text is localised.
+				info.append(yearRange(year, endYear) + ("\u2013" if running else ""))
 			info += [get(x, ("certificate", "rating")), get(x, ("runtime", "displayableProperty", "value", "plainText")),
 				", ".join(get(g, "text") for g in get(x, ("genres", "genres"), []) or [] if get(g, "text"))]
 			self.resultMeta[get(x, "id")] = {
@@ -2223,8 +2268,7 @@ query TitleReviewsRefine {
 		if Len == 1:
 			self.downloadTitle(self.resultlist[0][0], self.resultlist[0][1])
 		elif Len > 1:
-			self.Page = 1
-			self.showMenu()
+			self.showMenu(force=True)
 		else:
 			self["detailslabel"].setText(_("No IMDb match."))
 			self["statusbar"].setText(_("No IMDb match:") + ' ' + self.eventName)
@@ -2240,18 +2284,48 @@ query TitleReviewsRefine {
 		if self.rich:
 			self.richSearchPlot()
 			return
-		cur = self["menu"].getCurrent()
+		cur = self.currentResult()
 		if cur:
-			plot_text = cur[2]  # original text
-			self["statusbar"].setText(plot_text)
-			lang = translationLanguage()
-			if lang and plot_text:
-				# Translate in the background; show it only if the cursor is still on the same entry.
-				def showTranslated(translated, titleId=cur[1]):
-					current = self["menu"].getCurrent()
-					if not self.isClosed and self.Page == 0 and current and current[1] == titleId:
-						self["statusbar"].setText(translated)
-				deferToThread(imdb_translate, plot_text, lang).addCallback(showTranslated)
+			self["statusbar"].setText(cur[2] or "")  # The original; the translation follows.
+			self.startPlotTranslation()
+
+	def startPlotTranslation(self):
+		# Translate only once the cursor rests: every step used to start a request.
+		self.plotTimer.stop()
+		if translationLanguage():
+			self.plotTimer.start(400, True)
+
+	def translatePlot(self):
+		if self.isClosed or self.Page != 0:
+			return
+		cur = self.currentResult()
+		lang = translationLanguage()
+		if not cur or not lang:
+			return
+		titleId = cur[1]
+		if self.rich:
+			meta = self.resultMeta.get(titleId, {})
+			plot = meta.get("plot")
+			if not plot or meta.get("plotTranslated"):
+				return
+
+			def done(translated):
+				if translated and translated != plot:
+					meta["plotTranslated"] = translated
+					self.refreshResult(titleId)
+		else:
+			plot = cur[2]
+			if not plot:
+				return
+
+			def done(translated):
+				# Shown only if the cursor is still on the same entry.
+				if self.isClosed:
+					return
+				current = self.currentResult()
+				if self.Page == 0 and current and current[1] == titleId:
+					self["statusbar"].setText(translated)
+		deferToThread(imdb_translate, plot, lang).addCallbacks(done, lambda failure: print("[IMDb] plot translation:", failure.getErrorMessage()))
 
 	# ----- full-screen details -----
 	def fillFullScreen(self, title, genres_text, tagline, outline, summary):
@@ -2260,22 +2334,22 @@ query TitleReviewsRefine {
 		info = [get(title, ("titleType", "text"))]
 		year = get(title, ("releaseYear", "year"))
 		if year:
-			endYear = get(title, ("releaseYear", "endYear"))
-			info.append(str(year) + ("-%s" % endYear if endYear else ""))
+			info.append(yearRange(year, get(title, ("releaseYear", "endYear"))))
 		info += [get(title, ("certificate", "rating")), get(title, ("runtime", "displayableProperty", "value", "plainText")), genres_text.replace(" | ", ", ")]
 		self["infoline"].setText(text2label(" \u2022 ".join(x for x in info if x)))
 		rating = get(title, ("ratingsSummary", "aggregateRating"))
 		self.hasRating = bool(rating)
 		if rating:
 			votes = formatVotes(get(title, ("ratingsSummary", "voteCount")))
-			self["ratinglabel"].setText(_("User rating") + ": %.1f/10" % rating + (" (%s %s)" % (votes, _("votes")) if votes else ""))
+			if self.rich:  # The skin's own IMDB screen keeps its short rating label.
+				self["ratinglabel"].setText(_("User rating") + ": %.1f/10" % rating + (" (%s %s)" % (votes, _("votes")) if votes else ""))
 			self["ringtext"].setText("%.1f" % rating)
 			if self.nativeRing:
 				if self["ring"].instance:
 					from enigma import gRGB
 					self["ring"].instance.setForegroundColor(gRGB(*ringColour(rating)))
-				self["ring"].setValue(int(round(rating * 10)))
-			elif self["ring"].instance:
+				self["ring"].setValue(round(rating * 10))
+			elif self["ring"].instance and self["ring"].instance.size().width() > 0:  # Skins without the ring give it no size.
 				size = self["ring"].instance.size().width()
 				titleId = self.titleId
 
@@ -2302,56 +2376,54 @@ query TitleReviewsRefine {
 		if self.imagesFor == titleId and self.images is not None:
 			callback(self.images)
 			return
-		from .extras import fetchInThread
-		tid = dumps(titleId)
-		node = "url width height%s"
-		queries = ["""query { title(id: %s) { images(first: %d) { total edges { node { %s } } } } }""" % (tid, first, node % extra)
-			for first, extra in ((250, " caption { plainText }"), (100, ""))]
-
-		def accept(data):
-			edges = get(data, ("title", "images", "edges"), []) or []
-			images = []
-			for edge in edges:
-				n = get(edge, "node", {})
-				if get(n, "url") and get(n, "width") and get(n, "height"):
-					images.append({"url": n["url"], "width": n["width"], "height": n["height"], "caption": get(n, ("caption", "plainText"))})
-			return images or None
+		from .extras import fetchTitleImages
 
 		def done(images):
 			if self.isClosed or self.titleId != titleId:
 				return
-			self.images, self.imagesFor = images or [], titleId
-			callback(self.images)
-		fetchInThread(queries, self.imdbGraphQLHeaders(), accept).addCallback(done)
+			if images:  # Kept only when something came: the gallery asks again otherwise.
+				self.images, self.imagesFor = images, titleId
+			callback(images or [])
+		fetchTitleImages(titleId, self.imdbGraphQLHeaders()).addCallback(done)
 
 	def showBackdrop(self, images):
 		# First wide still, darkened (needs Pillow) and drawn behind the details.
-		from .layout import darkenImage, imdbImageUrl
+		from .layout import darkenImage, decodeInto, imdbImageUrl
 		wide = [i for i in images if i["width"] >= i["height"] * 1.3]
 		if not wide or not self["backdrop"].instance:
 			return
 		size = self["backdrop"].instance.size()
 		w, h = size.width(), size.height()
 		image = wide[0]
-		target = "/tmp/imdb-backdrop-%d.jpg" % self.depth  # Per nesting level, like the poster files.
 		titleId = self.titleId
+		target = "/tmp/imdb-backdrop-%d-%s.jpg" % (self.depth, titleId)  # Per nesting level and title.
+
+		def current():
+			return not self.isClosed and self.titleId == titleId
 
 		def downloaded(failed):
-			if failed or self.isClosed or self.titleId != titleId:
+			if failed or not current():
+				safeRemove(target + ".src")
 				return
-			deferToThread(darkenImage, target + ".src", target).addCallback(darkened)
+			deferToThread(darkenImage, target + ".src", target).addBoth(darkened)
 
 		def darkened(ok):
 			safeRemove(target + ".src")
-			if ok and not self.isClosed and self.titleId == titleId:
-				self.backdropFile = target
-				self.backdropLoad.setPara((w, h, 1, 1, False, 1, "#00000000"))
-				self.backdropLoad.startDecode(target)
-		downloadPage(imdbImageUrl(image["url"], w, h, crop=(image["width"], image["height"])), target + ".src").addCallback(downloaded).addErrback(lambda failure: None)
+			if ok is not True or not current():  # Failed, closed or another title meanwhile.
+				safeRemove(target)
+				return
+			if self.backdropFile and self.backdropFile != target:
+				safeRemove(self.backdropFile)
+			self.backdropFile = target
+			if self["backdrop"].instance:
+				decodeInto(self.backdropLoad, self["backdrop"], target)
+		downloadPage(imdbImageUrl(image["url"], w, h, crop=(image["width"], image["height"])), target + ".src").addBoth(downloaded)
 
 	def paintBackdrop(self, picInfo=None):
+		if self.isClosed:
+			return
 		ptr = self.backdropLoad.getData()
-		if ptr is not None and self["backdrop"].instance and not self.isClosed:
+		if ptr is not None and self["backdrop"].instance:
 			self["backdrop"].instance.setPixmap(ptr)
 			self.updateRichLayout()
 			# ScrollLabels may not take the skin's zPosition for their container: redraw the visible
@@ -2384,7 +2456,8 @@ query TitleReviewsRefine {
 	def resultEntry(self, entry):
 		from enigma import RT_HALIGN_LEFT, RT_HALIGN_RIGHT, RT_VALIGN_CENTER, RT_VALIGN_TOP, RT_WRAP
 		from Components.MultiContent import MultiContentEntryPixmapAlphaBlend, MultiContentEntryText
-		from .layout import formatVotes, s
+		from .layout import formatVotes, scaler
+		s = scaler()
 		titleId = entry[1]
 		meta = self.resultMeta.get(titleId, {})
 		name = meta.get("name") or entry[0]
@@ -2398,7 +2471,7 @@ query TitleReviewsRefine {
 		rating = meta.get("rating")
 		ratingText = ""
 		if rating:
-			ratingText = "\u2605 %.1f" % rating
+			ratingText = stars(rating)
 			votes = formatVotes(meta.get("votes"))
 			if votes:
 				ratingText += " (%s)" % votes
@@ -2440,24 +2513,27 @@ query TitleReviewsRefine {
 			if meta.get("image"):
 				queue.append((imdbImageUrl(meta["image"], w, h, crop=meta.get("imageSize")), titleId))
 		self.thumbQueue = queue  # A new search replaces the list; downloads of the old one stop.
-		for i in range(self.THUMB_DOWNLOADS):
+		self.thumbSearch = getattr(self, "thumbSearch", 0) + 1  # Part of the file names: no two writers on one file.
+		for _download in range(self.THUMB_DOWNLOADS):
 			self.nextThumb(queue)
 
 	def nextThumb(self, queue):
 		if self.isClosed or queue is not self.thumbQueue or not queue:
 			return
 		url, titleId = queue.pop(0)
-		filename = "/tmp/imdb-thumb-%s.jpg" % titleId
-		download = downloadPage(url, filename).addCallback(self.gotThumb, titleId, filename)
-		download.addErrback(lambda failure: None).addBoth(lambda result: self.nextThumb(queue))
+		filename = "/tmp/imdb-thumb-%d-%d-%s.jpg" % (self.depth, self.thumbSearch, titleId)
+		downloadPage(url, filename).addBoth(self.gotThumb, titleId, filename, queue).addBoth(lambda result: self.nextThumb(queue))
 
-	def gotThumb(self, failed, titleId, filename):
-		if failed or self.isClosed:
+	def gotThumb(self, failed, titleId, filename, queue):
+		# Callback and errback (failed is then the Failure).
+		if failed or self.isClosed or queue is not self.thumbQueue:
 			safeRemove(filename)
 			return
 		from .layout import loadPixmap
-		pixmap = loadPixmap(filename)
-		safeRemove(filename)
+		try:
+			pixmap = loadPixmap(filename)
+		finally:
+			safeRemove(filename)
 		if pixmap:
 			self.thumbs[titleId] = pixmap
 			self.refreshResult(titleId)
@@ -2467,18 +2543,11 @@ query TitleReviewsRefine {
 		if index is None or not self.resultlist:
 			return
 		self["statusbar"].setText(_("Result %d/%d") % (index + 1, len(self.resultlist)))
-		cur = self.currentResult()
-		lang = translationLanguage()
-		meta = self.resultMeta.get(cur[1], {}) if cur else {}
-		plot = meta.get("plot")
-		if lang and plot and not meta.get("plotTranslated"):
-			def done(translated, titleId=cur[1]):
-				if translated and translated != plot:
-					meta["plotTranslated"] = translated
-					self.refreshResult(titleId)
-			deferToThread(imdb_translate, plot, lang).addCallback(done)
+		self.startPlotTranslation()
 
 	def http_failed(self, failure):
+		if self.isClosed:
+			return
 		from requests import ConnectionError, RequestException, Timeout  # The worker has loaded requests before reporting a request failure.
 		text = _("IMDb Download failed")
 		if isinstance(failure.value, IMDbBlocked):
@@ -2492,24 +2561,26 @@ query TitleReviewsRefine {
 				text = _("IMDB Exception")
 			error_message = failure.getErrorMessage()
 		text += ": " + error_message
-		# print("[IMDB]", text)
-		self["statusbar"].setText(text)
-		return failure
+		print("[IMDb]", text)
+		self["statusbar"].setText(text)  # Handled here: the error is not passed on to the Deferred.
 
 	def IMDBPoster(self, failed, big=False):
 		if self.isClosed or not self["poster"].instance:
 			return
-		self["statusbar"].setText(_("IMDb Details parsed"))
+		from .layout import decodeInto
+		# Keep the trailer hint of the full-screen layout (the poster comes after it).
+		self["statusbar"].setText(_("Details loaded. OK = play the trailer") if self.rich and self.videos and not big else _("IMDb Details parsed"))
 		if failed:
 			filename = resolveFilename(SCOPE_PLUGINS, "Extensions/IMDb/no_poster.png")
 		else:
-			filename = big and self.posterBigFile or self.posterFile
-		self.picload.setPara((self["poster"].instance.size().width(), self["poster"].instance.size().height(), 1, 1, False, 1, "#00000000"))
-		self.picload.startDecode(filename)
+			filename = self.posterBigFile if big else self.posterFile
+		decodeInto(self.picload, self["poster"], filename)
 
 	def paintPosterPixmapCB(self, picInfo=None):
+		if self.isClosed:
+			return
 		ptr = self.picload.getData()
-		if ptr is not None:
+		if ptr is not None and self["poster"].instance:
 			self["poster"].instance.setPixmap(ptr)
 
 	def bigPoster(self):
@@ -2527,6 +2598,8 @@ query TitleReviewsRefine {
 		download.addCallback(self.IMDBPosterBig).addErrback(self.http_failed)
 
 	def IMDBPosterBig(self, failed=None):
+		if self.isClosed:
+			return
 		if failed:
 			self["statusbar"].setText(str(failed))
 			return

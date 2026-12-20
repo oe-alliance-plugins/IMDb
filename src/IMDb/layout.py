@@ -30,11 +30,17 @@ def factor():
 
 def s(value):
 	# Scale one 1920-based length to the desktop.
-	return int(round(value * factor()))
+	return round(value * factor())
 
 
-def scaleSkin(skin, base=BASE_WIDTH):
-	f = factor() * BASE_WIDTH / base
+def scaler():
+	# s() with the factor read once: for code that scales many values in a row (list entries).
+	f = factor()
+	return lambda value: round(value * f)
+
+
+def scaleSkin(skin):
+	f = factor()
 	if abs(f - 1.0) < 0.01:
 		return skin
 
@@ -42,10 +48,10 @@ def scaleSkin(skin, base=BASE_WIDTH):
 		values = []
 		for value in match.group(2).split(","):
 			value = value.strip()
-			values.append(str(int(round(int(value) * f))) if value.lstrip("-").isdigit() else value)
+			values.append(str(round(int(value) * f)) if value.lstrip("-").isdigit() else value)
 		return '%s="%s"' % (match.group(1), ",".join(values))
 	skin = sub(r'\b(position|size|itemHeight|scrollbarWidth|borderWidth|scrollbarSliderBorderWidth|ringWidth)="([^"]+)"', scaleValues, skin)
-	return sub(r'font="(\w+);(\d+)"', lambda m: 'font="%s;%d"' % (m.group(1), max(10, int(round(int(m.group(2)) * f)))), skin)
+	return sub(r'font="(\w+);(\d+)"', lambda m: 'font="%s;%d"' % (m.group(1), max(10, round(int(m.group(2)) * f))), skin)
 
 
 def screenSkin(name, body, keys=("red", "green", "yellow", "blue"), menu=True, subtitle=True):
@@ -107,7 +113,7 @@ def ringImage(rating, size):
 	# round ends over a faint track) into a PNG and return its path; cached in /tmp per size and
 	# 0.1 rating step (IMDb ratings have one decimal, so the colour matches ringColour(rating)).
 	from math import atan2, cos, pi, sin, sqrt
-	from os import replace
+	from os import remove, replace
 	from threading import get_ident
 	pct = round(max(0.0, min(10.0, float(rating or 0))) * 10)
 	path = "/tmp/imdb-ring-%d-%03d.png" % (size, pct)
@@ -143,9 +149,23 @@ def ringImage(rating, size):
 			row += (round((r * arc + 255 * track) / alpha), round((g * arc + 255 * track) / alpha), round((b * arc + 255 * track) / alpha), round(255 * alpha))
 		rows.append(row)
 	temp = "%s.%d.tmp" % (path, get_ident())  # Never leave a half-written file under the cached name.
-	writePng(temp, size, size, rows)
-	replace(temp, path)
+	try:
+		writePng(temp, size, size, rows)
+		replace(temp, path)
+	except Exception:
+		if isfile(temp):
+			remove(temp)
+		raise
 	return path
+
+
+def yearRange(year, endYear):
+	# "2008" or "2008-2013" (a series that ended in its first year shows one year).
+	return "%s-%s" % (year, endYear) if endYear and endYear != year else str(year)
+
+
+def stars(rating):
+	return "\u2605 %.1f" % rating
 
 
 def formatVotes(n):
@@ -153,29 +173,31 @@ def formatVotes(n):
 		n = int(n)
 	except Exception:
 		return ""
-	if n >= 1000000:
+	if n >= 999950:  # From here "%.1fK" would round up to "1000.0K".
 		return "%.1fM" % (n / 1000000.0)
 	if n >= 1000:
 		return "%.1fK" % (n / 1000.0)
 	return str(n)
 
 
-def imdbImageUrl(url, width=None, height=None, crop=None):
+def imdbImageUrl(url, width=None, height=None, crop=None, top=False):
 	# Ask Amazon's image service for the size we need (much smaller downloads than the original).
-	# crop=(srcWidth, srcHeight) fills width x height exactly, cutting the overflow in the middle.
+	# crop=(srcWidth, srcHeight) fills width x height exactly, cutting the overflow in the middle
+	# (top=True: a taller image keeps its top, so faces stay in the picture).
 	if not url:
 		return url
 	if "._V1_" in url:
 		base = url.split("._V1_")[0]
 	else:
-		base = url.rsplit(".", 1)[0]
+		head, slash, name = url.rpartition("/")  # Drop an extension of the file name only, never a dot of the host.
+		base = head + slash + name.rsplit(".", 1)[0]
 	if crop and width and height and crop[0] and crop[1]:
 		srcW, srcH = float(crop[0]), float(crop[1])
 		if srcW / srcH > float(width) / height:  # Wider than the box: fit the height, crop the sides.
-			scaledW = int(round(srcW * height / srcH))
+			scaledW = round(srcW * height / srcH)
 			return "%s._V1_QL75_UY%d_CR%d,0,%d,%d_.jpg" % (base, height, max(0, (scaledW - width) // 2), width, height)
-		scaledH = int(round(srcH * width / srcW))
-		return "%s._V1_QL75_UX%d_CR0,%d,%d,%d_.jpg" % (base, width, max(0, (scaledH - height) // 2), width, height)
+		scaledH = round(srcH * width / srcW)
+		return "%s._V1_QL75_UX%d_CR0,%d,%d,%d_.jpg" % (base, width, 0 if top else max(0, (scaledH - height) // 2), width, height)
 	if width:
 		return "%s._V1_QL75_UX%d_.jpg" % (base, width)
 	if height:
@@ -188,6 +210,51 @@ def fitUrl(url, srcWidth, srcHeight, boxWidth, boxHeight):
 	if srcWidth and srcHeight and float(srcWidth) / srcHeight > float(boxWidth) / boxHeight:
 		return imdbImageUrl(url, width=boxWidth)
 	return imdbImageUrl(url, height=boxHeight)
+
+
+_decodeRetries = {}  # id(ePicLoad) -> eTimer of a pending retry (kept alive here).
+
+
+def oneMissingPixel(filename, width, height):
+	# ePicLoad fills the border around a fitted picture only from a border of two pixels on: when
+	# the picture ends up one pixel narrower or lower than the widget, that column or row shows
+	# garbage. Such a picture is stretched by the pixel instead. Needs Pillow (reads the header only).
+	try:
+		from PIL import Image
+		with Image.open(filename) as image:
+			srcW, srcH = image.size
+	except Exception:
+		return False
+	if srcW <= 0 or srcH <= 0:
+		return False
+	if srcH * width <= height * srcW:  # The same sums as ePicLoad's resizePic().
+		fitW, fitH = width, srcH * width // srcW
+	else:
+		fitW, fitH = srcW * height // srcH, height
+	return 1 in (width - fitW, height - fitH)
+
+
+def decodeInto(load, widget, filename, tries=20):
+	# Decode a picture for a Pixmap widget, fitted to its size (aspect kept); the ePicLoad's
+	# PictureData callback sets the result.
+	if not widget.instance:
+		return
+	size = widget.instance.size()
+	# An odd pixmap width or height left a row or column of garbage pixels on the edge (Vu+ Uno 4K SE,
+	# HD skin): decode into the even size below, the widget keeps the pixel transparent.
+	width, height = size.width() & ~1, size.height() & ~1
+	keepAspect = 0 if oneMissingPixel(filename, width, height) else 1
+	load.setPara((width, height, 1, keepAspect, False, 1, "#00000000"))
+	if load.startDecode(filename) and tries:
+		# 1: still decoding the previous picture (ePicLoad then drops both: the running one's callback
+		# and this request) or an unknown format. Try again shortly, a limited number of times.
+		from enigma import eTimer
+		timer = eTimer()
+		timer.callback.append(lambda: decodeInto(load, widget, filename, tries - 1))
+		timer.start(50, True)
+		_decodeRetries[id(load)] = timer
+	else:
+		_decodeRetries.pop(id(load), None)
 
 
 def loadPixmap(path):
@@ -215,7 +282,8 @@ def darkenImage(src, dst, brightness=0.35):
 	except Exception:
 		return False
 	try:
-		img = Image.open(src).convert("RGB")
+		with Image.open(src) as im:  # Closes the source file at once.
+			img = im.convert("RGB")
 		ImageEnhance.Brightness(img).enhance(brightness).save(dst, "JPEG", quality=85)
 		return True
 	except Exception as e:

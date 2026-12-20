@@ -5,7 +5,7 @@
 from json import dumps, loads
 from twisted.internet.threads import deferToThread
 
-from enigma import ePicLoad
+from enigma import ePicLoad, eTimer
 
 from Components.ActionMap import HelpableActionMap
 from Components.Label import Label
@@ -14,11 +14,10 @@ from Components.Pixmap import Pixmap
 from Components.ScrollLabel import ScrollLabel
 from Screens.HelpMenu import HelpableScreen
 from Screens.Screen import Screen
-from Tools.Directories import SCOPE_PLUGINS, resolveFilename
 
 from . import _
-from .layout import C_ACCENT, C_BG, C_DIM, C_SEL, C_TEXT, screenSkin
-from .ui import downloadPage, get, graphQLRequest, imdb_translate, listIndex, moveList, safeRemove, text2label, translationLanguage
+from .layout import C_ACCENT, C_BG, C_DIM, C_SEL, C_TEXT, decodeInto, imdbImageUrl, pluginFile, screenSkin, stars, yearRange
+from .ui import IMDB, downloadPage, get, graphQLRequest, imdb_translate, listIndex, moveList, safeRemove, text2label, translationLanguage
 
 # Selection list colours, shared by the person and episode screens.
 LIST = 'backgroundColor="%(bg)s" backgroundColorSelected="%(sel)s" foregroundColor="%(text)s" foregroundColorSelected="%(text)s" transparent="1"'
@@ -50,6 +49,22 @@ def fetchInThread(queries, headers, accept):
 	return deferToThread(runQueries, queries, headers, accept).addErrback(failed)
 
 
+def fetchTitleImages(titleId, headers):
+	# Deferred list of the title's images ({url, width, height, caption}), or None when the query failed.
+	tid = dumps(titleId)
+	queries = ["""query { title(id: %s) { images(first: %d) { total edges { node { url width height%s } } } } }""" % (tid, first, extra)
+		for first, extra in ((250, " caption { plainText }"), (100, ""))]
+
+	def accept(data):
+		images = []
+		for edge in get(data, ("title", "images", "edges"), []):
+			n = get(edge, "node", {})
+			if get(n, "url") and get(n, "width") and get(n, "height"):
+				images.append({"url": n["url"], "width": n["width"], "height": n["height"], "caption": get(n, ("caption", "plainText"))})
+		return images or None
+	return fetchInThread(queries, headers, accept)
+
+
 def formatDate(node):
 	# Accept both {displayableProperty: {value: {plainText}}} and {day, month, year}.
 	text = get(node, ("displayableProperty", "value", "plainText"))
@@ -60,7 +75,7 @@ def formatDate(node):
 
 
 def shorten(text, limit):
-	# Fixed labels don't scroll: cut at a word boundary and point to the full-text key.
+	# Fixed labels don't scroll: cut at a word boundary and end with an ellipsis (a key shows the full text).
 	text = " ".join((text or "").split())
 	if len(text) <= limit:
 		return text
@@ -68,8 +83,6 @@ def shorten(text, limit):
 
 
 class IMDbText(Screen, HelpableScreen):
-
-
 	def __init__(self, session, title, text):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
@@ -101,7 +114,8 @@ class IMDbText(Screen, HelpableScreen):
 
 
 class IMDbPerson(Screen, HelpableScreen):
-
+	# enigma2 clears the instance dict when a screen closes: late callbacks then see this class value.
+	isClosed = True
 
 	def __init__(self, session, nameId, nameText="", headers=None):
 		Screen.__init__(self, session)
@@ -114,7 +128,7 @@ class IMDbPerson(Screen, HelpableScreen):
 	<widget name="bio" position="420,330" size="1420,270" font="Regular;30" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="knownlabel" position="85,615" size="1760,46" font="Regular;34" valign="center" foregroundColor="%(accent)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="list" position="85,665" size="1760,250" font="Regular;30" itemHeight="50" scrollbarMode="showOnDemand" %(list)s zPosition="2" />
-""" % {"accent": C_ACCENT, "bg": C_BG, "dim": C_DIM, "text": C_TEXT, "list": LIST % {"bg": C_BG, "sel": C_SEL, "text": C_TEXT}}, menu=False)
+""" % {"accent": C_ACCENT, "bg": C_BG, "dim": C_DIM, "text": C_TEXT, "list": LIST % {"bg": C_BG, "sel": C_SEL, "text": C_TEXT}}, keys=("red", "green"), menu=False)
 		self.nameId = nameId
 		self.nameText = nameText
 		self.headers = headers or {}
@@ -124,8 +138,6 @@ class IMDbPerson(Screen, HelpableScreen):
 		self.setTitle(_("IMDb person") + (": " + nameText if nameText else ""))
 		self["key_red"] = Label(_("Exit"))
 		self["key_green"] = Label("")
-		self["key_yellow"] = Label("")
-		self["key_blue"] = Label("")
 		self["photo"] = Pixmap()
 		self["name"] = Label(nameText)
 		self["details"] = Label("")
@@ -222,24 +234,14 @@ class IMDbPerson(Screen, HelpableScreen):
     %s
   } }""" % (nid, known % ""),
 		]
-		lang = translationLanguage()
+		fetchInThread(queries, self.headers, lambda data: data.get("name")).addCallback(self.gotPerson)
 
-		def accept(data):
-			person = data.get("name")
-			if not person:
-				return None
-			bio = get(person, ("bio", "text", "plainText"))
-			return person, imdb_translate(bio, lang) if (bio and lang) else bio
-
-		fetchInThread(queries, self.headers, accept).addCallback(self.gotPerson)
-
-	def gotPerson(self, result):
+	def gotPerson(self, person):
 		if self.isClosed:
 			return
-		if not result:
+		if not person:
 			self["statusbar"].setText(_("IMDb person details unavailable"))
 			return
-		person, bio = result
 		self.nameText = get(person, ("nameText", "text")) or self.nameText
 		self["name"].setText(self.nameText)
 		self.setTitle(_("IMDb person") + ": " + self.nameText)
@@ -258,9 +260,12 @@ class IMDbPerson(Screen, HelpableScreen):
 			details.append(_("Died") + ": " + ", ".join(x for x in (died, place) if x))
 		self["details"].setText(text2label("\n".join(details)))
 
-		self.bioText = bio or ""
+		self.bioText = get(person, ("bio", "text", "plainText")) or ""
 		self["bio"].setText(text2label(shorten(self.bioText, 560) or _("No biography available.")))
 		self["key_green"].setText(_("Biography") if self.bioText else "")
+		lang = translationLanguage()
+		if self.bioText and lang:  # Shown in the original first; the translation follows.
+			deferToThread(imdb_translate, self.bioText, lang).addCallbacks(self.gotBio, lambda failure: print("[IMDb] bio translation:", failure.getErrorMessage()))
 
 		self.known = []
 		for edge in get(person, ("knownFor", "edges"), []) or []:
@@ -269,11 +274,10 @@ class IMDbPerson(Screen, HelpableScreen):
 			tid = get(title, "id")
 			if not tid:
 				continue
-			text = get(title, ("titleText", "text"))
+			text = get(title, ("titleText", "text")) or tid
 			year = get(title, ("releaseYear", "year"))
 			if year:
-				endYear = get(title, ("releaseYear", "endYear"))
-				text += " (%s%s)" % (year, "-%s" % endYear if endYear else "")
+				text += " (%s)" % yearRange(year, get(title, ("releaseYear", "endYear")))
 			extras = []
 			role = " / ".join(get(c, "name") for c in get(node, ("summary", "principalCharacters"), []) or [] if get(c, "name"))
 			if role:
@@ -284,7 +288,7 @@ class IMDbPerson(Screen, HelpableScreen):
 					extras.append(category)
 			rating = get(title, ("ratingsSummary", "aggregateRating"))
 			if rating:
-				extras.append("\u2605 %.1f" % rating)
+				extras.append(stars(rating))
 			if extras:
 				text += "  \u2014  " + "  ".join(extras)
 			self.known.append((text, tid, get(title, ("titleText", "text"))))
@@ -295,19 +299,26 @@ class IMDbPerson(Screen, HelpableScreen):
 		self["statusbar"].setText("1/%d" % len(self.known) if self.known else "")
 
 		url = get(person, ("primaryImage", "url"))
-		if url:
-			url = url.replace("_V1_", "_V1_QL75_UY%d_" % self["photo"].instance.size().height())
-			downloadPage(url, self.photoFile).addCallback(self.gotPhoto).addErrback(lambda failure: self.gotPhoto(True))
+		if url and self["photo"].instance:
+			url = imdbImageUrl(url, height=self["photo"].instance.size().height())
+			downloadPage(url, self.photoFile).addCallbacks(self.gotPhoto, self.gotPhoto)
 		else:
 			self.gotPhoto(True)
 
-	def gotPhoto(self, failed=None):
-		if self.isClosed or not self["photo"].instance:
+	def gotBio(self, bio):
+		if self.isClosed or not bio:
 			return
-		filename = resolveFilename(SCOPE_PLUGINS, "Extensions/IMDb/no_poster.png") if failed else self.photoFile
-		size = self["photo"].instance.size()
-		self.picload.setPara((size.width(), size.height(), 1, 1, False, 1, "#00000000"))
-		self.picload.startDecode(filename)
+		self.bioText = bio
+		self["bio"].setText(text2label(shorten(bio, 560)))
+
+	def gotPhoto(self, failed=None):
+		# Callback and errback (failed is then the Failure).
+		if self.isClosed:
+			safeRemove(self.photoFile)
+			return
+		if not self["photo"].instance:
+			return
+		decodeInto(self.picload, self["photo"], pluginFile("no_poster.png") if failed else self.photoFile)
 
 	def paintPhoto(self, picInfo=None):
 		ptr = self.picload.getData()
@@ -321,12 +332,12 @@ class IMDbPerson(Screen, HelpableScreen):
 	def openTitle(self):
 		index = listIndex(self["list"])
 		if self.known and 0 <= index < len(self.known):
-			from .ui import IMDB  # Late import: ui imports this module lazily too.
 			self.session.open(IMDB, self.known[index][2], imdbId=self.known[index][1])
 
 
 class IMDbEpisodes(Screen, HelpableScreen):
-
+	# enigma2 clears the instance dict when a screen closes: late callbacks then see this class value.
+	isClosed = True
 
 	def __init__(self, session, titleId, seriesName="", seasonsTotal=0, headers=None):
 		Screen.__init__(self, session)
@@ -348,6 +359,8 @@ class IMDbEpisodes(Screen, HelpableScreen):
 		self.cache = {}
 		self.isClosed = False
 		self.request = 0
+		self.translateTimer = eTimer()  # Translate the plot only once the cursor rests.
+		self.translateTimer.callback.append(self.translatePlot)
 		self.setTitle(_("Seasons and episodes") + (": " + seriesName if seriesName else ""))
 		self["key_red"] = Label(_("Exit"))
 		self["key_green"] = Label(_("Previous season"))
@@ -375,14 +388,15 @@ class IMDbEpisodes(Screen, HelpableScreen):
 			"right": (self.nextSeason, _("Next season")),
 		}, -2)
 		self["actionsChannel"] = HelpableActionMap(self, "ChannelSelectBaseActions", {
-			"nextBouquet": (self.nextSeason, _("Next season")),
-			"prevBouquet": (self.prevSeason, _("Previous season")),
+			"nextBouquet": (lambda: self.moveCursor("pageUp"), _("Page up")),
+			"prevBouquet": (lambda: self.moveCursor("pageDown"), _("Page down")),
 		}, -2)
 		self.onClose.append(self.markClosed)
 		self.onLayoutFinish.append(self.downloadSeasons)
 
 	def markClosed(self):
 		self.isClosed = True
+		self.translateTimer.stop()
 
 	def moveCursor(self, how):
 		index = moveList(self["list"], how)
@@ -415,7 +429,10 @@ class IMDbEpisodes(Screen, HelpableScreen):
 		if self.isClosed:
 			return
 		if seasons:
+			# Keep the season the user may have moved to meanwhile (on the provisional 1..n list).
+			current = self.seasons[self.seasonIndex] if self.seasonIndex < len(self.seasons) else None
 			self.seasons = seasons
+			self.seasonIndex = seasons.index(current) if current in seasons else 0
 		if not self.seasons:
 			self["statusbar"].setText(_("No seasons found."))
 			return
@@ -468,8 +485,9 @@ class IMDbEpisodes(Screen, HelpableScreen):
 
 		def done(episodes):
 			if not self.isClosed and request == self.request:
-				self.cache[season] = episodes or []
-				self.showEpisodes(self.cache[season])
+				if episodes:  # Not cached when nothing came: the season is asked again next time.
+					self.cache[season] = episodes
+				self.showEpisodes(episodes or [])
 		fetchInThread(queries, self.headers, accept).addCallback(done)
 
 	def showEpisodes(self, episodes):
@@ -480,14 +498,14 @@ class IMDbEpisodes(Screen, HelpableScreen):
 		rows = []
 		for ep in self.episodes:
 			n = get(ep, ("series", "episodeNumber", "episodeNumber"))
-			text = ("E%s - " % n if n else "") + (get(ep, ("titleText", "text")) or "?")
+			text = ("E%d - " % n if isinstance(n, int) else "") + (get(ep, ("titleText", "text")) or "?")  # E0 = specials.
 			extras = []
 			date = formatDate(get(ep, "releaseDate", {}))
 			if date:
 				extras.append(date)
 			rating = get(ep, ("ratingsSummary", "aggregateRating"))
 			if rating:
-				extras.append("\u2605 %.1f" % rating)
+				extras.append(stars(rating))
 			runtime = get(ep, ("runtime", "displayableProperty", "value", "plainText"))
 			if runtime:
 				extras.append(runtime)
@@ -514,14 +532,26 @@ class IMDbEpisodes(Screen, HelpableScreen):
 		plot = get(ep, ("plot", "plotText", "plainText")) if ep else ""
 		self.plotText = plot
 		self["plot"].setText(text2label(shorten(plot, 600)))
+		self.translateTimer.stop()
+		if plot and translationLanguage():
+			self.translateTimer.start(400, True)
+
+	def translatePlot(self):
+		ep = self.currentEpisode()
+		plot = get(ep, ("plot", "plotText", "plainText")) if ep else ""
 		lang = translationLanguage()
-		if plot and lang:
-			def show(translated, epId=get(ep, "id")):
-				cur = self.currentEpisode()
-				if not self.isClosed and cur and get(cur, "id") == epId:
-					self.plotText = translated
-					self["plot"].setText(text2label(shorten(translated, 600)))
-			deferToThread(imdb_translate, plot, lang).addCallback(show)
+		if not plot or not lang:
+			return
+		epId = get(ep, "id")
+
+		def show(translated):
+			if self.isClosed or not translated:
+				return
+			cur = self.currentEpisode()
+			if cur and get(cur, "id") == epId:
+				self.plotText = translated
+				self["plot"].setText(text2label(shorten(translated, 600)))
+		deferToThread(imdb_translate, plot, lang).addCallbacks(show, lambda failure: print("[IMDb] plot translation:", failure.getErrorMessage()))
 
 	def fullPlot(self):
 		ep = self.currentEpisode()
@@ -531,7 +561,6 @@ class IMDbEpisodes(Screen, HelpableScreen):
 	def openEpisode(self):
 		ep = self.currentEpisode()
 		if ep:
-			from .ui import IMDB  # Late import: ui imports this module lazily too.
 			self.session.open(IMDB, get(ep, ("titleText", "text")), imdbId=get(ep, "id"))
 
 
@@ -548,6 +577,8 @@ def charts():
 
 
 class IMDbChart(Screen, HelpableScreen):
+	# enigma2 clears the instance dict when a screen closes: late callbacks then see this class value.
+	isClosed = True
 
 	def __init__(self, session, chartType, chartName, headers=None):
 		Screen.__init__(self, session)
@@ -595,7 +626,7 @@ class IMDbChart(Screen, HelpableScreen):
 	def download(self):
 		node = """id
           titleText { text }
-          titleType { text }
+          titleType { id text }
           releaseYear { year endYear }
           %s"""
 		queries = ["""query { chartTitles(first: 250, chart: { chartType: %s }) {
@@ -620,16 +651,15 @@ class IMDbChart(Screen, HelpableScreen):
 			extras = []
 			year = get(node, ("releaseYear", "year"))
 			if year:
-				endYear = get(node, ("releaseYear", "endYear"))
-				extras.append("%s%s" % (year, "-%s" % endYear if endYear and endYear != year else ""))
+				extras.append(yearRange(year, get(node, ("releaseYear", "endYear"))))
 			typ = get(node, ("titleType", "text"))
-			if typ and typ != "Movie":
+			if typ and get(node, ("titleType", "id")) != "movie":  # The id: the text is localised.
 				extras.append(typ)
 			if extras:
 				text += " (%s)" % ", ".join(extras)
 			rating = get(node, ("ratingsSummary", "aggregateRating"))
 			if rating:
-				text += "   \u2605 %.1f" % rating
+				text += "   " + stars(rating)
 			self.titles.append((get(node, "id"), get(node, ("titleText", "text"))))
 			rows.append((text, get(node, "id")))  # Two elements: see IMDbPerson.gotPerson.
 		self["list"].setList(rows)
@@ -638,6 +668,5 @@ class IMDbChart(Screen, HelpableScreen):
 	def openTitle(self):
 		index = listIndex(self["list"])
 		if self.titles and 0 <= index < len(self.titles):
-			from .ui import IMDB  # Late import: ui imports this module lazily too.
 			titleId, name = self.titles[index]
 			self.session.open(IMDB, name or titleId, imdbId=titleId)

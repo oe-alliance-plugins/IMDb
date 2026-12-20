@@ -1,27 +1,29 @@
 # -*- coding: UTF-8 -*-
 # Image gallery (posters / stills), full-screen image viewer and video gallery.
 # Same full-screen look as the rest of the plugin (layout.py), scaled to any desktop.
+from itertools import count
 from json import dumps
 
 from enigma import ePicLoad, eServiceReference
 
-from Components.ActionMap import ActionMap, HelpableActionMap
+from Components.ActionMap import HelpableActionMap
 from Components.Label import Label
 from Components.Pixmap import Pixmap
 from Screens.HelpMenu import HelpableScreen
 from Screens.Screen import Screen
 
 from . import _
-from .extras import fetchInThread
-from .layout import C_BG, C_DIM, C_SEL, C_TEXT, fitUrl, imdbImageUrl, pluginFile, screenSkin
-from .ui import downloadPage, get, safeRemove
+from .extras import fetchInThread, fetchTitleImages
+from .layout import C_BG, C_DIM, C_SEL, C_TEXT, decodeInto, fitUrl, imdbImageUrl, pluginFile, screenSkin
+from .ui import bestPlaybackUrl, downloadPage, get, safeRemove
 
 # Grid geometry on the 1920x1080 base (scaled by screenSkin): columns, rows, origin, cell size, gaps,
 # caption lines under the image (0, 1 = title, 2 = title + smaller second line).
 GALLERY = {"cols": 3, "rows": 2, "x": 80, "y": 150, "w": 585, "h": 370, "gapX": 0, "gapY": 10, "lines": 0}
+SCREEN_IDS = count(1)  # Unique part of the temp file names (nested grids and viewers run at the same time).
 
 
-def gridSkin(name, g):
+def gridSkin(name, g, keys):
 	body = []
 	textH = {0: 0, 1: 60, 2: 96}[g["lines"]]
 	imgH = g["h"] - 20 - textH
@@ -36,12 +38,15 @@ def gridSkin(name, g):
 		if g["lines"] == 2:
 			body.append('<widget name="sub%d" position="%d,%d" size="%d,40" font="Regular;22" halign="center" valign="top" foregroundColor="%s" backgroundColor="%s" transparent="1" zPosition="3" />' % (i, x + 5, y + 10 + imgH + 44, g["w"] - 10, C_DIM, C_BG))
 	body.append('<widget name="empty" position="80,440" size="1760,80" font="Regular;36" halign="center" valign="center" foregroundColor="%s" backgroundColor="%s" transparent="1" zPosition="3" />' % (C_DIM, C_BG))
-	return screenSkin(name, "\n".join(body), menu=False)
+	return screenSkin(name, "\n".join(body), keys=keys, menu=False)
 
 
 class IMDbGrid(Screen, HelpableScreen):
-	# Thumbnail grid: arrows move, P+/P- change page, OK opens the selected item.
+	# enigma2 clears the instance dict when a screen closes: late callbacks then see this class value.
+	isClosed = True
+	# Thumbnail grid: arrows move, P+/P- change page (like a list: P+ = previous page), OK opens the item.
 	grid = GALLERY
+	keyColours = ("red", "green", "yellow", "blue")
 
 	def __init__(self, session, title):
 		Screen.__init__(self, session)
@@ -49,11 +54,13 @@ class IMDbGrid(Screen, HelpableScreen):
 		self.skinName = self.__class__.__name__
 		self.cols, self.cells = self.grid["cols"], self.grid["cols"] * self.grid["rows"]
 		self.lines = self.grid["lines"]
-		self.skin = gridSkin(self.__class__.__name__, self.grid)
+		self.skin = gridSkin(self.__class__.__name__, self.grid, self.keyColours)
 		self.setTitle(title)
 		self.entries = []
 		self.index = 0
 		self.page = -1
+		self.generation = 0  # Counts loadPage() calls; late downloads of an older page are dropped.
+		self.screenId = next(SCREEN_IDS)
 		self.isClosed = False
 		self.loads = []
 		self.files = set()
@@ -77,21 +84,21 @@ class IMDbGrid(Screen, HelpableScreen):
 			"cancel": (self.close, _("Close")),
 			"ok": (self.openItem, _("Open the selected item")),
 		}, -2)
-		self["actionsColor"] = HelpableActionMap(self, "ColorActions", {
+		colours = {
 			"red": (self.close, _("Close")),
 			"green": (self.openItem, _("Open the selected item")),
-			"yellow": (self.yellow, _("Show posters")),
-			"blue": (self.blue, _("Show stills")),
-		}, -2)
-		self["actionsDir"] = ActionMap(["DirectionActions"], {
-			"up": lambda: self.moveCursor(-self.cols),
-			"down": lambda: self.moveCursor(self.cols),
-			"left": lambda: self.moveCursor(-1),
-			"right": lambda: self.moveCursor(1),
+		}
+		colours.update(self.colourKeys())
+		self["actionsColor"] = HelpableActionMap(self, "ColorActions", colours, -2)
+		self["actionsDir"] = HelpableActionMap(self, "DirectionActions", {
+			"up": (lambda: self.moveCursor(-self.cols), _("Move the selection")),
+			"down": (lambda: self.moveCursor(self.cols), _("Move the selection")),
+			"left": (lambda: self.moveCursor(-1), _("Move the selection")),
+			"right": (lambda: self.moveCursor(1), _("Move the selection")),
 		}, -2)
 		self["actionsChannel"] = HelpableActionMap(self, "ChannelSelectBaseActions", {
-			"nextBouquet": (lambda: self.moveCursor(self.cells), _("Next page")),
-			"prevBouquet": (lambda: self.moveCursor(-self.cells), _("Previous page")),
+			"nextBouquet": (lambda: self.moveCursor(-self.cells), _("Previous page")),
+			"prevBouquet": (lambda: self.moveCursor(self.cells), _("Next page")),
 		}, -2)
 		self.onClose.append(self.cleanup)
 
@@ -99,11 +106,9 @@ class IMDbGrid(Screen, HelpableScreen):
 		self.isClosed = True
 		safeRemove(*self.files)
 
-	def yellow(self):
-		pass
-
-	def blue(self):
-		pass
+	def colourKeys(self):
+		# Yellow / blue of the subclass, with their help texts (translated when the screen opens).
+		return {}
 
 	def setItems(self, items):
 		self.entries = items
@@ -115,10 +120,14 @@ class IMDbGrid(Screen, HelpableScreen):
 	def moveCursor(self, step):
 		if not self.entries:
 			return
+		last = len(self.entries) - 1
 		target = self.index + step
-		if abs(step) == 1:
+		if abs(step) == 1:  # Left / right wrap around.
 			target %= len(self.entries)
-		self.index = max(0, min(len(self.entries) - 1, target))
+		elif abs(step) == self.cols:  # Up / down: stay put without a row there; a shorter last row takes its last cell.
+			if target < 0 or target // self.cols > last // self.cols:
+				return
+		self.index = max(0, min(last, target))
 		self.refreshGrid()
 
 	def refreshGrid(self):
@@ -145,6 +154,10 @@ class IMDbGrid(Screen, HelpableScreen):
 
 	def loadPage(self):
 		page = self.page
+		self.generation += 1
+		generation = self.generation
+		safeRemove(*self.files)  # The previous page's thumbnails (a late download removes its own file).
+		self.files.clear()
 		for i in range(self.cells):
 			n = page * self.cells + i
 			widget = self["thumb%d" % i]
@@ -168,16 +181,18 @@ class IMDbGrid(Screen, HelpableScreen):
 				self.decode(i, pluginFile("no_poster.png"))
 				continue
 			size = widget.instance.size()
-			filename = "/tmp/imdb-grid-%d-%d.jpg" % (id(self) % 100000, i)
+			filename = "/tmp/imdb-grid-%d-%d-%d.jpg" % (self.screenId, generation, i)
 			self.files.add(filename)
-			downloadPage(self.thumbUrl(item, size.width(), size.height()), filename).addCallback(
-				self.gotThumb, i, page, filename).addErrback(lambda failure, i=i: self.decode(i, pluginFile("no_poster.png")))
+			downloadPage(self.thumbUrl(item, size.width(), size.height()), filename).addCallbacks(
+				self.gotThumb, self.gotThumb, callbackArgs=(i, generation, filename), errbackArgs=(i, generation, filename))
 
 	def thumbUrl(self, item, width, height):
 		return fitUrl(item["thumb"], item.get("width"), item.get("height"), width, height)
 
-	def gotThumb(self, failed, cell, page, filename):
-		if self.isClosed or page != self.page:
+	def gotThumb(self, failed, cell, generation, filename):
+		# Callback and errback (failed is then the Failure); late answers of an older page or list are dropped.
+		if self.isClosed or generation != self.generation:
+			safeRemove(filename)
 			return
 		self.decode(cell, pluginFile("no_poster.png") if failed else filename)
 
@@ -185,9 +200,7 @@ class IMDbGrid(Screen, HelpableScreen):
 		widget = self["thumb%d" % cell]
 		if self.isClosed or not widget.instance:
 			return
-		size = widget.instance.size()
-		self.loads[cell].setPara((size.width(), size.height(), 1, 1, False, 1, "#00000000"))
-		self.loads[cell].startDecode(filename)
+		decodeInto(self.loads[cell], widget, filename)
 
 	def paintCell(self, cell):
 		ptr = self.loads[cell].getData()
@@ -212,6 +225,12 @@ class IMDbImageGallery(IMDbGrid):
 		self.preloaded = images
 		self.onLayoutFinish.append(self.start)
 
+	def colourKeys(self):
+		return {
+			"yellow": (lambda: self.showKind("posters"), _("Show posters")),
+			"blue": (lambda: self.showKind("stills"), _("Show stills")),
+		}
+
 	def start(self):
 		if self.preloaded is not None:
 			self.gotImages(self.preloaded)
@@ -219,18 +238,7 @@ class IMDbImageGallery(IMDbGrid):
 			self.download()
 
 	def download(self):
-		tid = dumps(self.titleId)
-		queries = ["""query { title(id: %s) { images(first: %d) { total edges { node { url width height%s } } } } }""" % (tid, first, extra)
-			for first, extra in ((250, " caption { plainText }"), (100, ""))]
-
-		def accept(data):
-			images = []
-			for edge in get(data, ("title", "images", "edges"), []) or []:
-				n = get(edge, "node", {})
-				if get(n, "url") and get(n, "width") and get(n, "height"):
-					images.append({"url": n["url"], "width": n["width"], "height": n["height"], "caption": get(n, ("caption", "plainText"))})
-			return images or None
-		fetchInThread(queries, self.headers, accept).addCallback(lambda images: self.gotImages(images or []))
+		fetchTitleImages(self.titleId, self.headers).addCallback(lambda images: self.gotImages(images or []))
 
 	def gotImages(self, images):
 		if self.isClosed:
@@ -247,12 +255,6 @@ class IMDbImageGallery(IMDbGrid):
 			items = [i for i in self.all if i["width"] >= i["height"]]
 		self.setItems(items)
 
-	def yellow(self):
-		self.showKind("posters")
-
-	def blue(self):
-		self.showKind("stills")
-
 	def itemName(self, item):
 		return _("Poster") if self.kind == "posters" else _("Still")
 
@@ -262,6 +264,9 @@ class IMDbImageGallery(IMDbGrid):
 
 
 class IMDbImageViewer(Screen, HelpableScreen):
+	# enigma2 clears the instance dict when a screen closes: late callbacks then see this class value.
+	isClosed = True
+
 	def __init__(self, session, items, index, kind):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
@@ -272,7 +277,8 @@ class IMDbImageViewer(Screen, HelpableScreen):
 		self.index = index
 		self.kind = kind
 		self.isClosed = False
-		self.file = "/tmp/imdb-view-%d.jpg" % (id(self) % 100000)
+		self.screenId = next(SCREEN_IDS)
+		self.files = set()
 		self["image"] = Pixmap()
 		self["statusbar"] = Label("")
 		self["key_red"] = Label(_("Close"))
@@ -287,18 +293,18 @@ class IMDbImageViewer(Screen, HelpableScreen):
 			"red": (self.close, _("Close")),
 			"green": (self.next, _("Next image")),
 		}, -2)
-		self["actionsDir"] = ActionMap(["DirectionActions"], {
-			"left": self.prev,
-			"right": self.next,
-			"up": self.prev,
-			"down": self.next,
+		self["actionsDir"] = HelpableActionMap(self, "DirectionActions", {
+			"left": (self.prev, _("Previous image")),
+			"right": (self.next, _("Next image")),
+			"up": (self.prev, _("Previous image")),
+			"down": (self.next, _("Next image")),
 		}, -2)
 		self.onClose.append(self.cleanup)
 		self.onLayoutFinish.append(self.showImage)
 
 	def cleanup(self):
 		self.isClosed = True
-		safeRemove(self.file)
+		safeRemove(*self.files)
 
 	def prev(self):
 		self.index = (self.index - 1) % len(self.entries)
@@ -316,24 +322,34 @@ class IMDbImageViewer(Screen, HelpableScreen):
 			status = item["caption"][:80] + "  |  " + status
 		self["statusbar"].setText(status)
 		index = self.index
-		downloadPage(fitUrl(item["url"], item["width"], item["height"], size.width(), size.height()), self.file).addCallback(
-			self.gotImage, index).addErrback(lambda failure: None)
+		filename = "/tmp/imdb-view-%d-%d.jpg" % (self.screenId, index)
+		safeRemove(*self.files)  # Only the shown image stays in /tmp.
+		self.files = {filename}
+		downloadPage(fitUrl(item["url"], item["width"], item["height"], size.width(), size.height()), filename).addCallbacks(
+			self.gotImage, self.gotImage, callbackArgs=(index, filename), errbackArgs=(index, filename))
 
-	def gotImage(self, failed, index):
-		if failed or self.isClosed or index != self.index:
+	def gotImage(self, failed, index, filename):
+		# Callback and errback: a failed image shows the placeholder instead of keeping the previous one.
+		if self.isClosed:
+			safeRemove(filename)
 			return
-		size = self["image"].instance.size()
-		self.load.setPara((size.width(), size.height(), 1, 1, False, 1, "#00000000"))
-		self.load.startDecode(self.file)
+		if index != self.index:
+			safeRemove(filename)
+			return
+		if self["image"].instance:
+			decodeInto(self.load, self["image"], pluginFile("no_poster.png") if failed else filename)
 
 	def paint(self, picInfo=None):
+		if self.isClosed:
+			return
 		ptr = self.load.getData()
-		if ptr is not None and self["image"].instance and not self.isClosed:
+		if ptr is not None and self["image"].instance:
 			self["image"].instance.setPixmap(ptr)
 
 
 class IMDbVideoGallery(IMDbGrid):
 	grid = dict(GALLERY, lines=1)
+	keyColours = ("red", "green")
 
 	def __init__(self, session, titleId, titleName, headers, videos=None):
 		IMDbGrid.__init__(self, session, _("Video gallery") + ": " + titleName)
@@ -359,10 +375,9 @@ class IMDbVideoGallery(IMDbGrid):
 			videos = []
 			for edge in get(data, ("title", "primaryVideos", "edges"), []) or []:
 				n = get(edge, "node", {})
-				urls = [v["url"] for v in get(n, "playbackURLs", []) or [] if get(v, "url")]
-				if not urls:
+				url = bestPlaybackUrl(n)
+				if not url:
 					continue
-				url = sorted(urls, key=lambda u: 1 if ".m3u8" in u else 2 if ".mp4" in u else 3)[0]
 				name = get(n, ("name", "value")) or get(n, ("contentType", "displayName", "value")) or _("Video")
 				runtime = get(n, ("runtime", "value"), 0) or 0
 				videos.append({
@@ -395,7 +410,7 @@ class IMDbVideoGallery(IMDbGrid):
 
 class IMDbCastGrid(IMDbGrid):
 	# Cast & crew as photo cards: name and role under each photo. Yellow = cast, blue = crew, OK = person.
-	grid = {"cols": 6, "rows": 2, "x": 80, "y": 140, "w": 290, "h": 385, "gapX": 4, "gapY": 5, "lines": 2}
+	grid = {"cols": 6, "rows": 2, "x": 80, "y": 140, "w": 290, "h": 386, "gapX": 4, "gapY": 5, "lines": 2}
 
 	def __init__(self, session, titleName, people, headers):
 		IMDbGrid.__init__(self, session, _("Cast & crew") + ": " + titleName)
@@ -407,6 +422,12 @@ class IMDbCastGrid(IMDbGrid):
 		self["key_blue"].setText(_("Crew") if any(p["kind"] == "crew" for p in people) else "")
 		self.onLayoutFinish.append(self.start)
 
+	def colourKeys(self):
+		return {
+			"yellow": (lambda: self.showKind(None if self.kind == "cast" else "cast"), _("Cast")),
+			"blue": (lambda: self.showKind(None if self.kind == "crew" else "crew"), _("Crew")),
+		}
+
 	def start(self):
 		self.showKind(None)
 
@@ -414,23 +435,12 @@ class IMDbCastGrid(IMDbGrid):
 		self.kind = kind
 		self.setItems([p for p in self.people if kind is None or p["kind"] == kind])
 
-	def yellow(self):
-		self.showKind(None if self.kind == "cast" else "cast")
-
-	def blue(self):
-		self.showKind(None if self.kind == "crew" else "crew")
-
 	def itemName(self, item):
 		return item.get("caption") or ""
 
 	def thumbUrl(self, item, width, height):
 		# Fill the card, cropping from the top so the face stays in the picture.
-		w, h = item.get("width"), item.get("height")
-		if w and h and float(w) / h < float(width) / height:
-			scaledH = int(round(float(h) * width / w))
-			base = item["thumb"].split("._V1_")[0] if "._V1_" in item["thumb"] else item["thumb"].rsplit(".", 1)[0]
-			return "%s._V1_QL75_UX%d_CR0,0,%d,%d_.jpg" % (base, width, width, min(height, scaledH))
-		return imdbImageUrl(item["thumb"], width, height, crop=(w, h))
+		return imdbImageUrl(item["thumb"], width, height, crop=(item.get("width"), item.get("height")), top=True)
 
 	def openItem(self):
 		if self.entries:
