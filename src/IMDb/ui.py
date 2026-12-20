@@ -330,10 +330,9 @@ def refreshScrollLabel(label):
 def fullScreenSkin():
 	# The plugin's own full-screen layout (see layout.py): 1920-based, scaled to HD/FHD/WQHD/UHD.
 	from .layout import C_ACCENT, C_BG, C_DIM, C_LINK, C_SEL, C_TEXT, nativeRing, screenSkin
-	if nativeRing():  # Drawn by eSlider; the arc colour follows the rating (fillFullScreen).
-		ring = '<widget name="ring" position="565,298" size="80,80" orientation="orCircular" foregroundColor="%s" borderColor="#00303030" ringWidth="6" transparent="1" zPosition="2" />' % C_ACCENT
-	else:  # PNG drawn by ringImage().
-		ring = '<widget name="ring" position="565,298" size="80,80" alphatest="blend" zPosition="2" />'
+	# The ring is drawn by eSlider; the arc colour follows the rating (fillFullScreen). Images without
+	# orCircular show the rating number only.
+	ring = '<widget name="ring" position="565,298" size="80,80" orientation="orCircular" foregroundColor="%s" borderColor="#00303030" ringWidth="6" transparent="1" zPosition="2" />' % C_ACCENT if nativeRing() else ""
 	return screenSkin("IMDbFullScreen", """
 	<widget name="backdrop" position="0,120" size="1920,810" zPosition="-1" alphatest="on" />
 	<widget name="poster" position="85,165" size="430,645" zPosition="2" alphatest="on" />
@@ -456,9 +455,9 @@ class IMDB(Screen, HelpableScreen):
 		self["infoline"] = Label("")
 		from .layout import nativeRing
 		# Rating ring: a circular Slider where eSlider supports it (also usable by image skins:
-		# <widget name="ring" orientation="orCircular" ... />), otherwise a Pixmap for the PNG.
+		# <widget name="ring" orientation="orCircular" ... />); without it only ringtext shows the rating.
 		self.nativeRing = nativeRing()
-		self["ring"] = Slider(0, 100) if self.nativeRing else Pixmap()
+		self["ring"] = Slider(0, 100)
 		self["ringtext"] = Label("")
 		self["tagline"] = Label("")
 		self["plotlabel"] = Label("")
@@ -2331,7 +2330,7 @@ query TitleReviewsRefine {
 	# ----- full-screen details -----
 	def fillFullScreen(self, title, genres_text, tagline, outline, summary):
 		# Extra widgets of the full-screen layout; harmless with other skins (no such widgets there).
-		from .layout import formatVotes, ringColour, ringImage
+		from .layout import formatVotes, ringColour
 		info = [get(title, ("titleType", "text"))]
 		year = get(title, ("releaseYear", "year"))
 		if year:
@@ -2350,18 +2349,6 @@ query TitleReviewsRefine {
 					from enigma import gRGB
 					self["ring"].instance.setForegroundColor(gRGB(*ringColour(rating)))
 				self["ring"].setValue(round(rating * 10))
-			elif self["ring"].instance and self["ring"].instance.size().width() > 0:  # Skins without the ring give it no size.
-				size = self["ring"].instance.size().width()
-				titleId = self.titleId
-
-				def drawn(path):
-					if path and not self.isClosed and self.titleId == titleId and self["ring"].instance:
-						try:
-							self["ring"].instance.setPixmapFromFile(path)
-						except Exception as e:
-							print("[IMDb] ring:", str(e))
-				# Drawn in a worker thread (pure Python, a fraction of a second on slow boxes), then cached.
-				deferToThread(ringImage, rating, size).addCallback(drawn).addErrback(lambda failure: print("[IMDb] ring:", failure.getErrorMessage()))
 		self["tagline"].setText(text2label(tagline or ""))
 		plot = outline or summary or ""
 		from .extras import shorten

@@ -2,7 +2,6 @@
 # Shared look for the plugin's full-screen layout.
 # Every skin here is drawn for 1920x1080 and scaled to the desktop at run time,
 # so the same screens work on HD (1280), FHD (1920), WQHD (2560) and UHD (3840).
-from os.path import isfile
 from re import sub
 
 from Tools.Directories import SCOPE_PLUGINS, resolveFilename
@@ -90,73 +89,10 @@ def ringColour(rating):
 	return (230, 64, 51) if rating < 5 else (245, 197, 24) if rating < 7 else (77, 199, 89)
 
 
-def writePng(path, width, height, rows):
-	# Minimal RGBA PNG writer (zlib only), so no image library is needed.
-	from struct import pack
-	from zlib import compress, crc32
-
-	def chunk(kind, data):
-		return pack(">I", len(data)) + kind + data + pack(">I", crc32(kind + data) & 0xffffffff)
-	raw = b"".join(b"\x00" + bytes(row) for row in rows)
-	with open(path, "wb") as f:
-		f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)) + chunk(b"IDAT", compress(raw, 6)) + chunk(b"IEND", b""))
-
-
 def nativeRing():
 	# openATV's eSlider can draw a ring itself (orientation="orCircular"); older images can't.
 	from enigma import eSlider
 	return hasattr(eSlider, "orCircular")
-
-
-def ringImage(rating, size):
-	# Fallback for images without a circular eSlider: draw the rating ring (anti-aliased arc with
-	# round ends over a faint track) into a PNG and return its path; cached in /tmp per size and
-	# 0.1 rating step (IMDb ratings have one decimal, so the colour matches ringColour(rating)).
-	from math import atan2, cos, pi, sin, sqrt
-	from os import remove, replace
-	from threading import get_ident
-	pct = round(max(0.0, min(10.0, float(rating or 0))) * 10)
-	path = "/tmp/imdb-ring-%d-%03d.png" % (size, pct)
-	if isfile(path):
-		return path
-	r, g, b = ringColour(pct / 10.0)
-	half = size / 2.0
-	lw = max(3.0, size * 0.075)
-	mid = half - lw / 2.0 - 1
-	sweep = 2 * pi * pct / 100.0
-	caps = [(half + mid * sin(a), half - mid * cos(a)) for a in (0.0, sweep)] if 0 < pct < 100 else []
-	trackAlpha = 46 / 255.0
-	rows = []
-	for y in range(size):
-		row = []
-		py = y + 0.5
-		for x in range(size):
-			px = x + 0.5
-			dx, dy = px - half, py - half
-			ring = min(1.0, lw / 2.0 - abs(sqrt(dx * dx + dy * dy) - mid) + 0.5)  # 1-pixel soft edge
-			if ring <= 0:  # Outside the band; the round ends lie inside it.
-				row += (0, 0, 0, 0)
-				continue
-			arc = 0.0
-			if pct:
-				if pct == 100 or atan2(dx, -dy) % (2 * pi) <= sweep:  # 0 at the top, clockwise
-					arc = ring
-				for cx, cy in caps:  # round ends, past the cut of the arc
-					arc = max(arc, min(1.0, lw / 2.0 - sqrt((px - cx) ** 2 + (py - cy) ** 2) + 0.5))
-			# The arc (colour, alpha arc) over the faint white track (alpha trackAlpha * ring).
-			track = trackAlpha * ring * (1 - arc)
-			alpha = arc + track
-			row += (round((r * arc + 255 * track) / alpha), round((g * arc + 255 * track) / alpha), round((b * arc + 255 * track) / alpha), round(255 * alpha))
-		rows.append(row)
-	temp = "%s.%d.tmp" % (path, get_ident())  # Never leave a half-written file under the cached name.
-	try:
-		writePng(temp, size, size, rows)
-		replace(temp, path)
-	except Exception:
-		if isfile(temp):
-			remove(temp)
-		raise
-	return path
 
 
 def yearRange(year, endYear):
