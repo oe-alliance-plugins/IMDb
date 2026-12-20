@@ -1,3 +1,4 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Enigma 2 IMDb Plugin\n"
@@ -11,129 +12,130 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
-"X-Poedit-Basepath: .\n"
 "X-Generator: Poedit 2.2\n"
+"X-Poedit-Basepath: .\n"
 "X-Poedit-SearchPath-0: ../src\n"
 
 #: ../plugin.py:1093
 msgid " & "
-msgstr ""
+msgstr " و "
 
 #: ../plugin.py:905
 #, python-format
 msgid "%d out of %d found this helpful."
-msgstr ""
+msgstr "وجد %d من أصل %d هذا مفيدًا."
 
 #: ../plugin.py:1189
 #, python-format
 msgid "%s of %s"
-msgstr ""
+msgstr "%s من %s"
 
 #: ../plugin.py:1303
 msgid "** Spoiler **"
-msgstr ""
+msgstr "** حرق للأحداث **"
 
 #: ../plugin.py:350
 msgid "Ambiguous results"
-msgstr "نتائج غامضة"
+msgstr "نتائج غير محددة"
 
 #: ../plugin.py:1159
 msgid "Aspect ratio"
-msgstr ""
+msgstr "نسبة العرض إلى الارتفاع"
 
 #: ../plugin.py:1156
 msgid "Certificate"
-msgstr ""
+msgstr "التصنيف العمري"
 
 #: ../plugin.py:1158
 msgid "Color"
-msgstr ""
+msgstr "اللون"
 
 #: ../plugin.py:1178
-#, fuzzy
 msgid "Connections"
-msgstr "إختيار القناة"
+msgstr "الروابط"
 
 #: ../plugin.py:1552
-#, fuzzy
 msgid "Couldn't get event name"
-msgstr "لا يمكن الحصول علي اسم الحدث"
+msgstr "تعذر الحصول على اسم البرنامج"
 
 #: ../plugin.py:1019
 msgid "Country"
 msgid_plural "Countries"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "الدول"
+msgstr[1] "الدولة"
+msgstr[2] "الدولتان"
+msgstr[3] "الدول"
+msgstr[4] "الدول"
+msgstr[5] "الدول"
 
 #: ../plugin.py:982
 msgid "Creator"
 msgid_plural "Creators"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "المبدعون"
+msgstr[1] "المبدع"
+msgstr[2] "المبدعان"
+msgstr[3] "المبدعون"
+msgstr[4] "المبدعون"
+msgstr[5] "المبدعون"
 
 #: ../plugin.py:355 ../plugin.py:956
 msgid "Details"
-msgstr "تفاصيل"
+msgstr "التفاصيل"
 
 #: ../plugin.py:976
 msgid "Director"
 msgid_plural "Directors"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "المخرجون"
+msgstr[1] "المخرج"
+msgstr[2] "المخرجان"
+msgstr[3] "المخرجون"
+msgstr[4] "المخرجون"
+msgstr[5] "المخرجون"
 
 #: ../plugin.py:1070 ../plugin.py:1694
-#, fuzzy
 msgid "Downloading Movie Poster..."
-msgstr "تحميل ملصق الفيلم: %s..."
+msgstr "جارٍ تنزيل الملصق..."
 
 #: ../plugin.py:923
-#, fuzzy
 msgid "Downloading reviews..."
-msgstr "تحميل ملصق الفيلم: %s..."
+msgstr "جارٍ تنزيل المراجعات..."
 
 #: ../setup.xml
-msgid "Enable this to be able to access IMDb search setup from within the plugin browser."
-msgstr "قم بتمكين هذا لتتمكن من الوصول إلى إعداد بحث قاعدة بيانات معلومات الافلام من داخل متصفح البلج إنز."
+msgid ""
+"Enable this to be able to access IMDb search setup from within the plugin "
+"browser."
+msgstr "فعّل هذا الخيار للوصول إلى إعدادات IMDb من قائمة الإضافات."
 
 #: ../setup.xml
-msgid "Enable this to be able to access IMDb searches from within the movie list."
-msgstr "قم بتمكين هذا لتتمكن من الوصول إلى عمليات بحث قاعدة بيانات معلومات الأفلام من داخل قائمة الأفلام."
+msgid ""
+"Enable this to be able to access IMDb searches from within the movie list."
+msgstr "فعّل هذا الخيار للبحث في IMDb من قائمة الأفلام."
 
 #: ../setup.xml
-msgid "Enable this to be able to access IMDb searches from within the plugin browser."
-msgstr "قم بتمكين هذا لتتمكن من الوصول إلى عمليات بحث قاعدة بيانات معلومات الأفلام من داخل متصفح البلج إنز."
+msgid ""
+"Enable this to be able to access IMDb searches from within the plugin "
+"browser."
+msgstr "فعّل هذا الخيار للبحث في IMDb من قائمة الإضافات."
 
 #: ../plugin.py:1341
 msgid "Enter search"
-msgstr "ادخل البحث"
+msgstr "إدخال بحث"
 
 #: ../plugin.py:1484
 msgid "Enter text to search for"
-msgstr "ادخل نصا للبحث عنه"
+msgstr "أدخل النص المراد البحث عنه"
 
 #: ../plugin.py:995
 msgid "Episodes"
-msgstr ""
+msgstr "الحلقات"
 
 #: ../plugin.py:242
 msgid "Exit"
-msgstr "تسجيل الخروج"
+msgstr "خروج"
 
 #: ../plugin.py:266 ../plugin.py:270
 msgid "Exit IMDb search"
-msgstr "خروج من بحث قاعدة بيانات معلومات الأفلام"
+msgstr "الخروج من بحث IMDb"
 
 #: ../plugin.py:1241 ../plugin.py:1245
 msgid "Extra Info"
@@ -141,271 +143,261 @@ msgstr "معلومات إضافية"
 
 #: ../plugin.py:1173
 msgid "Filming locations"
-msgstr ""
+msgstr "مواقع التصوير"
 
 #: ../plugin.py:965
 msgid "Genre"
 msgid_plural "Genres"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "الأنواع"
+msgstr[1] "النوع"
+msgstr[2] "النوعان"
+msgstr[3] "الأنواع"
+msgstr[4] "الأنواع"
+msgstr[5] "الأنواع"
 
 #: ../plugin.py:1176
 msgid "Goofs"
-msgstr ""
+msgstr "الأخطاء الفنية"
 
 #: ../plugin.py:1664
 msgid "IMDB Exception"
-msgstr ""
+msgstr "خطأ في IMDb"
 
 #: ../plugin.py:1249 ../plugin.py:1672 ../plugin.py:1703
 msgid "IMDb Details parsed"
-msgstr "تحليل تفاصيل قاعدة بيانات معلومات الأفلام"
+msgstr "تمت معالجة تفاصيل IMDb"
 
 #: ../plugin.py:1555
 msgid "IMDb Download completed"
-msgstr "إكتمال تحميل قاعدة بيانات معلومات الأفلام"
+msgstr "اكتمل التنزيل من IMDb"
 
 #: ../plugin.py:1657
 msgid "IMDb Download failed"
-msgstr "فشل تحميل قاعدة بيانات معلومات الأفلام"
+msgstr "فشل التنزيل من IMDb"
 
 #: ../plugin.py:1368
 msgid "IMDb Menu"
-msgstr "قائمة قاعدة بيانات معلومات الأفلام"
+msgstr "قائمة IMDb"
 
 #: ../plugin.py:1752
 msgid "IMDb Plugin"
-msgstr "بلج إنز قاعدة بيانات معلومات الأفلام"
+msgstr "إضافة IMDb"
 
 #: ../plugin.py:928
 msgid "IMDb Re-Download completed"
-msgstr "إكتمال إعادة تحميل قاعدة بيانات معلومات الأفلام"
+msgstr "اكتمل التنزيل من IMDb مجددًا"
 
 #: ../plugin.py:889
-#, fuzzy
 msgid "IMDb Reviews failed"
-msgstr "فشل الاستعلام قاعدة بيانات معلومات الأفلام!"
+msgstr "فشل تحميل مراجعات IMDb"
 
 #: ../plugin.py:919
-#, fuzzy
 msgid "IMDb Reviews parsed"
-msgstr "تحليل تفاصيل قاعدة بيانات معلومات الأفلام"
+msgstr "تمت معالجة مراجعات IMDb"
 
 #: ../plugin.py:1758 ../setup.xml
-#, fuzzy
 msgid "IMDb Setup"
-msgstr "ضبط قاعدة بيانات معلومات الأفلام"
+msgstr "إعدادات IMDb"
 
 #: ../plugin.py:1404
 msgid "IMDb can not get Movie Information to write to .txt file!"
 msgstr ""
 
 #: ../plugin.py:944
-#, fuzzy
 msgid "IMDb details unavailable"
-msgstr "تحليل تفاصيل قاعدة بيانات معلومات الأفلام"
+msgstr "تفاصيل IMDb غير متوفرة"
 
 #: ../plugin.py:1560
 msgid "IMDb query failed!"
-msgstr "فشل الاستعلام قاعدة بيانات معلومات الأفلام!"
+msgstr "فشل الاستعلام من IMDb!"
 
 #: ../plugin.py:1032
-#, fuzzy
 msgid "IMDb rating"
-msgstr "بلج إنز قاعدة بيانات معلومات الأفلام"
+msgstr "تقييم IMDb"
 
 #: ../plugin.py:1392
-#, fuzzy
 msgid "IMDb save completed"
-msgstr "إكتمال تحميل قاعدة بيانات معلومات الأفلام"
+msgstr "اكتمل الحفظ من IMDb"
 
 #: ../plugin.py:1805 ../plugin.py:1827 ../plugin.py:1828 ../plugin.py:1838
 msgid "IMDb search"
-msgstr "البحث في قاعدة بيانات معلومات الأفلام"
+msgstr "بحث IMDb"
 
 #: ../plugin.py:1816
 msgid "IMDb setup"
-msgstr "ضبط قاعدة بيانات معلومات الأفلام"
+msgstr "إعدادات IMDb"
 
 #: ../plugin.py:931
-#, fuzzy
 msgid "IMDb title failed!"
-msgstr "فشل الاستعلام قاعدة بيانات معلومات الأفلام!"
+msgstr "فشل تحميل العنوان من IMDb!"
 
 #: ../plugin.py:1543
 #, python-format
 msgid "Ignoring invalid imdbId: %s"
-msgstr ""
+msgstr "تم تجاهل imdbId غير صالح: %s"
 
 #: ../setup.xml
-#, fuzzy
-msgid "Include episodes in the results. Takes effect after the next search of IMDb for a show name."
-msgstr "عرض معلومات الحلقة والسنة ومعلومات الممثلين عندما تكون متوفرة. تؤتي ثمارها بعد الحصول على تفاصيل العرض القادم."
+msgid ""
+"Include episodes in the results. Takes effect after the next search of IMDb "
+"for a show name."
+msgstr "تضمين الحلقات في النتائج. يسري من بحث IMDb التالي."
 
 #: ../plugin.py:1023
 msgid "Language"
 msgid_plural "Languages"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "اللغات"
+msgstr[1] "اللغة"
+msgstr[2] "اللغتان"
+msgstr[3] "اللغات"
+msgstr[4] "اللغات"
+msgstr[5] "اللغات"
 
 #: ../plugin.py:277
 msgid "Menu"
-msgstr "قائمة"
+msgstr "القائمة"
 
 #: ../plugin.py:1642
-#, fuzzy
 msgid "No IMDb match."
-msgstr "لا يوجد تطابق في قاعدة بيانات معلومات الأفلام:"
+msgstr "لا توجد نتيجة في IMDb."
 
 #: ../plugin.py:1643
 msgid "No IMDb match:"
-msgstr "لا يوجد تطابق في قاعدة بيانات معلومات الأفلام:"
+msgstr "لا توجد نتيجة في IMDb:"
 
 #: ../plugin.py:1064
 msgid "No cast list found in the database."
-msgstr "لا توجد قائمة موجودة للممثلين في قاعدة البيانات."
+msgstr "لم يتم العثور على طاقم التمثيل في قاعدة البيانات."
 
 #: ../plugin.py:935
 msgid "No details found."
-msgstr "لم يتم العثور علي تفاصيل."
+msgstr "لم يتم العثور على تفاصيل."
 
 #: ../plugin.py:287
 msgid "Page down"
-msgstr "يسار الصفحة"
+msgstr "صفحة للأسفل"
 
 #: ../plugin.py:288
 msgid "Page up"
-msgstr "أعلى الصفحة"
+msgstr "صفحة للأعلى"
 
 #: ../plugin.py:884
 msgid "Parsing reviews..."
-msgstr ""
+msgstr "جارٍ معالجة المراجعات..."
 
 #: ../plugin.py:1355
 msgid "Play Trailer"
-msgstr "تشغيل المقطع المختصر"
+msgstr "تشغيل الإعلان"
 
 #: ../plugin.py:351
 msgid "Please select the matching entry"
-msgstr "من فضلك حدد النتائج المتطابقة"
+msgstr "يرجى اختيار العنصر المطابق"
 
 #: ../plugin.py:1168
 msgid "Plot"
-msgstr ""
+msgstr "القصة"
 
 #: ../plugin.py:1171
 msgid "Plot keywords"
-msgstr ""
+msgstr "الكلمات المفتاحية"
 
 #: ../plugin.py:1174
-#, fuzzy
 msgid "Production companies"
-msgstr "البلدان المنتجة:"
+msgstr "شركات الإنتاج"
 
 #: ../plugin.py:1547
-#, fuzzy, python-format
+#, python-format
 msgid "Query IMDb: %s"
-msgstr "إعادة الاستعلام عن قاعدة بيانات معلومات الأفلام: %s..."
+msgstr "استعلام IMDb: %s"
 
 #: ../plugin.py:1177
 msgid "Quotes"
-msgstr ""
+msgstr "اقتباسات"
 
 #: ../plugin.py:879
 #, python-format
 msgid "Re-Query IMDb: %s..."
-msgstr "إعادة الاستعلام عن قاعدة بيانات معلومات الأفلام: %s..."
+msgstr "إعادة الاستعلام من IMDb: %s..."
 
 #: ../plugin.py:1014
-#, fuzzy
 msgid "Release date"
-msgstr "تاريخ الإصدار:"
+msgstr "تاريخ الإصدار"
 
 #: ../plugin.py:1157
-#, fuzzy
 msgid "Runtime"
-msgstr "وقت التشغيل:"
+msgstr "المدة"
 
 #: ../plugin.py:1601
 #, python-format
 msgid "S%d E%d - "
-msgstr ""
+msgstr "م%d ح%d - "
 
 #: ../plugin.py:1348
-#, fuzzy
 msgid "Save current Details as .json for offline use"
-msgstr "حفظ التفاصيل الحالية بتنسيق .html للاستخدام دون اتصال"
+msgstr "حفظ التفاصيل الحالية بصيغة .json للاستخدام دون اتصال"
 
 #: ../plugin.py:1349
 msgid "Save current Details as .txt"
-msgstr "حفظ التفاصيل الحالية بصيغه .txt"
+msgstr "حفظ التفاصيل الحالية بصيغة .txt"
 
 #: ../plugin.py:1350
 msgid "Save current Poster and Details as .txt"
-msgstr "حفظ الملصق الحالي والتفاصيل بصيغه .txt"
+msgstr "حفظ الملصق والتفاصيل الحالية بصيغة .txt"
 
 #: ../plugin.py:1356
 msgid "Search Trailer"
-msgstr "بحث عن المقطع المختصر"
+msgstr "البحث عن الإعلان"
 
 #: ../plugin.py:1806 ../plugin.py:1839
 msgid "Search for details from the Internet Movie Database"
-msgstr "البحث عن التفاصيل من قاعده بيانات الأفلام على الإنترنت"
+msgstr "البحث عن التفاصيل في Internet Movie Database"
 
 #: ../plugin.py:992
 msgid "Seasons"
-msgstr ""
+msgstr "المواسم"
 
 #: ../plugin.py:1817
 msgid "Settings for Internet Movie Database searches"
-msgstr "إعدادات لعمليات البحث في قاعدة بيانات الأفلام على الإنترنت"
+msgstr "إعدادات البحث في Internet Movie Database"
 
 #: ../plugin.py:1342
 msgid "Setup"
-msgstr "الضبط"
+msgstr "الإعدادات"
 
 #: ../plugin.py:281
 msgid "Show a bigger poster"
-msgstr ""
+msgstr "عرض ملصق أكبر"
 
 #: ../setup.xml
-msgid "Show episode and year information for cast when available. Takes effect after the next fetch of show details."
-msgstr "عرض معلومات الحلقة والسنة ومعلومات الممثلين عندما تكون متوفرة. تؤتي ثمارها بعد الحصول على تفاصيل العرض القادم."
+msgid ""
+"Show episode and year information for cast when available. Takes effect "
+"after the next fetch of show details."
+msgstr ""
+"عرض الحلقات والسنوات لطاقم التمثيل عند توفرها. يسري عند تحميل التفاصيل "
+"التالي."
 
 #: ../setup.xml
 msgid "Show episode and year information in cast list"
-msgstr "عرض الحلقة و السنة في قائمة الممثلين"
+msgstr "عرض الحلقات والسنوات في قائمة الطاقم"
 
 #: ../setup.xml
-#, fuzzy
 msgid "Show episodes in title menu"
-msgstr "عرض أسم الفلم كامل أو المسلسلات في قائمة العناوين"
+msgstr "عرض الحلقات في قائمة العناوين"
 
 #: ../setup.xml
-#, fuzzy
 msgid "Show extra information in title menu"
-msgstr "عرض الحلقة و السنة في قائمة الممثلين"
+msgstr "عرض معلومات إضافية في قائمة العناوين"
 
 #: ../plugin.py:282
 msgid "Show first page of user reviews"
-msgstr ""
+msgstr "عرض الصفحة الأولى من المراجعات"
 
 #: ../setup.xml
 msgid "Show in movie list"
-msgstr "عرض في قائمة الأفلام"
+msgstr "العرض في قائمة الأفلام"
 
 #: ../plugin.py:271
-#, fuzzy
 msgid "Show list of matched movies and series"
-msgstr "عرض قائمة الأفلام والمسلسلات المتطابقة"
+msgstr "عرض قائمة الأفلام والمسلسلات المطابقة"
 
 #: ../plugin.py:265 ../plugin.py:272
 msgid "Show movie and series basic details"
@@ -413,170 +405,384 @@ msgstr "عرض التفاصيل الأساسية للأفلام والمسلسل
 
 #: ../plugin.py:273
 msgid "Show movie and series extra details"
-msgstr "عرض تفاصيل إضافية للأفلام والمسلسلات"
+msgstr "عرض تفاصيل إضافية للفيلم أو المسلسل"
 
 #: ../plugin.py:283
-#, fuzzy
 msgid "Show movie and series synopsis"
-msgstr "عرض التفاصيل الأساسية للأفلام والمسلسلات"
+msgstr "عرض ملخص الفيلم أو المسلسل"
 
 #: ../setup.xml
 msgid "Show search in plugin browser"
-msgstr "عرض البحث في متصفح البلج إنز"
+msgstr "عرض البحث في قائمة الإضافات"
 
 #: ../setup.xml
 msgid "Show setup in plugin browser"
-msgstr "عرض الضبط في متصفح البلج إنز"
+msgstr "عرض الإعدادات في قائمة الإضافات"
 
 #: ../setup.xml
-#, fuzzy
-msgid "Show the runtime, type and genres. Takes effect after the next search of IMDb for a show name."
-msgstr "عرض معلومات عنوان قاعدة بيانات معلومات الأفلام بالكامل لفيلم أو المسلسل ، بما في ذلك ، على سبيل المثال ، أسماء بديلة وما إذا كان مسلسل. يأخذ بعد البحث القادم من قاعدة بيانات معلومات الأفلام أسم المعرض."
+msgid ""
+"Show the runtime, type and genres. Takes effect after the next search of "
+"IMDb for a show name."
+msgstr "عرض المدة والنوع والتصنيفات. يسري من بحث IMDb التالي."
 
 #: ../plugin.py:1160
 msgid "Sound mix"
-msgstr ""
+msgstr "مزج الصوت"
 
 #: ../plugin.py:1169
 msgid "Storyline"
-msgstr ""
+msgstr "الحبكة"
 
 #: ../plugin.py:1471
 msgid "SubsSupport import failed"
-msgstr ""
+msgstr "فشل تحميل SubsSupport"
 
 #: ../plugin.py:1360
 msgid "SubsSupport search"
-msgstr ""
+msgstr "البحث عبر SubsSupport"
 
 #: ../plugin.py:1442
 msgid "Synopsis"
-msgstr ""
+msgstr "الملخص"
 
 #: ../plugin.py:1170
 msgid "Tagline"
-msgstr ""
+msgstr "الشعار"
 
 #: ../plugin.py:225
 msgid "The Internet Movie Database"
-msgstr "قاعده بيانات الفيلم علي الإنترنت"
+msgstr "Internet Movie Database"
 
 #: ../setup.xml
-#, fuzzy
-msgid "This option allows you to add words/phrases for IMDb to ignore when searching. Please separate the words/phrases with commas."
-msgstr "يتيح لك هذا الخيار إضافة كلمات / عبارات قاعدة بيانات معلومات الأفلام لتجاهلها عند البحث. يرجى فصل الكلمات / العبارات باستخدام الفواصل."
+msgid ""
+"This option allows you to add words/phrases for IMDb to ignore when "
+"searching. Please separate the words/phrases with commas."
+msgstr "كلمات أو عبارات يتجاهلها IMDb عند البحث، مفصولة بفواصل."
 
 #: ../plugin.py:354
 msgid "Title Menu"
-msgstr "قائمه العناوين"
+msgstr "قائمة العناوين"
 
 #: ../plugin.py:1059
 msgid "Top cast"
-msgstr ""
+msgstr "أبرز الممثلين"
 
 #: ../setup.xml
 msgid "Translate IMDb texts to the user interface language."
-msgstr ""
+msgstr "ترجمة نصوص IMDb إلى لغة الواجهة."
 
 #: ../setup.xml
 msgid "Translate texts"
-msgstr ""
+msgstr "ترجمة النصوص"
 
 #: ../plugin.py:1175
 msgid "Trivia"
-msgstr ""
+msgstr "حقائق طريفة"
 
 #: ../plugin.py:1189 ../plugin.py:1443
 msgid "User reviews"
-msgstr ""
+msgstr "مراجعات المستخدمين"
 
 #: ../setup.xml
-#, fuzzy
 msgid "Words / phrases to ignore"
-msgstr "الكلمات/العبارات تجاهلها "
+msgstr "كلمات / عبارات يتم تجاهلها"
 
 #: ../plugin.py:979
 msgid "Writer"
 msgid_plural "Writers"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "الكتّاب"
+msgstr[1] "الكاتب"
+msgstr[2] "الكاتبان"
+msgstr[3] "الكتّاب"
+msgstr[4] "الكتّاب"
+msgstr[5] "الكتّاب"
 
 #: ../plugin.py:1045
-#, fuzzy
 msgid "as"
-msgstr " مثل "
+msgstr "بدور"
 
 #: ../plugin.py:1659
 msgid "connection error"
-msgstr ""
+msgstr "خطأ في الاتصال"
 
 #: ../plugin.py:1536
 msgid "localpath is no longer supported."
-msgstr ""
+msgstr "لم يعد localpath مدعومًا."
 
 #: ../plugin.py:1037
 msgid "no user rating yet"
-msgstr "لا تقييم المستخدم حتى الآن"
+msgstr "لا يوجد تقييم بعد"
 
 #: ../plugin.py:1661
 msgid "timeout"
-msgstr ""
+msgstr "انتهت المهلة"
 
 #: ../plugin.py:1052
 #, python-brace-format
 msgid "{n} ep"
 msgid_plural "{n} eps"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{n} حلقة"
+msgstr[1] "حلقة واحدة"
+msgstr[2] "حلقتان"
+msgstr[3] "{n} حلقات"
+msgstr[4] "{n} حلقة"
+msgstr[5] "{n} حلقة"
 
 #: ../plugin.py:1094
 #, python-brace-format
 msgid "{n} nomination total"
 msgid_plural "{n} nominations total"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{n} ترشيح إجمالًا"
+msgstr[1] "ترشيح واحد إجمالًا"
+msgstr[2] "ترشيحان إجمالًا"
+msgstr[3] "{n} ترشيحات إجمالًا"
+msgstr[4] "{n} ترشيحًا إجمالًا"
+msgstr[5] "{n} ترشيح إجمالًا"
 
 #: ../plugin.py:1090
 #, python-brace-format
 msgid "{n} win"
 msgid_plural "{n} wins"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{n} جائزة"
+msgstr[1] "جائزة واحدة"
+msgstr[2] "جائزتان"
+msgstr[3] "{n} جوائز"
+msgstr[4] "{n} جائزة"
+msgstr[5] "{n} جائزة"
 
 #: ../plugin.py:1085
 #, python-brace-format
 msgid "{n} {award} nomination"
 msgid_plural "{n} {award} nominations"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{n} ترشيح لـ {award}"
+msgstr[1] "ترشيح واحد لـ {award}"
+msgstr[2] "ترشيحان لـ {award}"
+msgstr[3] "{n} ترشيحات لـ {award}"
+msgstr[4] "{n} ترشيحًا لـ {award}"
+msgstr[5] "{n} ترشيح لـ {award}"
 
 #: ../plugin.py:1083
 #, python-brace-format
 msgid "{n} {award} win"
 msgid_plural "{n} {award} wins"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{n} فوز بـ {award}"
+msgstr[1] "فوز واحد بـ {award}"
+msgstr[2] "فوزان بـ {award}"
+msgstr[3] "{n} مرات فوز بـ {award}"
+msgstr[4] "{n} فوزًا بـ {award}"
+msgstr[5] "{n} فوز بـ {award}"
+
+msgid "%d episodes"
+msgstr "عدد الحلقات: %d"
+
+msgid "Biography"
+msgstr "السيرة الذاتية"
+
+msgid "Born"
+msgstr "الميلاد"
+
+msgid "Cast & crew"
+msgstr "طاقم التمثيل والعمل"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Died"
+msgstr "الوفاة"
+
+msgid "Downloading episodes..."
+msgstr "جارٍ تنزيل الحلقات..."
+
+msgid "Downloading person details..."
+msgstr "جارٍ تنزيل بيانات الشخص..."
+
+msgid "Downloading seasons..."
+msgstr "جارٍ تنزيل المواسم..."
+
+msgid "Full plot"
+msgstr "القصة كاملة"
+
+msgid "IMDb person"
+msgstr "شخص في IMDb"
+
+msgid "IMDb person details unavailable"
+msgstr "بيانات الشخص غير متوفرة في IMDb"
+
+msgid "Known for"
+msgstr "اشتهر بـ"
+
+msgid "Next season"
+msgstr "الموسم التالي"
+
+msgid "No biography available."
+msgstr "لا توجد سيرة ذاتية."
+
+msgid "No episodes found."
+msgstr "لم يتم العثور على حلقات."
+
+msgid "No plot available."
+msgstr "لا توجد قصة."
+
+msgid "No seasons found."
+msgstr "لم يتم العثور على مواسم."
+
+msgid "Open the series"
+msgstr "فتح المسلسل"
+
+msgid "Previous season"
+msgstr "الموسم السابق"
+
+msgid "Season %s"
+msgstr "الموسم %s"
+
+msgid "Seasons and episodes"
+msgstr "المواسم والحلقات"
+
+msgid "Series"
+msgstr "المسلسل"
+
+msgid "Show details of the selected episode"
+msgstr "عرض تفاصيل الحلقة المحددة"
+
+msgid "Show details of the selected title"
+msgstr "عرض تفاصيل العنوان المحدد"
+
+msgid "Show details, or the cast & crew list when the details are shown"
+msgstr "عرض التفاصيل، أو طاقم العمل إذا كانت التفاصيل معروضة"
+
+msgid "Show the full biography"
+msgstr "عرض السيرة الذاتية كاملة"
+
+msgid "Show the full plot of the selected episode"
+msgstr "عرض قصة الحلقة كاملة"
+
+msgid "details"
+msgstr "التفاصيل"
+
+msgid "Translating..."
+msgstr "جارٍ الترجمة..."
+
+msgid "IMDb save failed"
+msgstr "فشل الحفظ من IMDb"
+
+msgid "YTTrailer import failed"
+msgstr "فشل تحميل YTTrailer"
+
+msgid "Video"
+msgstr "فيديو"
+
+msgid "Always search in English"
+msgstr "البحث دائمًا بالإنجليزية"
+
+msgid ""
+"Ask IMDb for English titles and texts instead of the user interface "
+"language."
+msgstr "طلب العناوين والنصوص من IMDb بالإنجليزية بدلًا من لغة الواجهة."
+
+msgid "List did not move"
+msgstr "لم تتحرك القائمة"
+
+msgid "Details loaded. OK = play the trailer"
+msgstr "تم تحميل التفاصيل. OK = تشغيل الإعلان"
+
+msgid "Full view"
+msgstr "ملء الشاشة"
+
+msgid "Full-screen layout"
+msgstr "عرض بملء الشاشة"
+
+msgid "Image gallery"
+msgstr "معرض الصور"
+
+msgid "Include adult content"
+msgstr "تضمين محتوى البالغين"
+
+msgid "Include adult titles in the search results."
+msgstr "تضمين عناوين البالغين في نتائج البحث."
+
+msgid "Loading..."
+msgstr "جارٍ التحميل..."
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "Next image"
+msgstr "الصورة التالية"
+
+msgid "Next page"
+msgstr "الصفحة التالية"
+
+msgid "Nothing found."
+msgstr "لم يتم العثور على شيء."
+
+msgid "Open the selected item"
+msgstr "فتح العنصر المحدد"
+
+msgid "Page"
+msgstr "صفحة"
+
+msgid "Play"
+msgstr "تشغيل"
+
+msgid "Poster"
+msgstr "ملصق"
+
+msgid "Posters"
+msgstr "الملصقات"
+
+msgid "Previous page"
+msgstr "الصفحة السابقة"
+
+msgid "Result %d/%d"
+msgstr "النتيجة %d/%d"
+
+msgid ""
+"Show a darkened still of the film behind the details (full-screen layout "
+"only; needs python3-pillow)."
+msgstr ""
+"عرض لقطة معتمة من الفيلم خلف التفاصيل (العرض بملء الشاشة فقط؛ يتطلب "
+"python3-pillow)."
+
+msgid "Show backdrop"
+msgstr "عرض الخلفية"
+
+msgid "Show details; on the details page, play the trailer"
+msgstr "عرض التفاصيل؛ في صفحة التفاصيل يتم تشغيل الإعلان"
+
+msgid "Show posters"
+msgstr "عرض الملصقات"
+
+msgid "Show stills"
+msgstr "عرض اللقطات"
+
+msgid "Still"
+msgstr "لقطة"
+
+msgid "Stills"
+msgstr "اللقطات"
+
+msgid ""
+"Use the plugin's own full-screen layout (HD, FHD, WQHD and UHD) with posters"
+" in the result list, a backdrop and galleries. Off: use the IMDb screen of "
+"your image's skin."
+msgstr ""
+"استخدام العرض بملء الشاشة الخاص بالإضافة (HD وFHD وWQHD وUHD) مع ملصقات في "
+"القائمة وخلفية ومعارض. معطل: استخدام شاشة IMDb من واجهة الصورة."
+
+msgid "User rating"
+msgstr "تقييم المستخدمين"
+
+msgid "Video gallery"
+msgstr "معرض الفيديو"
+
+msgid "View"
+msgstr "عرض"
+
+msgid "votes"
+msgstr "صوتًا"
+
+msgid "Cast"
+msgstr "الممثلون"
+
+msgid "Crew"
+msgstr "فريق العمل"

@@ -91,15 +91,20 @@ msgid "Downloading reviews..."
 msgstr ""
 
 #: ../setup.xml
-msgid "Enable this to be able to access IMDb search setup from within the plugin browser."
+msgid ""
+"Enable this to be able to access IMDb search setup from within the plugin "
+"browser."
 msgstr ""
 
 #: ../setup.xml
-msgid "Enable this to be able to access IMDb searches from within the movie list."
+msgid ""
+"Enable this to be able to access IMDb searches from within the movie list."
 msgstr ""
 
 #: ../setup.xml
-msgid "Enable this to be able to access IMDb searches from within the plugin browser."
+msgid ""
+"Enable this to be able to access IMDb searches from within the plugin "
+"browser."
 msgstr ""
 
 #: ../plugin.py:1341
@@ -218,7 +223,9 @@ msgid "Ignoring invalid imdbId: %s"
 msgstr ""
 
 #: ../setup.xml
-msgid "Include episodes in the results. Takes effect after the next search of IMDb for a show name."
+msgid ""
+"Include episodes in the results. Takes effect after the next search of IMDb "
+"for a show name."
 msgstr ""
 
 #: ../plugin.py:1023
@@ -343,7 +350,9 @@ msgid "Show a bigger poster"
 msgstr ""
 
 #: ../setup.xml
-msgid "Show episode and year information for cast when available. Takes effect after the next fetch of show details."
+msgid ""
+"Show episode and year information for cast when available. Takes effect "
+"after the next fetch of show details."
 msgstr ""
 
 #: ../setup.xml
@@ -391,7 +400,9 @@ msgid "Show setup in plugin browser"
 msgstr ""
 
 #: ../setup.xml
-msgid "Show the runtime, type and genres. Takes effect after the next search of IMDb for a show name."
+msgid ""
+"Show the runtime, type and genres. Takes effect after the next search of "
+"IMDb for a show name."
 msgstr ""
 
 #: ../plugin.py:1160
@@ -423,7 +434,9 @@ msgid "The Internet Movie Database"
 msgstr ""
 
 #: ../setup.xml
-msgid "This option allows you to add words/phrases for IMDb to ignore when searching. Please separate the words/phrases with commas."
+msgid ""
+"This option allows you to add words/phrases for IMDb to ignore when "
+"searching. Please separate the words/phrases with commas."
 msgstr ""
 
 #: ../plugin.py:354
@@ -514,3 +527,256 @@ msgid "{n} {award} win"
 msgid_plural "{n} {award} wins"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "%d episodes"
+msgstr ""
+
+msgid "Biography"
+msgstr ""
+
+msgid "Born"
+msgstr ""
+
+msgid "Cast & crew"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Died"
+msgstr ""
+
+msgid "Downloading episodes..."
+msgstr ""
+
+msgid "Downloading person details..."
+msgstr ""
+
+msgid "Downloading seasons..."
+msgstr ""
+
+msgid "Full plot"
+msgstr ""
+
+msgid "IMDb person"
+msgstr ""
+
+msgid "IMDb person details unavailable"
+msgstr ""
+
+msgid "Known for"
+msgstr ""
+
+msgid "Next episode"
+msgstr ""
+
+msgid "Next season"
+msgstr ""
+
+msgid "Next title"
+msgstr ""
+
+msgid "No biography available."
+msgstr ""
+
+msgid "No episodes found."
+msgstr ""
+
+msgid "No plot available."
+msgstr ""
+
+msgid "No seasons found."
+msgstr ""
+
+msgid "Open the series"
+msgstr ""
+
+msgid "Previous episode"
+msgstr ""
+
+msgid "Previous season"
+msgstr ""
+
+msgid "Previous title"
+msgstr ""
+
+msgid "Scroll biography down"
+msgstr ""
+
+msgid "Scroll biography up"
+msgstr ""
+
+msgid "Season %s"
+msgstr ""
+
+msgid "Seasons and episodes"
+msgstr ""
+
+msgid "Series"
+msgstr ""
+
+msgid "Show details of the selected episode"
+msgstr ""
+
+msgid "Show details of the selected title"
+msgstr ""
+
+msgid "Show details, or the cast & crew list when the details are shown"
+msgstr ""
+
+msgid "Show the full biography"
+msgstr ""
+
+msgid "Show the full plot of the selected episode"
+msgstr ""
+
+msgid "details"
+msgstr ""
+
+msgid "Translating..."
+msgstr ""
+
+msgid "IMDb save failed"
+msgstr ""
+
+msgid "YTTrailer import failed"
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "Always search in English"
+msgstr ""
+
+msgid ""
+"Ask IMDb for English titles and texts instead of the user interface "
+"language."
+msgstr ""
+
+msgid "Switch the arrow keys between the title list and the biography"
+msgstr ""
+
+msgid "Previous title, or scroll the biography up"
+msgstr ""
+
+msgid "Next title, or scroll the biography down"
+msgstr ""
+
+msgid "Arrows: biography"
+msgstr ""
+
+msgid "Arrows: titles"
+msgstr ""
+
+msgid "Up/Down: titles - Left/Right: page - OK: details - Yellow: biography"
+msgstr ""
+
+msgid "Up/Down: scroll biography - Yellow: back to titles"
+msgstr ""
+
+msgid "Up/Down: titles - Left/Right: page - OK: details - Green: biography"
+msgstr ""
+
+msgid "List did not move"
+msgstr ""
+
+msgid "Details loaded. OK = play the trailer"
+msgstr ""
+
+msgid "Full view"
+msgstr ""
+
+msgid "Full-screen layout"
+msgstr ""
+
+msgid "Image gallery"
+msgstr ""
+
+msgid "Include adult content"
+msgstr ""
+
+msgid "Include adult titles in the search results."
+msgstr ""
+
+msgid "Loading..."
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Next image"
+msgstr ""
+
+msgid "Next page"
+msgstr ""
+
+msgid "Nothing found."
+msgstr ""
+
+msgid "Open the selected item"
+msgstr ""
+
+msgid "Page"
+msgstr ""
+
+msgid "Play"
+msgstr ""
+
+msgid "Poster"
+msgstr ""
+
+msgid "Posters"
+msgstr ""
+
+msgid "Previous page"
+msgstr ""
+
+msgid "Result %d/%d"
+msgstr ""
+
+msgid ""
+"Show a darkened still of the film behind the details (full-screen layout "
+"only; needs python3-pillow)."
+msgstr ""
+
+msgid "Show backdrop"
+msgstr ""
+
+msgid "Show details; on the details page, play the trailer"
+msgstr ""
+
+msgid "Show posters"
+msgstr ""
+
+msgid "Show stills"
+msgstr ""
+
+msgid "Still"
+msgstr ""
+
+msgid "Stills"
+msgstr ""
+
+msgid ""
+"Use the plugin's own full-screen layout (HD, FHD, WQHD and UHD) with posters"
+" in the result list, a backdrop and galleries. Off: use the IMDb screen of "
+"your image's skin."
+msgstr ""
+
+msgid "User rating"
+msgstr ""
+
+msgid "Video gallery"
+msgstr ""
+
+msgid "View"
+msgstr ""
+
+msgid "votes"
+msgstr ""
+
+msgid "Cast"
+msgstr ""
+
+msgid "Crew"
+msgstr ""
