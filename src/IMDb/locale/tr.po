@@ -6,11 +6,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: enigma2 IMDb Plugin Turkish locale\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-26 13:31+0200\n"
+"POT-Creation-Date: 2026-12-20 16:22+0100\n"
 "PO-Revision-Date: 2009-09-22 13:17+0200\n"
 "Last-Translator: esmos <kucukogul@gmail.com>\n"
 "Language-Team: http://hobiagaci.com <z.veyisoglu@hobiagaci.com>\n"
-"Language: \n"
+"Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -19,522 +19,35 @@ msgstr ""
 "X-Poedit-Language: Turkish\n"
 "X-Poedit-SourceCharset: utf-8\n"
 
-#: ../plugin.py:1093
 msgid " & "
 msgstr " ve "
 
-#: ../plugin.py:905
+#, python-format
+msgid "%d episodes"
+msgstr "%d bölüm"
+
 #, python-format
 msgid "%d out of %d found this helpful."
 msgstr "%d / %d kişi bunu faydalı buldu."
 
-#: ../plugin.py:1189
 #, python-format
 msgid "%s of %s"
 msgstr "%s / %s"
 
-#: ../plugin.py:1303
 msgid "** Spoiler **"
 msgstr "** Spoiler **"
 
-#: ../plugin.py:350
+msgid "Always search in English"
+msgstr "Her zaman İngilizce ara"
+
 msgid "Ambiguous results"
 msgstr "Belirsiz sonuçlar"
 
-#: ../plugin.py:1159
+msgid "Ask IMDb for English titles and texts instead of the user interface language."
+msgstr "IMDb'den başlıkları ve metinleri arayüz dili yerine İngilizce iste."
+
 msgid "Aspect ratio"
 msgstr "En boy oranı"
-
-#: ../plugin.py:1156
-msgid "Certificate"
-msgstr "Yaş sınırı"
-
-#: ../plugin.py:1158
-msgid "Color"
-msgstr "Renk"
-
-#: ../plugin.py:1178
-msgid "Connections"
-msgstr "Bağlantılar"
-
-#: ../plugin.py:1552
-msgid "Couldn't get event name"
-msgstr "Program adı alınamadı"
-
-#: ../plugin.py:1019
-msgid "Country"
-msgid_plural "Countries"
-msgstr[0] "Ülke"
-msgstr[1] "Ülkeler"
-
-#: ../plugin.py:982
-msgid "Creator"
-msgid_plural "Creators"
-msgstr[0] "Yaratıcı"
-msgstr[1] "Yaratıcılar"
-
-#: ../plugin.py:355 ../plugin.py:956
-msgid "Details"
-msgstr "Detaylar"
-
-#: ../plugin.py:976
-msgid "Director"
-msgid_plural "Directors"
-msgstr[0] "Yönetmen"
-msgstr[1] "Yönetmenler"
-
-#: ../plugin.py:1070 ../plugin.py:1694
-msgid "Downloading Movie Poster..."
-msgstr "Film afişi indiriliyor..."
-
-#: ../plugin.py:923
-msgid "Downloading reviews..."
-msgstr "İncelemeler indiriliyor..."
-
-#: ../setup.xml
-msgid ""
-"Enable this to be able to access IMDb search setup from within the plugin "
-"browser."
-msgstr "IMDb ayarlarına eklenti tarayıcısından erişmek için etkinleştirin."
-
-#: ../setup.xml
-msgid ""
-"Enable this to be able to access IMDb searches from within the movie list."
-msgstr "IMDb aramasına film listesinden erişmek için etkinleştirin."
-
-#: ../setup.xml
-msgid ""
-"Enable this to be able to access IMDb searches from within the plugin "
-"browser."
-msgstr "IMDb aramasına eklenti tarayıcısından erişmek için etkinleştirin."
-
-#: ../plugin.py:1341
-msgid "Enter search"
-msgstr "Aramayı gir"
-
-#: ../plugin.py:1484
-msgid "Enter text to search for"
-msgstr "Aranacak metni girin"
-
-#: ../plugin.py:995
-msgid "Episodes"
-msgstr "Bölümler"
-
-#: ../plugin.py:242
-msgid "Exit"
-msgstr "Çıkış"
-
-#: ../plugin.py:266 ../plugin.py:270
-msgid "Exit IMDb search"
-msgstr "IMDb aramasından çık"
-
-#: ../plugin.py:1241 ../plugin.py:1245
-msgid "Extra Info"
-msgstr "Fazladan Bilgi"
-
-#: ../plugin.py:1173
-msgid "Filming locations"
-msgstr "Çekim yerleri"
-
-#: ../plugin.py:965
-msgid "Genre"
-msgid_plural "Genres"
-msgstr[0] "Tür"
-msgstr[1] "Türler"
-
-#: ../plugin.py:1176
-msgid "Goofs"
-msgstr "Hatalar"
-
-#: ../plugin.py:1664
-msgid "IMDB Exception"
-msgstr "IMDb hatası"
-
-#: ../plugin.py:1249 ../plugin.py:1672 ../plugin.py:1703
-msgid "IMDb Details parsed"
-msgstr "IMDb detayları ayrıştırıldı"
-
-#: ../plugin.py:1555
-msgid "IMDb Download completed"
-msgstr "IMDb İndirme tamamlandı"
-
-#: ../plugin.py:1657
-msgid "IMDb Download failed"
-msgstr "IMDb İndirme tamamlanamadı!"
-
-#: ../plugin.py:1368
-msgid "IMDb Menu"
-msgstr "IMDb menüsü"
-
-#: ../plugin.py:1752
-msgid "IMDb Plugin"
-msgstr "IMDb Eklentisi"
-
-#: ../plugin.py:928
-msgid "IMDb Re-Download completed"
-msgstr "IMDb yeniden indirme tamamlandı"
-
-#: ../plugin.py:889
-msgid "IMDb Reviews failed"
-msgstr "IMDb incelemeleri başarısız"
-
-#: ../plugin.py:919
-msgid "IMDb Reviews parsed"
-msgstr "IMDb incelemeleri işlendi"
-
-#: ../plugin.py:1758 ../setup.xml
-msgid "IMDb Setup"
-msgstr "IMDb Kurulumu"
-
-#: ../plugin.py:1404
-msgid "IMDb can not get Movie Information to write to .txt file!"
-msgstr ""
-
-#: ../plugin.py:944
-msgid "IMDb details unavailable"
-msgstr "IMDb ayrıntıları kullanılamıyor"
-
-#: ../plugin.py:1560
-msgid "IMDb query failed!"
-msgstr "IMDb sorgusu başarısız oldu!"
-
-#: ../plugin.py:1032
-msgid "IMDb rating"
-msgstr "IMDb puanı"
-
-#: ../plugin.py:1392
-msgid "IMDb save completed"
-msgstr "IMDb kaydı tamamlandı"
-
-#: ../plugin.py:1805 ../plugin.py:1827 ../plugin.py:1828 ../plugin.py:1838
-msgid "IMDb search"
-msgstr "IMDb arama"
-
-#: ../plugin.py:1816
-msgid "IMDb setup"
-msgstr "IMDb ayarları"
-
-#: ../plugin.py:931
-msgid "IMDb title failed!"
-msgstr "IMDb başlığı başarısız!"
-
-#: ../plugin.py:1543
-#, python-format
-msgid "Ignoring invalid imdbId: %s"
-msgstr "Geçersiz imdbId yok sayıldı: %s"
-
-#: ../setup.xml
-msgid ""
-"Include episodes in the results. Takes effect after the next search of IMDb "
-"for a show name."
-msgstr "Sonuçlara bölümleri ekle. Bir sonraki IMDb aramasında geçerli olur."
-
-#: ../plugin.py:1023
-msgid "Language"
-msgid_plural "Languages"
-msgstr[0] "Dil"
-msgstr[1] "Diller"
-
-#: ../plugin.py:277
-msgid "Menu"
-msgstr "Menü"
-
-#: ../plugin.py:1642
-msgid "No IMDb match."
-msgstr "IMDb eşleşmesi yok."
-
-#: ../plugin.py:1643
-msgid "No IMDb match:"
-msgstr "IMDb eşleşmesi yok:"
-
-#: ../plugin.py:1064
-msgid "No cast list found in the database."
-msgstr "Oyuncu listesi veritabanında bulunamadı."
-
-#: ../plugin.py:935
-msgid "No details found."
-msgstr "Veritabanında döküm listesi bulunamadı."
-
-#: ../plugin.py:287
-msgid "Page down"
-msgstr "Sayfa aşağı"
-
-#: ../plugin.py:288
-msgid "Page up"
-msgstr "Sayfa yukarı"
-
-#: ../plugin.py:884
-msgid "Parsing reviews..."
-msgstr "İncelemeler işleniyor..."
-
-#: ../plugin.py:1355
-msgid "Play Trailer"
-msgstr "Fragmanı Oynat"
-
-#: ../plugin.py:351
-msgid "Please select the matching entry"
-msgstr "Lütfen eşleşen girişi seçin"
-
-#: ../plugin.py:1168
-msgid "Plot"
-msgstr "Konu"
-
-#: ../plugin.py:1171
-msgid "Plot keywords"
-msgstr "Anahtar kelimeler"
-
-#: ../plugin.py:1174
-msgid "Production companies"
-msgstr "Yapım şirketleri"
-
-#: ../plugin.py:1547
-#, python-format
-msgid "Query IMDb: %s"
-msgstr "IMDb sorgusu: %s"
-
-#: ../plugin.py:1177
-msgid "Quotes"
-msgstr "Alıntılar"
-
-#: ../plugin.py:879
-#, python-format
-msgid "Re-Query IMDb: %s..."
-msgstr "%s IMDb'de yeniden sorgulanıyor..."
-
-#: ../plugin.py:1014
-msgid "Release date"
-msgstr "Çıkış tarihi"
-
-#: ../plugin.py:1157
-msgid "Runtime"
-msgstr "Süre"
-
-#: ../plugin.py:1601
-#, python-format
-msgid "S%d E%d - "
-msgstr "S%d B%d - "
-
-#: ../plugin.py:1348
-msgid "Save current Details as .json for offline use"
-msgstr "Mevcut ayrıntıları çevrimdışı kullanım için .json olarak kaydet"
-
-#: ../plugin.py:1349
-msgid "Save current Details as .txt"
-msgstr "Mevcut ayrıntıları .txt olarak kaydet"
-
-#: ../plugin.py:1350
-msgid "Save current Poster and Details as .txt"
-msgstr "Mevcut afişi ve ayrıntıları .txt olarak kaydet"
-
-#: ../plugin.py:1356
-msgid "Search Trailer"
-msgstr "Fragmanı Ara"
-
-#: ../plugin.py:1806 ../plugin.py:1839
-msgid "Search for details from the Internet Movie Database"
-msgstr "Internet Movie Database'de ayrıntı ara"
-
-#: ../plugin.py:992
-msgid "Seasons"
-msgstr "Sezonlar"
-
-#: ../plugin.py:1817
-msgid "Settings for Internet Movie Database searches"
-msgstr "Internet Movie Database arama ayarları"
-
-#: ../plugin.py:1342
-msgid "Setup"
-msgstr "Kurulum"
-
-#: ../plugin.py:281
-msgid "Show a bigger poster"
-msgstr "Daha büyük afiş göster"
-
-#: ../setup.xml
-msgid ""
-"Show episode and year information for cast when available. Takes effect "
-"after the next fetch of show details."
-msgstr ""
-"Varsa oyuncuların bölüm ve yıl bilgisini göster. Ayrıntılar bir sonraki "
-"yüklemede geçerli olur."
-
-#: ../setup.xml
-msgid "Show episode and year information in cast list"
-msgstr "Oyuncu listesinde bölüm ve yıl bilgisini göster"
-
-#: ../setup.xml
-msgid "Show episodes in title menu"
-msgstr "Başlık menüsünde bölümleri göster"
-
-#: ../setup.xml
-msgid "Show extra information in title menu"
-msgstr "Başlık menüsünde ek bilgi göster"
-
-#: ../plugin.py:282
-msgid "Show first page of user reviews"
-msgstr "İncelemelerin ilk sayfasını göster"
-
-#: ../setup.xml
-msgid "Show in movie list"
-msgstr "Film listesinde göster"
-
-#: ../plugin.py:271
-msgid "Show list of matched movies and series"
-msgstr "Bulunan film ve dizilerin listesini göster"
-
-#: ../plugin.py:265 ../plugin.py:272
-msgid "Show movie and series basic details"
-msgstr ""
-
-#: ../plugin.py:273
-msgid "Show movie and series extra details"
-msgstr "Film ve dizinin ek ayrıntılarını göster"
-
-#: ../plugin.py:283
-msgid "Show movie and series synopsis"
-msgstr "Film ve dizinin özetini göster"
-
-#: ../setup.xml
-msgid "Show search in plugin browser"
-msgstr "Aramayı eklenti tarayıcısında göster"
-
-#: ../setup.xml
-msgid "Show setup in plugin browser"
-msgstr "Ayarları eklenti tarayıcısında göster"
-
-#: ../setup.xml
-msgid ""
-"Show the runtime, type and genres. Takes effect after the next search of "
-"IMDb for a show name."
-msgstr ""
-"Süre, tür ve kategorileri göster. Bir sonraki IMDb aramasında geçerli olur."
-
-#: ../plugin.py:1160
-msgid "Sound mix"
-msgstr "Ses karışımı"
-
-#: ../plugin.py:1169
-msgid "Storyline"
-msgstr "Hikâye"
-
-#: ../plugin.py:1471
-msgid "SubsSupport import failed"
-msgstr "SubsSupport yüklenemedi"
-
-#: ../plugin.py:1360
-msgid "SubsSupport search"
-msgstr "SubsSupport araması"
-
-#: ../plugin.py:1442
-msgid "Synopsis"
-msgstr "Özet"
-
-#: ../plugin.py:1170
-msgid "Tagline"
-msgstr "Slogan"
-
-#: ../plugin.py:225
-msgid "The Internet Movie Database"
-msgstr "Internet Film Veritabanı (imdb.com)"
-
-#: ../setup.xml
-msgid ""
-"This option allows you to add words/phrases for IMDb to ignore when "
-"searching. Please separate the words/phrases with commas."
-msgstr ""
-"IMDb'nin aramada yok sayacağı kelime veya ifadeler, virgülle ayrılmış."
-
-#: ../plugin.py:354
-msgid "Title Menu"
-msgstr "Başlık Menüsü"
-
-#: ../plugin.py:1059
-msgid "Top cast"
-msgstr "Başrol oyuncuları"
-
-#: ../setup.xml
-msgid "Translate IMDb texts to the user interface language."
-msgstr "IMDb metinlerini arayüz diline çevir."
-
-#: ../setup.xml
-msgid "Translate texts"
-msgstr "Metinleri çevir"
-
-#: ../plugin.py:1175
-msgid "Trivia"
-msgstr "İlginç bilgiler"
-
-#: ../plugin.py:1189 ../plugin.py:1443
-msgid "User reviews"
-msgstr "Kullanıcı incelemeleri"
-
-#: ../setup.xml
-msgid "Words / phrases to ignore"
-msgstr "Yok sayılacak kelimeler / ifadeler"
-
-#: ../plugin.py:979
-msgid "Writer"
-msgid_plural "Writers"
-msgstr[0] "Senarist"
-msgstr[1] "Senaristler"
-
-#: ../plugin.py:1045
-msgid "as"
-msgstr "rolüyle"
-
-#: ../plugin.py:1659
-msgid "connection error"
-msgstr "bağlantı hatası"
-
-#: ../plugin.py:1536
-msgid "localpath is no longer supported."
-msgstr "localpath artık desteklenmiyor."
-
-#: ../plugin.py:1037
-msgid "no user rating yet"
-msgstr "kullanıcı değerlendirmesi yok"
-
-#: ../plugin.py:1661
-msgid "timeout"
-msgstr "zaman aşımı"
-
-#: ../plugin.py:1052
-#, python-brace-format
-msgid "{n} ep"
-msgid_plural "{n} eps"
-msgstr[0] "{n} bölüm"
-msgstr[1] "{n} bölüm"
-
-#: ../plugin.py:1094
-#, python-brace-format
-msgid "{n} nomination total"
-msgid_plural "{n} nominations total"
-msgstr[0] "toplam {n} adaylık"
-msgstr[1] "toplam {n} adaylık"
-
-#: ../plugin.py:1090
-#, python-brace-format
-msgid "{n} win"
-msgid_plural "{n} wins"
-msgstr[0] "{n} ödül"
-msgstr[1] "{n} ödül"
-
-#: ../plugin.py:1085
-#, python-brace-format
-msgid "{n} {award} nomination"
-msgid_plural "{n} {award} nominations"
-msgstr[0] "{n} {award} adaylığı"
-msgstr[1] "{n} {award} adaylığı"
-
-#: ../plugin.py:1083
-#, python-brace-format
-msgid "{n} {award} win"
-msgid_plural "{n} {award} wins"
-msgstr[0] "{n} {award} kazandı"
-msgstr[1] "{n} {award} kazandı"
-
-msgid "%d episodes"
-msgstr "%d bölüm"
 
 msgid "Biography"
 msgstr "Biyografi"
@@ -542,14 +55,56 @@ msgstr "Biyografi"
 msgid "Born"
 msgstr "Doğum"
 
+msgid "Cast"
+msgstr "Oyuncular"
+
 msgid "Cast & crew"
 msgstr "Oyuncular ve ekip"
+
+msgid "Certificate"
+msgstr "Yaş sınırı"
 
 msgid "Close"
 msgstr "Kapat"
 
+msgid "Color"
+msgstr "Renk"
+
+msgid "Connections"
+msgstr "Bağlantılar"
+
+msgid "Couldn't get event name"
+msgstr "Program adı alınamadı"
+
+msgid "Country"
+msgid_plural "Countries"
+msgstr[0] "Ülke"
+msgstr[1] "Ülkeler"
+
+msgid "Creator"
+msgid_plural "Creators"
+msgstr[0] "Yaratıcı"
+msgstr[1] "Yaratıcılar"
+
+msgid "Crew"
+msgstr "Ekip"
+
+msgid "Details"
+msgstr "Detaylar"
+
+msgid "Details loaded. OK = play the trailer"
+msgstr "Ayrıntılar yüklendi. OK = fragmanı oynat"
+
 msgid "Died"
 msgstr "Ölüm"
+
+msgid "Director"
+msgid_plural "Directors"
+msgstr[0] "Yönetmen"
+msgstr[1] "Yönetmenler"
+
+msgid "Downloading Movie Poster..."
+msgstr "Film afişi indiriliyor..."
 
 msgid "Downloading episodes..."
 msgstr "Bölümler indiriliyor..."
@@ -557,11 +112,103 @@ msgstr "Bölümler indiriliyor..."
 msgid "Downloading person details..."
 msgstr "Kişi bilgileri indiriliyor..."
 
+msgid "Downloading reviews..."
+msgstr "İncelemeler indiriliyor..."
+
 msgid "Downloading seasons..."
 msgstr "Sezonlar indiriliyor..."
 
+msgid "Enable this to be able to access IMDb search setup from within the plugin browser."
+msgstr "IMDb ayarlarına eklenti tarayıcısından erişmek için etkinleştirin."
+
+msgid "Enable this to be able to access IMDb searches from within the movie list."
+msgstr "IMDb aramasına film listesinden erişmek için etkinleştirin."
+
+msgid "Enable this to be able to access IMDb searches from within the plugin browser."
+msgstr "IMDb aramasına eklenti tarayıcısından erişmek için etkinleştirin."
+
+msgid "Enter search"
+msgstr "Aramayı gir"
+
+msgid "Enter text to search for"
+msgstr "Aranacak metni girin"
+
+msgid "Episodes"
+msgstr "Bölümler"
+
+msgid "Exit"
+msgstr "Çıkış"
+
+msgid "Exit IMDb search"
+msgstr "IMDb aramasından çık"
+
+msgid "Extra Info"
+msgstr "Fazladan Bilgi"
+
+msgid "Filming locations"
+msgstr "Çekim yerleri"
+
 msgid "Full plot"
 msgstr "Tam konu"
+
+msgid "Full view"
+msgstr "Tam ekran"
+
+msgid "Full-screen layout"
+msgstr "Tam ekran görünüm"
+
+msgid "Genre"
+msgid_plural "Genres"
+msgstr[0] "Tür"
+msgstr[1] "Türler"
+
+msgid "Goofs"
+msgstr "Hatalar"
+
+msgid "IMDB Exception"
+msgstr "IMDb hatası"
+
+msgid "IMDb Details parsed"
+msgstr "IMDb detayları ayrıştırıldı"
+
+msgid "IMDb Download completed"
+msgstr "IMDb İndirme tamamlandı"
+
+msgid "IMDb Download failed"
+msgstr "IMDb İndirme tamamlanamadı!"
+
+msgid "IMDb Menu"
+msgstr "IMDb menüsü"
+
+msgid "IMDb Plugin"
+msgstr "IMDb Eklentisi"
+
+msgid "IMDb Re-Download completed"
+msgstr "IMDb yeniden indirme tamamlandı"
+
+msgid "IMDb Reviews failed"
+msgstr "IMDb incelemeleri başarısız"
+
+msgid "IMDb Reviews parsed"
+msgstr "IMDb incelemeleri işlendi"
+
+msgid "IMDb Setup"
+msgstr "IMDb Kurulumu"
+
+msgid "IMDb Top 250"
+msgstr ""
+
+msgid "IMDb blocked the request (bot check)"
+msgstr ""
+
+msgid "IMDb can not get Movie Information to write to .txt file!"
+msgstr ""
+
+msgid "IMDb charts"
+msgstr ""
+
+msgid "IMDb details unavailable"
+msgstr "IMDb ayrıntıları kullanılamıyor"
 
 msgid "IMDb person"
 msgstr "IMDb kişisi"
@@ -569,88 +216,33 @@ msgstr "IMDb kişisi"
 msgid "IMDb person details unavailable"
 msgstr "Kişi bilgileri IMDb'de bulunamadı"
 
-msgid "Known for"
-msgstr "Bilinen yapımları"
+msgid "IMDb query failed!"
+msgstr "IMDb sorgusu başarısız oldu!"
 
-msgid "Next season"
-msgstr "Sonraki sezon"
+msgid "IMDb rating"
+msgstr "IMDb puanı"
 
-msgid "No biography available."
-msgstr "Biyografi yok."
-
-msgid "No episodes found."
-msgstr "Bölüm bulunamadı."
-
-msgid "No plot available."
-msgstr "Konu yok."
-
-msgid "No seasons found."
-msgstr "Sezon bulunamadı."
-
-msgid "Open the series"
-msgstr "Diziyi aç"
-
-msgid "Previous season"
-msgstr "Önceki sezon"
-
-msgid "Season %s"
-msgstr "Sezon %s"
-
-msgid "Seasons and episodes"
-msgstr "Sezonlar ve bölümler"
-
-msgid "Series"
-msgstr "Dizi"
-
-msgid "Show details of the selected episode"
-msgstr "Seçili bölümün ayrıntılarını göster"
-
-msgid "Show details of the selected title"
-msgstr "Seçili başlığın ayrıntılarını göster"
-
-msgid "Show details, or the cast & crew list when the details are shown"
-msgstr "Ayrıntıları göster; ayrıntılar açıksa oyuncuları ve ekibi göster"
-
-msgid "Show the full biography"
-msgstr "Tam biyografiyi göster"
-
-msgid "Show the full plot of the selected episode"
-msgstr "Bölümün tam konusunu göster"
-
-msgid "details"
-msgstr "ayrıntılar"
-
-msgid "Translating..."
-msgstr "Çevriliyor..."
+msgid "IMDb save completed"
+msgstr "IMDb kaydı tamamlandı"
 
 msgid "IMDb save failed"
 msgstr "IMDb kaydı başarısız"
 
-msgid "YTTrailer import failed"
-msgstr "YTTrailer yüklenemedi"
+msgid "IMDb search"
+msgstr "IMDb arama"
 
-msgid "Video"
-msgstr "Video"
+msgid "IMDb search failed, showing quick-search results (English titles)"
+msgstr ""
 
-msgid "Always search in English"
-msgstr "Her zaman İngilizce ara"
+msgid "IMDb setup"
+msgstr "IMDb ayarları"
 
-msgid ""
-"Ask IMDb for English titles and texts instead of the user interface "
-"language."
-msgstr "IMDb'den başlıkları ve metinleri arayüz dili yerine İngilizce iste."
+msgid "IMDb title failed!"
+msgstr "IMDb başlığı başarısız!"
 
-msgid "List did not move"
-msgstr "Liste hareket etmedi"
-
-msgid "Details loaded. OK = play the trailer"
-msgstr "Ayrıntılar yüklendi. OK = fragmanı oynat"
-
-msgid "Full view"
-msgstr "Tam ekran"
-
-msgid "Full-screen layout"
-msgstr "Tam ekran görünüm"
+#, python-format
+msgid "Ignoring invalid imdbId: %s"
+msgstr "Geçersiz imdbId yok sayıldı: %s"
 
 msgid "Image gallery"
 msgstr "Resim galerisi"
@@ -661,11 +253,46 @@ msgstr "Yetişkin içeriğini dahil et"
 msgid "Include adult titles in the search results."
 msgstr "Arama sonuçlarına yetişkin yapımlarını dahil et."
 
+msgid "Include episodes in the results. Takes effect after the next search of IMDb for a show name."
+msgstr "Sonuçlara bölümleri ekle. Bir sonraki IMDb aramasında geçerli olur."
+
+msgid "Interests"
+msgstr ""
+
+msgid "Known for"
+msgstr "Bilinen yapımları"
+
+msgid "Language"
+msgid_plural "Languages"
+msgstr[0] "Dil"
+msgstr[1] "Diller"
+
 msgid "Loading..."
 msgstr "Yükleniyor..."
 
+msgid "Lowest rated movies"
+msgstr ""
+
+msgid "Menu"
+msgstr "Menü"
+
+msgid "Metascore"
+msgstr ""
+
+msgid "Most popular TV shows"
+msgstr ""
+
+msgid "Most popular movies"
+msgstr ""
+
+msgid "Move the selection"
+msgstr ""
+
 msgid "Next"
 msgstr "Sonraki"
+
+msgid "Next episode"
+msgstr ""
 
 msgid "Next image"
 msgstr "Sonraki resim"
@@ -673,17 +300,77 @@ msgstr "Sonraki resim"
 msgid "Next page"
 msgstr "Sonraki sayfa"
 
+msgid "Next season"
+msgstr "Sonraki sezon"
+
+msgid "Next title"
+msgstr ""
+
+msgid "No IMDb match."
+msgstr "IMDb eşleşmesi yok."
+
+msgid "No IMDb match:"
+msgstr "IMDb eşleşmesi yok:"
+
+msgid "No biography available."
+msgstr "Biyografi yok."
+
+msgid "No cast list found in the database."
+msgstr "Oyuncu listesi veritabanında bulunamadı."
+
+msgid "No details found."
+msgstr "Veritabanında döküm listesi bulunamadı."
+
+msgid "No episodes found."
+msgstr "Bölüm bulunamadı."
+
+msgid "No plot available."
+msgstr "Konu yok."
+
+msgid "No seasons found."
+msgstr "Sezon bulunamadı."
+
 msgid "Nothing found."
 msgstr "Hiçbir şey bulunamadı."
 
 msgid "Open the selected item"
 msgstr "Seçili öğeyi aç"
 
+msgid "Open the series"
+msgstr "Diziyi aç"
+
 msgid "Page"
 msgstr "Sayfa"
 
+msgid "Page down"
+msgstr "Sayfa aşağı"
+
+msgid "Page up"
+msgstr "Sayfa yukarı"
+
+msgid "Parents guide"
+msgstr ""
+
+msgid "Parsing reviews..."
+msgstr "İncelemeler işleniyor..."
+
 msgid "Play"
 msgstr "Oynat"
+
+msgid "Play Trailer"
+msgstr "Fragmanı Oynat"
+
+msgid "Please select the matching entry"
+msgstr "Lütfen eşleşen girişi seçin"
+
+msgid "Plot"
+msgstr "Konu"
+
+msgid "Plot keywords"
+msgstr "Anahtar kelimeler"
+
+msgid "Popularity"
+msgstr ""
 
 msgid "Poster"
 msgstr "Afiş"
@@ -691,30 +378,154 @@ msgstr "Afiş"
 msgid "Posters"
 msgstr "Afişler"
 
+msgid "Previous episode"
+msgstr ""
+
+msgid "Previous image"
+msgstr ""
+
 msgid "Previous page"
 msgstr "Önceki sayfa"
 
+msgid "Previous season"
+msgstr "Önceki sezon"
+
+msgid "Previous title"
+msgstr ""
+
+msgid "Production companies"
+msgstr "Yapım şirketleri"
+
+#, python-format
+msgid "Query IMDb: %s"
+msgstr "IMDb sorgusu: %s"
+
+msgid "Quotes"
+msgstr "Alıntılar"
+
+#, python-format
+msgid "Re-Query IMDb: %s..."
+msgstr "%s IMDb'de yeniden sorgulanıyor..."
+
+msgid "Release date"
+msgstr "Çıkış tarihi"
+
+#, python-format
 msgid "Result %d/%d"
 msgstr "Sonuç %d/%d"
 
-msgid ""
-"Show a darkened still of the film behind the details (full-screen layout "
-"only; needs python3-pillow)."
-msgstr ""
-"Ayrıntıların arkasında filmden karartılmış bir kare göster (yalnızca tam "
-"ekran görünüm; python3-pillow gerekir)."
+msgid "Runtime"
+msgstr "Süre"
+
+#, python-format
+msgid "S%d E%d - "
+msgstr "S%d B%d - "
+
+msgid "Save current Details as .json for offline use"
+msgstr "Mevcut ayrıntıları çevrimdışı kullanım için .json olarak kaydet"
+
+msgid "Save current Details as .txt"
+msgstr "Mevcut ayrıntıları .txt olarak kaydet"
+
+msgid "Save current Poster and Details as .txt"
+msgstr "Mevcut afişi ve ayrıntıları .txt olarak kaydet"
+
+msgid "Search Trailer"
+msgstr "Fragmanı Ara"
+
+msgid "Search for details from the Internet Movie Database"
+msgstr "Internet Movie Database'de ayrıntı ara"
+
+#, python-format
+msgid "Season %s"
+msgstr "Sezon %s"
+
+msgid "Seasons"
+msgstr "Sezonlar"
+
+msgid "Seasons and episodes"
+msgstr "Sezonlar ve bölümler"
+
+msgid "Series"
+msgstr "Dizi"
+
+msgid "Settings for Internet Movie Database searches"
+msgstr "Internet Movie Database arama ayarları"
+
+msgid "Setup"
+msgstr "Kurulum"
+
+msgid "Show a bigger poster"
+msgstr "Daha büyük afiş göster"
+
+msgid "Show a darkened still of the film behind the details (full-screen layout only; needs python3-pillow)."
+msgstr "Ayrıntıların arkasında filmden karartılmış bir kare göster (yalnızca tam ekran görünüm; python3-pillow gerekir)."
 
 msgid "Show backdrop"
 msgstr "Arka plan resmini göster"
 
+msgid "Show details of the selected episode"
+msgstr "Seçili bölümün ayrıntılarını göster"
+
+msgid "Show details of the selected title"
+msgstr "Seçili başlığın ayrıntılarını göster"
+
+msgid "Show details, or the cast & crew list when the details are shown"
+msgstr "Ayrıntıları göster; ayrıntılar açıksa oyuncuları ve ekibi göster"
+
 msgid "Show details; on the details page, play the trailer"
 msgstr "Ayrıntıları göster; ayrıntı sayfasında fragmanı oynat"
+
+msgid "Show episode and year information for cast when available. Takes effect after the next fetch of show details."
+msgstr "Varsa oyuncuların bölüm ve yıl bilgisini göster. Ayrıntılar bir sonraki yüklemede geçerli olur."
+
+msgid "Show episode and year information in cast list"
+msgstr "Oyuncu listesinde bölüm ve yıl bilgisini göster"
+
+msgid "Show episodes in title menu"
+msgstr "Başlık menüsünde bölümleri göster"
+
+msgid "Show extra information in title menu"
+msgstr "Başlık menüsünde ek bilgi göster"
+
+msgid "Show first page of user reviews"
+msgstr "İncelemelerin ilk sayfasını göster"
+
+msgid "Show in movie list"
+msgstr "Film listesinde göster"
+
+msgid "Show list of matched movies and series"
+msgstr "Bulunan film ve dizilerin listesini göster"
+
+msgid "Show movie and series extra details"
+msgstr "Film ve dizinin ek ayrıntılarını göster"
+
+msgid "Show movie and series synopsis"
+msgstr "Film ve dizinin özetini göster"
 
 msgid "Show posters"
 msgstr "Afişleri göster"
 
+msgid "Show search in plugin browser"
+msgstr "Aramayı eklenti tarayıcısında göster"
+
+msgid "Show setup in plugin browser"
+msgstr "Ayarları eklenti tarayıcısında göster"
+
 msgid "Show stills"
 msgstr "Film karelerini göster"
+
+msgid "Show the full biography"
+msgstr "Tam biyografiyi göster"
+
+msgid "Show the full plot of the selected episode"
+msgstr "Bölümün tam konusunu göster"
+
+msgid "Show the runtime, type and genres. Takes effect after the next search of IMDb for a show name."
+msgstr "Süre, tür ve kategorileri göster. Bir sonraki IMDb aramasında geçerli olur."
+
+msgid "Sound mix"
+msgstr "Ses karışımı"
 
 msgid "Still"
 msgstr "Kare"
@@ -722,17 +533,62 @@ msgstr "Kare"
 msgid "Stills"
 msgstr "Kareler"
 
-msgid ""
-"Use the plugin's own full-screen layout (HD, FHD, WQHD and UHD) with posters"
-" in the result list, a backdrop and galleries. Off: use the IMDb screen of "
-"your image's skin."
+msgid "Storyline"
+msgstr "Hikâye"
+
+msgid "SubsSupport import failed"
+msgstr "SubsSupport yüklenemedi"
+
+msgid "SubsSupport search"
+msgstr "SubsSupport araması"
+
+msgid "Synopsis"
+msgstr "Özet"
+
+msgid "Tagline"
+msgstr "Slogan"
+
+msgid "The Internet Movie Database"
+msgstr "Internet Film Veritabanı (imdb.com)"
+
+msgid "This option allows you to add words/phrases for IMDb to ignore when searching. Please separate the words/phrases with commas."
+msgstr "IMDb'nin aramada yok sayacağı kelime veya ifadeler, virgülle ayrılmış."
+
+msgid "Title Menu"
+msgstr "Başlık Menüsü"
+
+msgid "Top 250 TV shows"
 msgstr ""
-"Eklentinin kendi tam ekran görünümünü kullan (HD, FHD, WQHD ve UHD): listede"
-" afişler, arka plan resmi ve galeriler. Kapalı: imaj kaplamasının IMDb "
-"ekranını kullan."
+
+msgid "Top 250 movies"
+msgstr ""
+
+msgid "Top cast"
+msgstr "Başrol oyuncuları"
+
+msgid "Translate IMDb texts to the user interface language."
+msgstr "IMDb metinlerini arayüz diline çevir."
+
+msgid "Translate texts"
+msgstr "Metinleri çevir"
+
+msgid "Translating..."
+msgstr "Çevriliyor..."
+
+msgid "Trivia"
+msgstr "İlginç bilgiler"
+
+msgid "Use the plugin's own full-screen layout (HD, FHD, WQHD and UHD) with posters in the result list, a backdrop and galleries. Off: use the IMDb screen of your image's skin."
+msgstr "Eklentinin kendi tam ekran görünümünü kullan (HD, FHD, WQHD ve UHD): listede afişler, arka plan resmi ve galeriler. Kapalı: imaj kaplamasının IMDb ekranını kullan."
 
 msgid "User rating"
 msgstr "Kullanıcı puanı"
+
+msgid "User reviews"
+msgstr "Kullanıcı incelemeleri"
+
+msgid "Video"
+msgstr "Video"
 
 msgid "Video gallery"
 msgstr "Video galerisi"
@@ -740,11 +596,64 @@ msgstr "Video galerisi"
 msgid "View"
 msgstr "Görüntüle"
 
+msgid "Words / phrases to ignore"
+msgstr "Yok sayılacak kelimeler / ifadeler"
+
+msgid "Writer"
+msgid_plural "Writers"
+msgstr[0] "Senarist"
+msgstr[1] "Senaristler"
+
+msgid "YTTrailer import failed"
+msgstr "YTTrailer yüklenemedi"
+
+msgid "as"
+msgstr "rolüyle"
+
+msgid "connection error"
+msgstr "bağlantı hatası"
+
+msgid "details"
+msgstr "ayrıntılar"
+
+msgid "localpath is no longer supported."
+msgstr "localpath artık desteklenmiyor."
+
+msgid "no user rating yet"
+msgstr "kullanıcı değerlendirmesi yok"
+
+msgid "timeout"
+msgstr "zaman aşımı"
+
 msgid "votes"
 msgstr "oy"
 
-msgid "Cast"
-msgstr "Oyuncular"
+#, python-brace-format
+msgid "{n} ep"
+msgid_plural "{n} eps"
+msgstr[0] "{n} bölüm"
+msgstr[1] "{n} bölüm"
 
-msgid "Crew"
-msgstr "Ekip"
+#, python-brace-format
+msgid "{n} nomination total"
+msgid_plural "{n} nominations total"
+msgstr[0] "toplam {n} adaylık"
+msgstr[1] "toplam {n} adaylık"
+
+#, python-brace-format
+msgid "{n} win"
+msgid_plural "{n} wins"
+msgstr[0] "{n} ödül"
+msgstr[1] "{n} ödül"
+
+#, python-brace-format
+msgid "{n} {award} nomination"
+msgid_plural "{n} {award} nominations"
+msgstr[0] "{n} {award} adaylığı"
+msgstr[1] "{n} {award} adaylığı"
+
+#, python-brace-format
+msgid "{n} {award} win"
+msgid_plural "{n} {award} wins"
+msgstr[0] "{n} {award} kazandı"
+msgstr[1] "{n} {award} kazandı"
