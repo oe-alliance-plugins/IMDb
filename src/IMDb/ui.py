@@ -397,6 +397,7 @@ def defaultSkin():
 
 
 class IMDB(Screen, HelpableScreen):
+	openScreens = 0
 	# enigma2 clears the instance dict when a screen closes: late callbacks then see this class value.
 	isClosed = True
 
@@ -433,12 +434,19 @@ class IMDB(Screen, HelpableScreen):
 		self.originalName = ""
 		self.reviewsJSON = None
 		self.reviewsPending = None  # Title id whose reviews are being downloaded.
+		self.people = []
+		self.seriesInfo = None
+		self.seasonsTotal = 0
 		self.isClosed = False
 		self.plotTimer = eTimer()
 		self.plotTimer.callback.append(self.translatePlot)
 		self.onClose.append(self.markClosed)
-		self.posterFile = "/tmp/poster.jpg"
-		self.posterBigFile = "/tmp/poster-big.jpg"
+		# The first IMDb screen keeps the usual /tmp/poster.jpg; screens opened on top of it
+		# (from a person or an episode) get their own files so they don't overwrite it.
+		self.depth = depth = IMDB.openScreens
+		IMDB.openScreens += 1
+		self.posterFile = "/tmp/poster.jpg" if depth == 0 else "/tmp/poster-%d.jpg" % depth
+		self.posterBigFile = "/tmp/poster-big.jpg" if depth == 0 else "/tmp/poster-big-%d.jpg" % depth
 
 		self["poster"] = Pixmap()
 		self.picload = ePicLoad()
@@ -522,7 +530,7 @@ class IMDB(Screen, HelpableScreen):
 		{
 			"red": (self.exit, _("Exit IMDb search")),
 			"green": (self.showMenu, _("Show list of matched movies and series")),
-			"yellow": (self.showDetails, _("Show movie and series basic details")),
+			"yellow": (self.yellowPressed, _("Show details, or the cast & crew list when the details are shown")),
 			"blue": (self.showExtras, _("Show movie and series extra details")),
 		}, -1)
 		self["actionsMovieSel"] = HelpableActionMap(self, ["MenuActions", "InfoActions"],
@@ -593,6 +601,7 @@ class IMDB(Screen, HelpableScreen):
 	def markClosed(self):
 		self.isClosed = True
 		self.plotTimer.stop()
+		IMDB.openScreens = max(0, IMDB.openScreens - 1)
 		safeRemove(self.posterFile, self.posterBigFile)
 		if self.backdropFile:
 			safeRemove(self.backdropFile)
@@ -822,6 +831,18 @@ query TitleStoryline {
       }
       displayableSeasons(first: 0) {
         total
+      }
+    }
+    series {
+      episodeNumber {
+        episodeNumber
+        seasonNumber
+      }
+      series {
+        id
+        titleText {
+          text
+        }
       }
     }
     ratingsSummary {
@@ -1339,7 +1360,6 @@ query TitleReviewsRefine {
 		if len(Titeltext) > 57:
 			Titeltext = Titeltext[0:54] + "..."
 		self["title"].setText(text2label(Titeltext))
-		self["key_yellow"].setText(_("Details"))
 
 		genreblock = get(title, ("genres", "genres"), [])
 		genres_text = " | ".join(get(genre, "text") for genre in genreblock if get(genre, "text"))
@@ -1352,6 +1372,10 @@ query TitleReviewsRefine {
 
 		credits_by_cat = {}
 		crew_label = {}
+		crew_people = {}
+		self.people = []  # (menu label, nameId, name) for the cast & crew list.
+		self.seriesInfo = None
+		self.seasonsTotal = 0
 		crew = get(title, "crewV2", []) or []
 		for credit in crew:
 			cat = None
@@ -1368,12 +1392,29 @@ query TitleReviewsRefine {
 				crew_label[cat] = ngettext("Creator", "Creators", len(names))
 			if cat:
 				credits_by_cat[cat] = ", ".join(get(name, ("name", "nameText", "text")) for name in names if get(name, ("name", "nameText", "text")))
+				crew_people[cat] = [(get(name, ("name", "nameText", "text")), get(name, ("name", "id"))) for name in names]
 
 		for cat in ("director", "creator", "writer"):
 			if cat in credits_by_cat:
 				details.append(crew_label[cat] + ": " + credits_by_cat[cat])
+				for personName, personId in crew_people.get(cat, []):
+					if personId:
+						self.people.append(("%s  (%s)" % (personName, crew_label[cat]), personId, personName))
+
+		# Episode of a series: remember the series, to open it from the menu.
+		seriesId = get(title, ("series", "series", "id"))
+		if seriesId:
+			self.seriesInfo = (seriesId, get(title, ("series", "series", "titleText", "text")))
+			s = get(title, ("series", "episodeNumber", "seasonNumber"))
+			e = get(title, ("series", "episodeNumber", "episodeNumber"))
+			if self.seriesInfo[1]:
+				line = _("Series") + ": " + self.seriesInfo[1]
+				if s and e:
+					line += " (S%d E%d)" % (s, e)
+				details.insert(0, line)
 
 		seasons = get(title, ("episodes", "displayableSeasons", "total"))
+		self.seasonsTotal = seasons or 0
 		if seasons:
 			details.append(_("Seasons") + ": " + str(seasons))
 		episodes = get(title, ("episodes", "episodes", "total"))
@@ -1443,8 +1484,14 @@ query TitleReviewsRefine {
 				return char
 
 			Castlist = [_("Top cast") + ":"]
+			castPeople = []
 			for node in cast:
-				Castlist.append(character(node))
+				text = character(node)
+				Castlist.append(text)
+				personId = get(node, ("name", "id"))
+				if personId:
+					castPeople.append((text, personId, get(node, ("name", "nameText", "text"))))
+			self.people = castPeople + self.people
 			self.castTxt = "\n ".join(Castlist)
 		else:
 			self.castTxt = _("No cast list found in the database.")
@@ -1617,6 +1664,7 @@ query TitleReviewsRefine {
 		self.synopsisTxt = synopsis
 		self.synopsis = text2label(self.synopsisTxt)
 		self["VKeyIcon"].boolean = True if self.synopsis else False
+		self.updateYellow()
 		self["statusbar"].setText(_("IMDb Details parsed"))
 		self.fillFullScreen(title, genres_text, tagline, outline, summary)
 
@@ -1646,6 +1694,7 @@ query TitleReviewsRefine {
 				self["stars"].setValue(self.ratingstars)
 
 			self.Page = 1
+			self.updateYellow()
 
 	def showExtras(self, synopsis=False, reviews=False):
 		self.hideBigPoster()
@@ -1694,6 +1743,7 @@ query TitleReviewsRefine {
 		else:
 			self["extralabel"].setText(self.synopsis if synopsis else self.extra)
 			self.Page = synopsis and 3 or 2
+		self["key_yellow"].setText(_("Details"))
 
 	def showSynopsis(self):
 		self.hideBigPoster()
@@ -1710,13 +1760,56 @@ query TitleReviewsRefine {
 			else:
 				self.showExtras(reviews=True)
 
+	def updateYellow(self):
+		self["key_yellow"].setText(_("Cast & crew") if self.Page == 1 and self.people else _("Details"))
+
+	def yellowPressed(self):
+		if self.hideBigPoster():
+			return
+		if self.Page == 1 and self.people:
+			self.openPeople()
+		else:
+			self.showDetails()
+
+	def openPeople(self):
+		if self.people:
+			self.session.openWithCallback(
+				self.peopleCallback,
+				ChoiceBox,
+				title=_("Cast & crew") + ": " + self.eventName,
+				list=[(label, (personId, name)) for label, personId, name in self.people],
+			)
+
+	def peopleCallback(self, ret=None):
+		if ret:
+			from .extras import IMDbPerson  # Loaded only when a person is opened.
+			personId, name = ret[1]
+			self.session.open(IMDbPerson, personId, name, headers=self.imdbGraphQLHeaders())
+
+	def openEpisodes(self):
+		if self.titleId and self.seasonsTotal:
+			from .extras import IMDbEpisodes  # Loaded only when the episode guide is opened.
+			self.session.open(IMDbEpisodes, self.titleId, self.eventName, self.seasonsTotal, headers=self.imdbGraphQLHeaders())
+
+	def openSeries(self):
+		if self.seriesInfo:
+			self.session.open(IMDB, self.seriesInfo[1] or self.seriesInfo[0], imdbId=self.seriesInfo[0])
+
 	def contextMenuPressed(self):
 		self.hideBigPoster()
 
-		entries = [
+		entries = []
+		if self.Page != 0:
+			if self.people:
+				entries.append((_("Cast & crew"), self.openPeople))
+			if self.seasonsTotal:
+				entries.append((_("Seasons and episodes"), self.openEpisodes))
+			if self.seriesInfo:
+				entries.append((_("Open the series") + (": " + self.seriesInfo[1] if self.seriesInfo[1] else ""), self.openSeries))
+		entries.extend((
 			(_("Enter search"), self.openVirtualKeyBoard),
 			(_("Setup"), self.setup),
-		]
+		))
 
 		if self.saving and self.titleId:
 			entries.extend((
@@ -1887,6 +1980,9 @@ query TitleReviewsRefine {
 		self.titleId = self.pendingTitleId = None
 		self.originalName = ""
 		self.reviewsJSON = None
+		self.people = []
+		self.seriesInfo = None
+		self.seasonsTotal = 0
 		self.json = self.posterurl = None
 		self.castTxt = self.extraTxt = self.synopsisTxt = self.reviewsTxt = ""
 		self.extra = self.synopsis = ""
@@ -2183,7 +2279,7 @@ query TitleReviewsRefine {
 		w, h = size.width(), size.height()
 		image = wide[0]
 		titleId = self.titleId
-		target = "/tmp/imdb-backdrop-%s.jpg" % titleId  # Per title.
+		target = "/tmp/imdb-backdrop-%d-%s.jpg" % (self.depth, titleId)  # Per nesting level and title.
 
 		def current():
 			return not self.isClosed and self.titleId == titleId
@@ -2298,7 +2394,7 @@ query TitleReviewsRefine {
 		if self.isClosed or queue is not self.thumbQueue or not queue:
 			return
 		url, titleId = queue.pop(0)
-		filename = "/tmp/imdb-thumb-%d-%s.jpg" % (self.thumbSearch, titleId)
+		filename = "/tmp/imdb-thumb-%d-%d-%s.jpg" % (self.depth, self.thumbSearch, titleId)
 		downloadPage(url, filename).addBoth(self.gotThumb, titleId, filename, queue).addBoth(lambda result: self.nextThumb(queue))
 
 	def gotThumb(self, failed, titleId, filename, queue):
