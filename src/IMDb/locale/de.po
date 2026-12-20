@@ -179,13 +179,13 @@ msgid "IMDb Download failed"
 msgstr "Download von IMDb fehlgeschlagen"
 
 msgid "IMDb Menu"
-msgstr "IMDb Menü"
+msgstr "IMDb-Menü"
 
 msgid "IMDb Plugin"
-msgstr "IMDb Plugin"
+msgstr "IMDb-Plugin"
 
 msgid "IMDb Re-Download completed"
-msgstr "Erneuten Download ausgeführt"
+msgstr "Erneuter IMDb-Download abgeschlossen"
 
 msgid "IMDb Reviews failed"
 msgstr "IMDb-Rezensionen fehlgeschlagen"
@@ -197,16 +197,16 @@ msgid "IMDb Setup"
 msgstr "IMDb-Einstellungen"
 
 msgid "IMDb Top 250"
-msgstr ""
+msgstr "IMDb-Top-250"
 
 msgid "IMDb blocked the request (bot check)"
-msgstr ""
+msgstr "IMDb hat die Anfrage blockiert (Bot-Prüfung)"
 
 msgid "IMDb can not get Movie Information to write to .txt file!"
-msgstr ""
+msgstr "Keine Filminformationen für die .txt-Datei vorhanden!"
 
 msgid "IMDb charts"
-msgstr ""
+msgstr "IMDb-Charts"
 
 msgid "IMDb details unavailable"
 msgstr "IMDb-Details nicht verfügbar"
@@ -233,7 +233,7 @@ msgid "IMDb search"
 msgstr "IMDb-Suche"
 
 msgid "IMDb search failed, showing quick-search results (English titles)"
-msgstr ""
+msgstr "IMDb-Suche fehlgeschlagen, Ergebnisse der Schnellsuche (englische Titel)"
 
 msgid "IMDb setup"
 msgstr "IMDb-Einstellungen"
@@ -258,7 +258,7 @@ msgid "Include episodes in the results. Takes effect after the next search of IM
 msgstr "Episoden in die Ergebnisse aufnehmen. Wirkt ab der nächsten IMDb-Suche nach einem Sendungsnamen."
 
 msgid "Interests"
-msgstr ""
+msgstr "Interessen"
 
 msgid "Known for"
 msgstr "Bekannt für"
@@ -272,28 +272,28 @@ msgid "Loading..."
 msgstr "Wird geladen..."
 
 msgid "Lowest rated movies"
-msgstr ""
+msgstr "Am schlechtesten bewertete Filme"
 
 msgid "Menu"
 msgstr "Menü"
 
 msgid "Metascore"
-msgstr ""
+msgstr "Metascore"
 
 msgid "Most popular TV shows"
-msgstr ""
+msgstr "Beliebteste Serien"
 
 msgid "Most popular movies"
-msgstr ""
+msgstr "Beliebteste Filme"
 
 msgid "Move the selection"
-msgstr ""
+msgstr "Auswahl bewegen"
 
 msgid "Next"
 msgstr "Weiter"
 
 msgid "Next episode"
-msgstr ""
+msgstr "Nächste Episode"
 
 msgid "Next image"
 msgstr "Nächstes Bild"
@@ -305,7 +305,7 @@ msgid "Next season"
 msgstr "Nächste Staffel"
 
 msgid "Next title"
-msgstr ""
+msgstr "Nächster Titel"
 
 msgid "No IMDb match."
 msgstr "Keine passenden Einträge gefunden."
@@ -350,7 +350,7 @@ msgid "Page up"
 msgstr "Seite hoch"
 
 msgid "Parents guide"
-msgstr ""
+msgstr "Elternratgeber"
 
 msgid "Parsing reviews..."
 msgstr "Rezensionen werden verarbeitet..."
@@ -371,7 +371,7 @@ msgid "Plot keywords"
 msgstr "Schlagwörter"
 
 msgid "Popularity"
-msgstr ""
+msgstr "Beliebtheit"
 
 msgid "Poster"
 msgstr "Plakat"
@@ -380,10 +380,10 @@ msgid "Posters"
 msgstr "Plakate"
 
 msgid "Previous episode"
-msgstr ""
+msgstr "Vorherige Episode"
 
 msgid "Previous image"
-msgstr ""
+msgstr "Vorheriges Bild"
 
 msgid "Previous page"
 msgstr "Vorherige Seite"
@@ -392,7 +392,7 @@ msgid "Previous season"
 msgstr "Vorherige Staffel"
 
 msgid "Previous title"
-msgstr ""
+msgstr "Vorheriger Titel"
 
 msgid "Production companies"
 msgstr "Produktionsfirmen"
@@ -426,13 +426,13 @@ msgid "Save current Details as .json for offline use"
 msgstr "Aktuelle Details als .json für die Offline-Nutzung speichern"
 
 msgid "Save current Details as .txt"
-msgstr "aktuelle Details als .txt speichern für lokalen Gebrauch"
+msgstr "Aktuelle Details als .txt speichern"
 
 msgid "Save current Poster and Details as .txt"
-msgstr "aktuelles Poster und die Details als .txt Datei speichern"
+msgstr "Aktuelles Plakat und Details als .txt speichern"
 
 msgid "Search Trailer"
-msgstr "suche Trailer"
+msgstr "Trailer suchen"
 
 msgid "Search for details from the Internet Movie Database"
 msgstr "Suche in der Internet Movie Database nach Filminfos"
@@ -493,13 +493,13 @@ msgid "Show first page of user reviews"
 msgstr "Erste Seite der Nutzerrezensionen anzeigen"
 
 msgid "Show in movie list"
-msgstr "Zeige Suche in der Filmliste"
+msgstr "Suche in der Filmliste anzeigen"
 
 msgid "Show list of matched movies and series"
 msgstr "Liste der gefundenen Filme und Serien anzeigen"
 
 msgid "Show movie and series extra details"
-msgstr "Zeige Film- und Serien-Zusatzinfos"
+msgstr "Zusatzinfos zu Film und Serie anzeigen"
 
 msgid "Show movie and series synopsis"
 msgstr "Inhaltsangabe von Film und Serie anzeigen"
@@ -508,10 +508,10 @@ msgid "Show posters"
 msgstr "Plakate anzeigen"
 
 msgid "Show search in plugin browser"
-msgstr "Zeige Suche im Plugin Browser"
+msgstr "Suche in den Erweiterungen anzeigen"
 
 msgid "Show setup in plugin browser"
-msgstr "Zeige Einstellungen im Plugin Browser"
+msgstr "Einstellungen in den Erweiterungen anzeigen"
 
 msgid "Show stills"
 msgstr "Szenenbilder anzeigen"
@@ -559,10 +559,10 @@ msgid "Title Menu"
 msgstr "Titelauswahl"
 
 msgid "Top 250 TV shows"
-msgstr ""
+msgstr "Top 250 Serien"
 
 msgid "Top 250 movies"
-msgstr ""
+msgstr "Top 250 Filme"
 
 msgid "Top cast"
 msgstr "Hauptbesetzung"
