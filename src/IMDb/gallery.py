@@ -19,7 +19,12 @@ from .ui import arrow_actions, downloadPage, get, safeRemove, stream_rank
 NO_IMAGE = "no_poster.png"  # Placeholder for missing or failed thumbnails.
 
 # Widget names of the grid cells (index appended).
-W_SEL, W_THUMB, W_CAPTION, W_SUB = "sel%d", "thumb%d", "caption%d", "sub%d"
+W_SEL, W_THUMB, W_CAPTION, W_SUB = "sel", "thumb", "caption", "sub"
+
+
+def cell_name(kind, index):
+	# Widget name of one grid cell, e.g. cell_name(W_THUMB, 3) -> "thumb3".
+	return "{}{}".format(kind, index)
 
 # Grid geometry on the 1920x1080 base (scaled by screen_skin): columns, rows, origin, cell size, gaps,
 # caption lines under the image (0, 1 = title, 2 = title + smaller second line).
@@ -35,13 +40,13 @@ def grid_skin(name, g):
 		row, col = divmod(i, cols)
 		x = g["x"] + col * (g["w"] + g["gapX"])
 		y = g["y"] + row * (g["h"] + g["gapY"])
-		body.append('<widget name="%s" position="%d,%d" size="%d,%d" backgroundColor="%s" zPosition="1" />' % (W_SEL % i, x, y, g["w"], g["h"], C_SEL))
-		body.append('<widget name="%s" position="%d,%d" size="%d,%d" alphatest="on" zPosition="2" />' % (W_THUMB % i, x + 10, y + 10, g["w"] - 20, img_h))
+		body.append('<widget name="%s" position="%d,%d" size="%d,%d" backgroundColor="%s" zPosition="1" />' % (cell_name(W_SEL, i), x, y, g["w"], g["h"], C_SEL))
+		body.append('<widget name="%s" position="%d,%d" size="%d,%d" alphatest="on" zPosition="2" />' % (cell_name(W_THUMB, i), x + 10, y + 10, g["w"] - 20, img_h))
 		if g["lines"]:
 			font, caption_h = (30, 52) if g["lines"] == 1 else (26, 38)
-			body.append('<widget name="%s" position="%d,%d" size="%d,%d" font="Regular;%d" halign="center" valign="center" foregroundColor="%s" backgroundColor="%s" transparent="1" zPosition="3" />' % (W_CAPTION % i, x + 5, y + 10 + img_h + 4, g["w"] - 10, caption_h, font, C_TEXT, C_BG))
+			body.append('<widget name="%s" position="%d,%d" size="%d,%d" font="Regular;%d" halign="center" valign="center" foregroundColor="%s" backgroundColor="%s" transparent="1" zPosition="3" />' % (cell_name(W_CAPTION, i), x + 5, y + 10 + img_h + 4, g["w"] - 10, caption_h, font, C_TEXT, C_BG))
 		if g["lines"] == 2:
-			body.append('<widget name="%s" position="%d,%d" size="%d,40" font="Regular;22" halign="center" valign="top" foregroundColor="%s" backgroundColor="%s" transparent="1" zPosition="3" />' % (W_SUB % i, x + 5, y + 10 + img_h + 44, g["w"] - 10, C_DIM, C_BG))
+			body.append('<widget name="%s" position="%d,%d" size="%d,40" font="Regular;22" halign="center" valign="top" foregroundColor="%s" backgroundColor="%s" transparent="1" zPosition="3" />' % (cell_name(W_SUB, i), x + 5, y + 10 + img_h + 44, g["w"] - 10, C_DIM, C_BG))
 	body.append('<widget name="empty" position="80,440" size="1760,80" font="Regular;36" halign="center" valign="center" foregroundColor="%s" backgroundColor="%s" transparent="1" zPosition="3" />' % (C_DIM, C_BG))
 	return screen_skin(name, "\n".join(body), menu=False)
 
@@ -67,12 +72,12 @@ class IMDbGrid(Screen, HelpableScreen):
 		self.loads = []
 		self.files = set()
 		for i in range(self.cells):
-			self[W_SEL % i] = Label("")
-			self[W_THUMB % i] = Pixmap()
+			self[cell_name(W_SEL, i)] = Label("")
+			self[cell_name(W_THUMB, i)] = Pixmap()
 			if self.lines:
-				self[W_CAPTION % i] = Label("")
+				self[cell_name(W_CAPTION, i)] = Label("")
 			if self.lines == 2:
-				self[W_SUB % i] = Label("")
+				self[cell_name(W_SUB, i)] = Label("")
 			load = ePicLoad()
 			load.PictureData.get().append(lambda pic_info=None, i=i: self.paintCell(i))
 			self.loads.append(load)
@@ -132,9 +137,9 @@ class IMDbGrid(Screen, HelpableScreen):
 		page, selected = divmod(self.index, cells)
 		for i in range(cells):
 			if i == selected and self.entries:
-				self[W_SEL % i].show()
+				self[cell_name(W_SEL, i)].show()
 			else:
-				self[W_SEL % i].hide()
+				self[cell_name(W_SEL, i)].hide()
 		if page != self.page:
 			self.page = page
 			self.loadPage()
@@ -156,22 +161,22 @@ class IMDbGrid(Screen, HelpableScreen):
 		page = self.page
 		for i in range(self.cells):
 			n = page * self.cells + i
-			widget = self[W_THUMB % i]
+			widget = self[cell_name(W_THUMB, i)]
 			if widget.instance:
 				widget.instance.setPixmap(None)
 			if self.lines:
-				self[W_CAPTION % i].setText("")
+				self[cell_name(W_CAPTION, i)].setText("")
 			if self.lines == 2:
-				self[W_SUB % i].setText("")
+				self[cell_name(W_SUB, i)].setText("")
 			if n >= len(self.entries):
 				widget.hide()
 				continue
 			widget.show()
 			item = self.entries[n]
 			if self.lines:
-				self[W_CAPTION % i].setText(item.get("caption") or "")
+				self[cell_name(W_CAPTION, i)].setText(item.get("caption") or "")
 			if self.lines == 2:
-				self[W_SUB % i].setText(item.get("sub") or "")
+				self[cell_name(W_SUB, i)].setText(item.get("sub") or "")
 			url = item.get("thumb")
 			if not url or not widget.instance:
 				self.decode(i, plugin_file(NO_IMAGE))
@@ -191,7 +196,7 @@ class IMDbGrid(Screen, HelpableScreen):
 		self.decode(cell, plugin_file(NO_IMAGE) if failed else filename)
 
 	def decode(self, cell, filename):
-		widget = self[W_THUMB % cell]
+		widget = self[cell_name(W_THUMB, cell)]
 		if self.isClosed or not widget.instance:
 			return
 		size = widget.instance.size()
@@ -200,7 +205,7 @@ class IMDbGrid(Screen, HelpableScreen):
 
 	def paintCell(self, cell):
 		ptr = self.loads[cell].getData()
-		widget = self[W_THUMB % cell]
+		widget = self[cell_name(W_THUMB, cell)]
 		if ptr is not None and widget.instance and not self.isClosed:
 			widget.instance.setPixmap(ptr)
 
@@ -306,10 +311,14 @@ class IMDbImageViewer(Screen, HelpableScreen):
 		safeRemove(self.file)
 
 	def prev(self):
+		if not self.entries:
+			return
 		self.index = (self.index - 1) % len(self.entries)
 		self.showImage()
 
 	def next(self):
+		if not self.entries:
+			return
 		self.index = (self.index + 1) % len(self.entries)
 		self.showImage()
 
