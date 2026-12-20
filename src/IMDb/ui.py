@@ -20,6 +20,7 @@ from Components.Pixmap import Pixmap
 from Components.PluginComponent import plugins
 from Components.ProgressBar import ProgressBar
 from Components.ScrollLabel import ScrollLabel
+from Components.Slider import Slider
 from Components.Sources.Boolean import Boolean
 from Components.Sources.StaticText import StaticText
 from Screens.ChoiceBox import ChoiceBox
@@ -302,13 +303,17 @@ def refreshScrollLabel(label):
 
 def fullScreenSkin():
 	# The plugin's own full-screen layout (see layout.py): 1920-based, scaled to HD/FHD/WQHD/UHD.
-	from .layout import C_ACCENT, C_BG, C_DIM, C_LINK, C_SEL, C_TEXT, screenSkin
+	from .layout import C_ACCENT, C_BG, C_DIM, C_LINK, C_SEL, C_TEXT, nativeRing, screenSkin
+	if nativeRing():  # Drawn by eSlider; the arc colour follows the rating (fillFullScreen).
+		ring = '<widget name="ring" position="565,298" size="80,80" orientation="orCircular" foregroundColor="%s" borderColor="#00303030" ringWidth="6" transparent="1" zPosition="2" />' % C_ACCENT
+	else:  # PNG drawn by ringImage().
+		ring = '<widget name="ring" position="565,298" size="80,80" alphatest="blend" zPosition="2" />'
 	return screenSkin("IMDbFullScreen", """
 	<widget name="backdrop" position="0,120" size="1920,810" zPosition="-1" alphatest="on" />
 	<widget name="poster" position="85,165" size="430,645" zPosition="2" alphatest="on" />
 	<widget source="title" render="Label" position="560,160" size="1280,72" font="Regular;54" valign="center" foregroundColor="%(accent)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="infoline" position="560,236" size="1280,46" font="Regular;30" valign="center" foregroundColor="%(dim)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
-	<widget name="ring" position="565,298" size="80,80" alphatest="blend" zPosition="2" />
+	%(ring)s
 	<widget name="ringtext" position="565,298" size="80,80" font="Regular;24" halign="center" valign="center" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="3" />
 	<widget name="ratinglabel" position="670,298" size="1170,42" font="Regular;31" valign="center" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="tagline" position="670,340" size="1170,40" font="Regular;29" valign="center" foregroundColor="%(link)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
@@ -319,7 +324,7 @@ def fullScreenSkin():
 	<widget name="extralabel" position="85,150" size="1750,765" font="Regular;30" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="resultsheader" position="110,140" size="1700,70" font="Regular;46" halign="center" valign="center" foregroundColor="%(accent)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="menu" position="110,225" size="1700,690" itemHeight="230" scrollbarMode="showOnDemand" backgroundColor="%(bg)s" backgroundColorSelected="%(sel)s" foregroundColor="%(text)s" foregroundColorSelected="%(text)s" transparent="1" zPosition="2" />
-""" % {"accent": C_ACCENT, "bg": C_BG, "dim": C_DIM, "link": C_LINK, "sel": C_SEL, "text": C_TEXT})
+""" % {"accent": C_ACCENT, "bg": C_BG, "dim": C_DIM, "link": C_LINK, "sel": C_SEL, "text": C_TEXT, "ring": ring})
 
 
 class IMDB(Screen, HelpableScreen):
@@ -418,7 +423,11 @@ class IMDB(Screen, HelpableScreen):
 		# Widgets of the full-screen layout (ignored by skins that don't place them).
 		self["backdrop"] = Pixmap()
 		self["infoline"] = Label("")
-		self["ring"] = Pixmap()
+		from .layout import nativeRing
+		# Rating ring: a circular Slider where eSlider supports it (also usable by image skins:
+		# <widget name="ring" orientation="orCircular" ... />), otherwise a Pixmap for the PNG.
+		self.nativeRing = nativeRing()
+		self["ring"] = Slider(0, 100) if self.nativeRing else Pixmap()
 		self["ringtext"] = Label("")
 		self["tagline"] = Label("")
 		self["plotlabel"] = Label("")
@@ -2247,7 +2256,7 @@ query TitleReviewsRefine {
 	# ----- full-screen details -----
 	def fillFullScreen(self, title, genres_text, tagline, outline, summary):
 		# Extra widgets of the full-screen layout; harmless with other skins (no such widgets there).
-		from .layout import formatVotes, ringImage
+		from .layout import formatVotes, ringColour, ringImage
 		info = [get(title, ("titleType", "text"))]
 		year = get(title, ("releaseYear", "year"))
 		if year:
@@ -2260,8 +2269,13 @@ query TitleReviewsRefine {
 		if rating:
 			votes = formatVotes(get(title, ("ratingsSummary", "voteCount")))
 			self["ratinglabel"].setText(_("User rating") + ": %.1f/10" % rating + (" (%s %s)" % (votes, _("votes")) if votes else ""))
-			self["ringtext"].setText("%d%%" % int(round(rating * 10)))
-			if self["ring"].instance:
+			self["ringtext"].setText("%.1f" % rating)
+			if self.nativeRing:
+				if self["ring"].instance:
+					from enigma import gRGB
+					self["ring"].instance.setForegroundColor(gRGB(*ringColour(rating)))
+				self["ring"].setValue(int(round(rating * 10)))
+			elif self["ring"].instance:
 				size = self["ring"].instance.size().width()
 				titleId = self.titleId
 
