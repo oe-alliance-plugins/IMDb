@@ -1341,7 +1341,7 @@ query TitleReviewsRefine {
 		crew = get(title, "crewV2", []) or []
 		for credit in crew:
 			cat = None
-			credit_list = get(credit, "creditList", []) or []
+			credit_list = get(credit, "credits", []) or []
 			group_id = get(credit, ("grouping", "groupingId"))
 			if group_id == "amzn1.imdb.concept.name_credit_category.ace5cb4c-8708-4238-9542-04641e7c8171":
 				cat = "director"

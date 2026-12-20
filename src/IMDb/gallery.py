@@ -30,9 +30,11 @@ def grid_skin(name, g):
 	body = []
 	text_h = {0: 0, 1: 60, 2: 96}[g["lines"]]
 	img_h = g["h"] - 20 - text_h
-	for i in range(g["cols"] * g["rows"]):
-		x = g["x"] + (i % g["cols"]) * (g["w"] + g["gapX"])
-		y = g["y"] + (i // g["cols"]) * (g["h"] + g["gapY"])
+	cols = max(1, g["cols"])
+	for i in range(cols * max(1, g["rows"])):
+		row, col = divmod(i, cols)
+		x = g["x"] + col * (g["w"] + g["gapX"])
+		y = g["y"] + row * (g["h"] + g["gapY"])
 		body.append('<widget name="%s" position="%d,%d" size="%d,%d" backgroundColor="%s" zPosition="1" />' % (W_SEL % i, x, y, g["w"], g["h"], C_SEL))
 		body.append('<widget name="%s" position="%d,%d" size="%d,%d" alphatest="on" zPosition="2" />' % (W_THUMB % i, x + 10, y + 10, g["w"] - 20, img_h))
 		if g["lines"]:
@@ -126,9 +128,10 @@ class IMDbGrid(Screen, HelpableScreen):
 		self.refreshGrid()
 
 	def refreshGrid(self):
-		page = self.index // self.cells
-		for i in range(self.cells):
-			if i == self.index % self.cells and self.entries:
+		cells = self.cells or 1  # Never zero (see __init__); explicit for static analysis.
+		page, selected = divmod(self.index, cells)
+		for i in range(cells):
+			if i == selected and self.entries:
 				self[W_SEL % i].show()
 			else:
 				self[W_SEL % i].hide()
@@ -139,7 +142,8 @@ class IMDbGrid(Screen, HelpableScreen):
 
 	def updateStatus(self):
 		if self.entries:
-			pages = (len(self.entries) + self.cells - 1) // self.cells
+			cells = self.cells or 1
+			pages = (len(self.entries) + cells - 1) // cells
 			self["statusbar"].setText("%s %d/%d  (%s %d/%d)" % (self.itemName(self.entries[self.index]), self.index + 1, len(self.entries), _("Page"), self.page + 1, pages))
 		else:
 			self["statusbar"].setText("")
