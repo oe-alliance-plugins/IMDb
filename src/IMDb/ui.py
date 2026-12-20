@@ -325,7 +325,7 @@ def fullScreenSkin():
 class IMDB(Screen, HelpableScreen):
 	openScreens = 0
 	skin = """
-		<screen name="IMDB" position="center,center" size="600,420" title="Internet Movie Database Details Plugin" >
+		<screen name="IMDB" position="center,center" size="600,420">
 			<ePixmap pixmap="skin_default/buttons/red.png" position="0,0" zPosition="0" size="140,40" transparent="1" alphatest="on" />
 			<ePixmap pixmap="skin_default/buttons/green.png" position="140,0" zPosition="0" size="140,40" transparent="1" alphatest="on" />
 			<ePixmap pixmap="skin_default/buttons/yellow.png" position="280,0" zPosition="0" size="140,40" transparent="1" alphatest="on" />
@@ -355,6 +355,9 @@ class IMDB(Screen, HelpableScreen):
 		if self.rich:
 			self.skinName = "IMDbFullScreen"
 			self.skin = fullScreenSkin()
+		else:
+			# Set here, not as skin attribute: enigma2 translates skin titles with its own catalogue only.
+			self.setTitle(_("The Internet Movie Database"))
 
 		eventName = cleanEventName(eventName)
 
@@ -735,11 +738,53 @@ query Search {
 }
 """ % (search_term, "true" if config.plugins.imdb.include_adult.value else "false", types)
 
-	def storylineQueryGraphQL(self, title_id):
+	# Fields beyond the classic details page. Asked for in the title query; if IMDb ever
+	# rejects one of them, the title is fetched again without this block.
+	MORE_FIELDS = """
+    metacritic {
+      metascore {
+        score
+        reviewCount
+      }
+    }
+    ranking: ratingsSummary {
+      topRanking {
+        rank
+      }
+    }
+    meterRanking {
+      currentRank
+      rankChange {
+        changeDirection
+        difference
+      }
+    }
+    interests(first: 8) {
+      edges {
+        node {
+          primaryText {
+            text
+          }
+        }
+      }
+    }
+    parentsGuide {
+      categories {
+        category {
+          text
+        }
+        severity {
+          id
+          text
+        }
+      }
+    }"""
+
+	def storylineQueryGraphQL(self, title_id, more=True):
 		title_id = dumps(title_id)
 		return """
 query TitleStoryline {
-  title(id: %s) {
+  title(id: %s) {%s
     id
     titleText {
       text
@@ -1116,7 +1161,7 @@ query TitleStoryline {
     }
   }
 }
-""" % title_id
+""" % (title_id, self.MORE_FIELDS if more else "")
 
 	def reviewsQueryGraphQL(self, title_id):
 		title_id = dumps(title_id)
@@ -1156,17 +1201,17 @@ query TitleReviewsRefine {
 	def imdbGraphQLSearch(self):
 		return postGraphQL(self.searchQueryGraphQL(self.eventName), "Search", headers=self.imdbGraphQLHeaders())
 
-	def imdbGraphQLTitle(self, titleId):
-		return postGraphQL(self.storylineQueryGraphQL(titleId), "TitleStoryline", headers=self.imdbGraphQLHeaders())
+	def imdbGraphQLTitle(self, titleId, more=True):
+		return postGraphQL(self.storylineQueryGraphQL(titleId, more), "TitleStoryline", headers=self.imdbGraphQLHeaders())
 
 	def imdbGraphQLReviews(self, titleId):
 		return postGraphQL(self.reviewsQueryGraphQL(titleId), "TitleReviews", headers=self.imdbGraphQLHeaders())
 
-	def downloadTitle(self, title, titleId):
+	def downloadTitle(self, title, titleId, more=True):
 		self["statusbar"].setText(_("Re-Query IMDb: %s...") % (title or titleId))
 		self.pendingTitleId = titleId
-		download = self.imdbGraphQLTitle(titleId)
-		download.addCallback(self.IMDBparse, titleId).addErrback(self.http_failed)
+		download = self.imdbGraphQLTitle(titleId, more)
+		download.addCallback(self.IMDBparse, titleId, more).addErrback(self.http_failed)
 
 	def gotReviews(self, response):
 		if self.isClosed:
@@ -1214,11 +1259,15 @@ query TitleReviewsRefine {
 		download = self.imdbGraphQLReviews(self.titleId)
 		download.addCallback(self.gotReviews).addErrback(self.http_failed)
 
-	def IMDBparse(self, response, titleId=None):
+	def IMDBparse(self, response, titleId=None, more=False):
 		if self.isClosed or (titleId and titleId != self.pendingTitleId):
 			return  # Screen closed, or the user has already picked another title: drop this stale answer.
 		self["statusbar"].setText(_("IMDb Re-Download completed"))
 		self.json = response.content.decode("utf8")
+		if self.json.startswith('{"errors') and more and titleId:
+			print("[IMDb] title query with the extra fields failed, retrying without:", graphQLError(response)[:300])
+			self.downloadTitle(self.eventName, titleId, more=False)
+			return
 		if self.json.startswith('{"errors'):
 			self["detailslabel"].setText(_("IMDb title failed!"))
 			self["statusbar"].setText(_("IMDb Download failed") + ": " + graphQLError(response)[:120])
@@ -1512,6 +1561,32 @@ query TitleReviewsRefine {
 			if year:
 				connections += " (%s)" % year
 
+		metascore = get(title, ("metacritic", "metascore", "score"))
+		top = get(title, ("ranking", "topRanking", "rank"))
+		if top and top > 250:  # IMDb ranks every rated title, the list ends at 250.
+			top = None
+		meter = get(title, ("meterRanking", "currentRank"))
+		popularity = ""
+		if meter:
+			popularity = "#%d" % meter
+			change = get(title, ("meterRanking", "rankChange", "difference"))
+			direction = get(title, ("meterRanking", "rankChange", "changeDirection"))
+			if change and direction in ("UP", "DOWN"):
+				popularity += " (%s%d)" % ("\u25b2" if direction == "UP" else "\u25bc", change)
+		rankings = []
+		for label, value in (
+				(_("Metascore"), metascore and "%d/100" % metascore),
+				(_("IMDb Top 250"), top and "#%d" % top),
+				(_("Popularity"), popularity)):
+			if value:
+				rankings.append(label + ": " + value)
+		rankings = "\n".join(rankings)
+		interests = ", ".join(get(edge, ("node", "primaryText", "text")) for edge in get(title, ("interests", "edges"), []) or [] if get(edge, ("node", "primaryText", "text")))
+		# Parents guide: only the categories IMDb users rated above "None".
+		guide = " | ".join("%s: %s" % (get(c, ("category", "text")), get(c, ("severity", "text")))
+			for c in get(title, ("parentsGuide", "categories"), []) or []
+			if get(c, ("category", "text")) and get(c, ("severity", "text")) and get(c, ("severity", "id")) != "noneVotes")
+
 		specs = []
 		for label, value in (
 				(_("Certificate"), cert),
@@ -1526,10 +1601,13 @@ query TitleReviewsRefine {
 		Extralist = []
 		for label, value, multiline in (
 				("", awards, True),
+				("", rankings, False),
 				(_("Plot"), outline, True),
 				(_("Storyline"), summary, True),
 				(_("Tagline"), tagline, False),
 				(_("Plot keywords"), keywords, False),
+				(_("Interests"), interests, False),
+				(_("Parents guide"), guide, False),
 				("", specs, False),
 				(_("Filming locations"), locations, False),
 				(_("Production companies"), companies, False),
@@ -1734,6 +1812,15 @@ query TitleReviewsRefine {
 			from .extras import IMDbEpisodes  # Loaded only when the episode guide is opened.
 			self.session.open(IMDbEpisodes, self.titleId, self.eventName, self.seasonsTotal, headers=self.imdbGraphQLHeaders())
 
+	def openCharts(self):
+		from .extras import charts  # Loaded only when the charts are opened.
+		self.session.openWithCallback(self.chartCallback, ChoiceBox, title=_("IMDb charts"), list=[(name, chartType) for chartType, name in charts()])
+
+	def chartCallback(self, ret=None):
+		if ret:
+			from .extras import IMDbChart
+			self.session.open(IMDbChart, ret[1], ret[0], headers=self.imdbGraphQLHeaders())
+
 	def openSeries(self):
 		if self.seriesInfo:
 			self.session.open(IMDB, self.seriesInfo[1] or self.seriesInfo[0], imdbId=self.seriesInfo[0])
@@ -1755,6 +1842,7 @@ query TitleReviewsRefine {
 				list.append((_("Open the series") + (": " + self.seriesInfo[1] if self.seriesInfo[1] else ""), self.openSeries))
 		list.extend((
 			(_("Enter search"), self.openVirtualKeyBoard),
+			(_("IMDb charts"), self.openCharts),
 			(_("Setup"), self.setup),
 		))
 
