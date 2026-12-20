@@ -61,21 +61,21 @@ def screenSkin(name, body, keys=("red", "green", "yellow", "blue"), menu=True, s
 	x = 80
 	for key in keys:
 		footer.append('<eLabel position="%d,970" size="6,50" backgroundColor="%s" zPosition="1" />' % (x, colours[key]))
-		footer.append('<widget name="key_%s" position="%d,970" size="194,50" font="Regular;30" halign="center" valign="center" backgroundColor="%s" foregroundColor="%s" zPosition="1" />' % (key, x + 6, C_KEY, C_TEXT))
-		x += 230
+		footer.append('<widget name="key_%s" position="%d,970" size="266,50" font="Regular;26" halign="center" valign="center" backgroundColor="%s" foregroundColor="%s" zPosition="1" />' % (key, x + 6, C_KEY, C_TEXT))
+		x += 276
 	if menu:
 		footer.append('<eLabel position="%d,970" size="120,50" text="MENU" font="Regular;26" halign="center" valign="center" backgroundColor="%s" foregroundColor="%s" zPosition="1" />' % (x, C_KEY, C_TEXT))
 		x += 150
 	footer.append('<widget name="statusbar" position="%d,970" size="%d,50" font="Regular;28" halign="right" valign="center" backgroundColor="%s" foregroundColor="%s" transparent="1" zPosition="1" />' % (x, 1840 - x, C_BAR, C_DIM))
 	header = [
 		'<eLabel position="0,0" size="1920,120" backgroundColor="%s" zPosition="-1" />' % C_BAR,
-		'<eLabel position="60,42" size="6,46" backgroundColor="%s" zPosition="1" />' % C_ACCENT,
-		'<eLabel position="85,30" size="200,70" text="IMDb" font="Regular;48" valign="center" backgroundColor="%s" foregroundColor="%s" transparent="1" zPosition="1" />' % (C_BAR, C_TEXT),
+		# IMDb logo (464x232 source), scaled to the OSD size so it stays sharp in HD to UHD.
+		'<ePixmap pixmap="%s" position="60,36" size="116,58" scale="1" alphatest="blend" zPosition="1" />' % resolveFilename(SCOPE_PLUGINS, "Extensions/IMDb/imdb_logo.png"),
 		'<widget source="global.CurrentTime" render="Label" position="1560,30" size="300,70" font="Regular;44" halign="right" valign="center" backgroundColor="%s" foregroundColor="%s" transparent="1" zPosition="1"><convert type="ClockToText">Default</convert></widget>' % (C_BAR, C_TEXT),
 		'<eLabel position="0,930" size="1920,150" backgroundColor="%s" zPosition="-1" />' % C_BAR,
 	]
 	if subtitle:
-		header.append('<widget source="Title" render="Label" position="280,30" size="1260,70" font="Regular;32" valign="center" backgroundColor="%s" foregroundColor="%s" transparent="1" zPosition="1" />' % (C_BAR, C_DIM))
+		header.append('<widget source="Title" render="Label" position="205,30" size="1335,70" font="Regular;32" valign="center" backgroundColor="%s" foregroundColor="%s" transparent="1" zPosition="1" />' % (C_BAR, C_DIM))
 	skin = '<screen name="%s" position="0,0" size="1920,1080" flags="wfNoBorder" backgroundColor="%s">\n\t%s\n\t%s\n\t%s\n</screen>' % (
 		name, C_BG, "\n\t".join(header), body.strip(), "\n\t".join(footer))
 	return scaleSkin(skin)
