@@ -60,7 +60,7 @@ def downloadPage(url, filename, params=None, headers=None):
 	return getPage(url, params=params, headers=headers).addCallback(savePage, filename)
 
 
-def writeText(filename, text):
+def write_text(filename, text):
 	dirname = split(filename)[0]
 	if dirname and not isdir(dirname):
 		makedirs(dirname)
@@ -94,6 +94,15 @@ def quoteEventName(eventName):
 	return quote_plus(eventName.replace("\x86", "").replace("\x87", ""))
 
 
+def stream_rank(url):
+	# Preferred stream first: HLS, then MP4, then anything else (WebM at time of writing).
+	if ".m3u8" in url:
+		return 1
+	if ".mp4" in url:
+		return 2
+	return 3
+
+
 LIST_METHODS = {
 	# step: (MenuList methods of newer images, older ones, eListbox move constant)
 	-1: (("goLineUp",), ("up", "moveUp"), "moveUp"),
@@ -103,7 +112,7 @@ LIST_METHODS = {
 }
 
 
-def listIndex(menu):
+def list_index(menu):
 	for getter in (lambda: menu.getSelectionIndex(), lambda: menu.getSelectedIndex(), lambda: menu.getCurrentIndex(), lambda: menu.instance.getCurrentIndex()):
 		try:
 			index = getter()
@@ -114,7 +123,7 @@ def listIndex(menu):
 	return None
 
 
-def moveList(menu, step, count=None):
+def move_list(menu, step, count=None):
 	# Move a MenuList selection by step rows. enigma2 images differ here (method names,
 	# eListbox constants), so try every known way and keep the first one that really moves.
 	# Returns (new index, how it moved) or (None, errors) for diagnostics.
@@ -123,7 +132,7 @@ def moveList(menu, step, count=None):
 		return None, "no instance"
 	if count is None:
 		count = len(getattr(menu, "list", None) or [])
-	before = listIndex(menu)
+	before = list_index(menu)
 	if count and before is not None:
 		target = before + step
 		target = target % count if abs(step) == 1 else max(0, min(count - 1, target))
@@ -145,11 +154,11 @@ def moveList(menu, step, count=None):
 		except Exception as e:
 			errors.append("%s: %s" % (name, e))
 			continue
-		after = listIndex(menu)
+		after = list_index(menu)
 		if after != before or before is None:
 			return after, name
 		errors.append("%s: no move" % name)
-	print("[IMDb] moveList failed:", "; ".join(errors))
+	print("[IMDb] move_list failed:", "; ".join(errors))
 	return None, "; ".join(errors)
 
 
@@ -158,7 +167,7 @@ def moveList(menu, step, count=None):
 ARROW_CONTEXTS = ["DirectionActions", "NavigationActions", "WizardActions"]
 
 
-def arrowActions(screen, handlers, prio=-2, contexts=None):
+def arrow_actions(screen, handlers, prio=-2, contexts=None):
 	from time import time
 	from Components.ActionMap import ActionMap
 	last = {"key": None, "time": 0.0}
@@ -176,16 +185,16 @@ def arrowActions(screen, handlers, prio=-2, contexts=None):
 	return ActionMap(contexts or ARROW_CONTEXTS, actions, prio)
 
 
-def cleanEventName(eventName):
-	if not isinstance(eventName, str):
-		return eventName
-	eventName = eventName.replace("\x86", "").replace("\x87", "")
+def clean_event_name(event_name):
+	if not isinstance(event_name, str):
+		return event_name
+	event_name = event_name.replace("\x86", "").replace("\x87", "")
 	# Ignore tags: trimmed and case-insensitive ("HD, Prima TV" used to keep the leading space of " Prima TV").
 	for tag in config.plugins.imdb.ignore_tags.value.split(","):
 		tag = tag.strip()
 		if tag:
-			eventName = sub(r"(?i)" + escape(tag), " ", eventName)
-	return " ".join(eventName.split())
+			event_name = sub(r"(?i)" + escape(tag), " ", event_name)
+	return " ".join(event_name.split())
 
 
 # Prevent labels from processing escape characters.
@@ -233,7 +242,7 @@ TRANSLATE_CHUNK = 4000  # Characters per request; longer texts are split on para
 _translateCache = {}
 
 
-def _splitForTranslation(text, limit=TRANSLATE_CHUNK):
+def _split_for_translation(text, limit=TRANSLATE_CHUNK):
 	chunks = []
 	while len(text) > limit:
 		cut = max(text.rfind("\n", 0, limit), text.rfind(". ", 0, limit))
@@ -255,7 +264,7 @@ def imdb_translate(text, lang):
 	try:
 		from requests import post as requestsPost  # Needed only when translating.
 		out = []
-		for chunk in _splitForTranslation(text):
+		for chunk in _split_for_translation(text):
 			# POST keeps long synopses and reviews out of the URL (GET failed with "URI too long").
 			r = requestsPost(
 				"https://translate.googleapis.com/translate_a/single",
@@ -276,7 +285,7 @@ def imdb_translate(text, lang):
 	return translated
 
 
-def translationLanguage():
+def translation_language():
 	# Return the UI language to translate into, or None when translation is off or not needed.
 	if not config.plugins.imdb.translate_texts.value:
 		return None
@@ -287,7 +296,7 @@ def translationLanguage():
 SCROLL_LABELS = ("detailslabel", "castlabel", "extralabel")
 
 
-def personCard(credit, role, kind):
+def person_card(credit, role, kind):
 	# One card of the cast & crew screen, from a principalCreditsV2 credit.
 	return {
 		"id": get(credit, ("name", "id")),
@@ -300,7 +309,7 @@ def personCard(credit, role, kind):
 	}
 
 
-def refreshScrollLabel(label):
+def refresh_scroll_label(label):
 	# Set the same text again so the ScrollLabel recomputes its pages for its now-visible area.
 	text = None
 	for read in (lambda: label.getText(), lambda: label.message, lambda: label.text):
@@ -318,10 +327,10 @@ def refreshScrollLabel(label):
 			print("[IMDb] refreshScrollLabel:", str(e))
 
 
-def fullScreenSkin():
+def full_screen_skin():
 	# The plugin's own full-screen layout (see layout.py): 1920-based, scaled to HD/FHD/WQHD/UHD.
-	from .layout import C_ACCENT, C_BG, C_DIM, C_LINK, C_SEL, C_TEXT, screenSkin
-	return screenSkin("IMDbFullScreen", """
+	from .layout import C_ACCENT, C_BG, C_DIM, C_LINK, C_SEL, C_TEXT, screen_skin
+	return screen_skin("IMDbFullScreen", """
 	<widget name="backdrop" position="0,120" size="1920,810" zPosition="-1" alphatest="on" />
 	<widget name="poster" position="85,165" size="430,645" zPosition="2" alphatest="on" />
 	<widget source="title" render="Label" position="560,160" size="1280,72" font="Regular;54" valign="center" foregroundColor="%(accent)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
@@ -372,9 +381,9 @@ class IMDB(Screen, HelpableScreen):
 		self.rich = config.plugins.imdb.fullscreen.value
 		if self.rich:
 			self.skinName = "IMDbFullScreen"
-			self.skin = fullScreenSkin()
+			self.skin = full_screen_skin()
 
-		eventName = cleanEventName(eventName)
+		eventName = clean_event_name(eventName)
 
 		self.eventName = eventName
 
@@ -508,8 +517,8 @@ class IMDB(Screen, HelpableScreen):
 			"down": (self.pageDown, _("Page down")),
 			"up": (self.pageUp, _("Page up")),
 		}, -1)
-		# The same Up/Down also from the contexts newer images use (see arrowActions).
-		self["actionsNav"] = arrowActions(self, {"up": self.pageUp, "down": self.pageDown}, prio=-1, contexts=ARROW_CONTEXTS[1:])
+		# The same Up/Down also from the contexts newer images use (see arrow_actions).
+		self["actionsNav"] = arrow_actions(self, {"up": self.pageUp, "down": self.pageDown}, prio=-1, contexts=ARROW_CONTEXTS[1:])
 
 		self.onLayoutFinish.append(self.updateRichLayout)  # First layout pass, now that the widgets exist.
 		self.onLayoutFinish.append(self.getIMDB)
@@ -554,7 +563,7 @@ class IMDB(Screen, HelpableScreen):
 			if name in visible:
 				self[name].show()
 				if name in SCROLL_LABELS and not shown.get(name):
-					refreshScrollLabel(self[name])  # Re-lay out text that was set while hidden.
+					refresh_scroll_label(self[name])  # Re-lay out text that was set while hidden.
 				shown[name] = True
 			else:
 				self[name].hide()
@@ -596,7 +605,7 @@ class IMDB(Screen, HelpableScreen):
 			return
 
 		if self.Page == 0:
-			moveList(self["menu"], -1, len(self.resultlist))
+			move_list(self["menu"], -1, len(self.resultlist))
 		elif self.Page == 1:
 			self["castlabel"].pageUp()
 			self["detailslabel"].pageUp()
@@ -608,7 +617,7 @@ class IMDB(Screen, HelpableScreen):
 			return
 
 		if self.Page == 0:
-			moveList(self["menu"], 1, len(self.resultlist))
+			move_list(self["menu"], 1, len(self.resultlist))
 		elif self.Page == 1:
 			self["castlabel"].pageDown()
 			self["detailslabel"].pageDown()
@@ -1181,11 +1190,11 @@ query TitleReviewsRefine {
 	def imdbGraphQLReviews(self, titleId):
 		return postGraphQL(self.reviewsQueryGraphQL(titleId), "TitleReviews", headers=self.imdbGraphQLHeaders())
 
-	def downloadTitle(self, title, titleId):
-		self["statusbar"].setText(_("Re-Query IMDb: %s...") % (title or titleId))
-		self.pendingTitleId = titleId
-		download = self.imdbGraphQLTitle(titleId)
-		download.addCallback(self.IMDBparse, titleId).addErrback(self.http_failed)
+	def downloadTitle(self, title, title_id):
+		self["statusbar"].setText(_("Re-Query IMDb: %s...") % (title or title_id))
+		self.pendingTitleId = title_id
+		download = self.imdbGraphQLTitle(title_id)
+		download.addCallback(self.IMDBparse, title_id).addErrback(self.http_failed)
 
 	def gotReviews(self, response):
 		if self.isClosed:
@@ -1233,8 +1242,8 @@ query TitleReviewsRefine {
 		download = self.imdbGraphQLReviews(self.titleId)
 		download.addCallback(self.gotReviews).addErrback(self.http_failed)
 
-	def IMDBparse(self, response, titleId=None):
-		if self.isClosed or (titleId and titleId != self.pendingTitleId):
+	def IMDBparse(self, response, title_id=None):
+		if self.isClosed or (title_id and title_id != self.pendingTitleId):
 			return  # Screen closed, or the user has already picked another title: drop this stale answer.
 		self["statusbar"].setText(_("IMDb Re-Download completed"))
 		self.json = response.content.decode("utf8")
@@ -1254,20 +1263,20 @@ query TitleReviewsRefine {
 			self["statusbar"].setText(_("IMDb details unavailable"))
 			return
 
-		lang = translationLanguage()
+		lang = translation_language()
 		texts = self.translatableTexts(title) if lang else {}
 		if texts:
 			# Translating is a series of blocking HTTP requests: keep it out of the GUI thread.
 			self["statusbar"].setText(_("Translating..."))
 
-			def translateAll():
+			def translate_all():
 				return {key: imdb_translate(text, lang) for key, text in texts.items()}
 
-			deferToThread(translateAll).addCallback(
-				lambda translated: self.showTitle(title, translated, titleId)
-			).addErrback(lambda failure: self.showTitle(title, {}, titleId))
+			deferToThread(translate_all).addCallback(
+				lambda translated: self.showTitle(title, translated, title_id)
+			).addErrback(lambda failure: self.showTitle(title, {}, title_id))
 		else:
-			self.showTitle(title, {}, titleId)
+			self.showTitle(title, {}, title_id)
 
 	@staticmethod
 	def translatableTexts(title):
@@ -1285,8 +1294,8 @@ query TitleReviewsRefine {
 			texts["review_text_%d" % i] = get(node, ("text", "originalText", "plainText"))
 		return {key: text for key, text in texts.items() if text}
 
-	def showTitle(self, title, translated, titleId=None):
-		if self.isClosed or (titleId and titleId != self.pendingTitleId):
+	def showTitle(self, title, translated, title_id=None):
+		if self.isClosed or (title_id and title_id != self.pendingTitleId):
 			return
 		Detailstext = _("No details found.")
 
@@ -1327,35 +1336,35 @@ query TitleReviewsRefine {
 		crew = get(title, "crewV2", []) or []
 		for credit in crew:
 			cat = None
-			credits = get(credit, "credits", []) or []
-			groupId = get(credit, ("grouping", "groupingId"))
-			if groupId == "amzn1.imdb.concept.name_credit_category.ace5cb4c-8708-4238-9542-04641e7c8171":
+			credit_list = get(credit, "creditList", []) or []
+			group_id = get(credit, ("grouping", "groupingId"))
+			if group_id == "amzn1.imdb.concept.name_credit_category.ace5cb4c-8708-4238-9542-04641e7c8171":
 				cat = "director"
-				crew_label[cat] = ngettext("Director", "Directors", len(credits))
-			elif groupId == "amzn1.imdb.concept.name_credit_category.c84ecaff-add5-4f2e-81db-102a41881fe3":
+				crew_label[cat] = ngettext("Director", "Directors", len(credit_list))
+			elif group_id == "amzn1.imdb.concept.name_credit_category.c84ecaff-add5-4f2e-81db-102a41881fe3":
 				cat = "writer"
-				crew_label[cat] = ngettext("Writer", "Writers", len(credits))
-			elif groupId == "amzn1.imdb.concept.name_credit_group.85198717-6c2d-481e-93a5-47858774bcce":
+				crew_label[cat] = ngettext("Writer", "Writers", len(credit_list))
+			elif group_id == "amzn1.imdb.concept.name_credit_group.85198717-6c2d-481e-93a5-47858774bcce":
 				cat = "creator"
-				crew_label[cat] = ngettext("Creator", "Creators", len(credits))
+				crew_label[cat] = ngettext("Creator", "Creators", len(credit_list))
 			if cat:
-				credits_by_cat[cat] = ", ".join(get(name, ("name", "nameText", "text")) for name in credits)
-				crew_people[cat] = [(get(name, ("name", "nameText", "text")), get(name, ("name", "id"))) for name in credits]
-				crew_credits[cat] = [c for c in credits if get(c, ("name", "id"))]
+				credits_by_cat[cat] = ", ".join(get(name, ("name", "nameText", "text")) for name in credit_list)
+				crew_people[cat] = [(get(name, ("name", "nameText", "text")), get(name, ("name", "id"))) for name in credit_list]
+				crew_credits[cat] = [c for c in credit_list if get(c, ("name", "id"))]
 
 		for cat in ("director", "creator", "writer"):
 			if cat in credits_by_cat:
 				details.append(crew_label[cat] + ": " + credits_by_cat[cat])
-				for personName, personId in crew_people.get(cat, []):
-					if personId:
-						self.people.append(("%s  (%s)" % (personName, crew_label[cat]), personId, personName))
+				for person_name, person_id in crew_people.get(cat, []):
+					if person_id:
+						self.people.append(("%s  (%s)" % (person_name, crew_label[cat]), person_id, person_name))
 				for credit in crew_credits.get(cat, []):
-					self.peopleCards.append(personCard(credit, crew_label[cat], "crew"))
+					self.peopleCards.append(person_card(credit, crew_label[cat], "crew"))
 
 		# Episode of a series: remember the series, to open it from the menu.
-		seriesId = get(title, ("series", "series", "id"))
-		if seriesId:
-			self.seriesInfo = (seriesId, get(title, ("series", "series", "titleText", "text")))
+		series_id = get(title, ("series", "series", "id"))
+		if series_id:
+			self.seriesInfo = (series_id, get(title, ("series", "series", "titleText", "text")))
 			s = get(title, ("series", "episodeNumber", "seasonNumber"))
 			e = get(title, ("series", "episodeNumber", "episodeNumber"))
 			if self.seriesInfo[1]:
@@ -1431,23 +1440,23 @@ query TitleReviewsRefine {
 						year = get(years, "year")
 						if year:
 							char += ", %s" % year
-							endYear = get(years, "endYear")
-							if endYear:
-								char += "-" + str(endYear)
+							end_year = get(years, "endYear")
+							if end_year:
+								char += "-" + str(end_year)
 						char += "]"
 				return char
 
 			Castlist = [_("Top cast") + ":"]
-			castPeople = []
-			castCards = []
+			cast_people = []
+			cast_cards = []
 			for node in cast:
 				Castlist.append(character(node))
-				personId = get(node, ("name", "id"))
-				if personId:
-					castPeople.append((character(node), personId, get(node, ("name", "nameText", "text"))))
-					castCards.append(personCard(node, character(node).split(" " + _("as") + " ", 1)[1] if (" " + _("as") + " ") in character(node) else "", "cast"))
-			self.people = castPeople + self.people
-			self.peopleCards = castCards + self.peopleCards
+				person_id = get(node, ("name", "id"))
+				if person_id:
+					cast_people.append((character(node), person_id, get(node, ("name", "nameText", "text"))))
+					cast_cards.append(person_card(node, character(node).split(" " + _("as") + " ", 1)[1] if (" " + _("as") + " ") in character(node) else "", "cast"))
+			self.people = cast_people + self.people
+			self.peopleCards = cast_cards + self.peopleCards
 			self.castTxt = "\n ".join(Castlist)
 		else:
 			self.castTxt = _("No cast list found in the database.")
@@ -1599,21 +1608,20 @@ query TitleReviewsRefine {
 			playback = [v for v in get(video, "playbackURLs", []) or [] if get(v, "url")]
 			if not playback:
 				continue
-			url = sorted(playback, key=lambda v:
-				1 if ".m3u8" in v["url"] else 2 if ".mp4" in v["url"] else 3)[0]["url"]
+			url = min((v["url"] for v in playback), key=stream_rank)
 			if self.eventName.lower() in name.lower():
-				videoTitle = name
+				video_title = name
 			else:
-				videoTitle = "%s - %s" % (self.eventName, name)
+				video_title = "%s - %s" % (self.eventName, name)
 			label = "%s (%d:%02d)" % (name, runtime // 60, runtime % 60) if runtime else name
-			self.videos.append((label, videoTitle, url))
+			self.videos.append((label, video_title, url))
 			for subt in get(video, "timedTextTracks", []) or []:
 				if not get(subt, "url"):
 					continue
 				self.videos.append(("   " + (get(subt, ("displayName", "value"))
 											or get(subt, ("displayName", "language"))
 											or get(subt, "language")),
-									videoTitle, url + "&suburi=" + get(subt, "url")))
+									video_title, url + "&suburi=" + get(subt, "url")))
 
 		self.extraTxt = (_("Extra Info") + "\n\n" + "\n".join(Extralist)) if Extralist else ""
 		self.extra = text2label(self.extraTxt)
@@ -1636,8 +1644,8 @@ query TitleReviewsRefine {
 		self["detailslabel"].show()
 
 		if self.resultlist and self.Page == 0:
-			title, titleId, plot = self.currentResult() if self.rich else self["menu"].getCurrent()
-			self.downloadTitle(title, titleId)
+			title, title_id, plot = self.currentResult() if self.rich else self["menu"].getCurrent()
+			self.downloadTitle(title, title_id)
 			self["menu"].hide()
 			self.resetLabels()
 			self.Page = 1
@@ -1741,14 +1749,14 @@ query TitleReviewsRefine {
 				self.peopleCallback,
 				ChoiceBox,
 				title=_("Cast & crew") + ": " + self.eventName,
-				list=[(label, (personId, name)) for label, personId, name in self.people],
+				list=[(label, (person_id, name)) for label, person_id, name in self.people],
 			)
 
 	def peopleCallback(self, ret=None):
 		if ret:
 			from .extras import IMDbPerson  # Loaded only when a person is opened.
-			personId, name = ret[1]
-			self.session.open(IMDbPerson, personId, name, headers=self.imdbGraphQLHeaders())
+			person_id, name = ret[1]
+			self.session.open(IMDbPerson, person_id, name, headers=self.imdbGraphQLHeaders())
 
 	def openEpisodes(self):
 		if self.titleId and self.seasonsTotal:
@@ -1762,48 +1770,48 @@ query TitleReviewsRefine {
 	def contextMenuPressed(self):
 		self.hideBigPoster()
 
-		list = []
+		entries = []
 		if self.Page != 0:
 			if self.titleId:
-				list.append((_("Image gallery"), self.openGallery))
+				entries.append((_("Image gallery"), self.openGallery))
 			if self.videos:
-				list.append((_("Video gallery"), self.openVideos))
+				entries.append((_("Video gallery"), self.openVideos))
 			if self.people:
-				list.append((_("Cast & crew"), self.openPeople))
+				entries.append((_("Cast & crew"), self.openPeople))
 			if self.seasonsTotal:
-				list.append((_("Seasons and episodes"), self.openEpisodes))
+				entries.append((_("Seasons and episodes"), self.openEpisodes))
 			if self.seriesInfo:
-				list.append((_("Open the series") + (": " + self.seriesInfo[1] if self.seriesInfo[1] else ""), self.openSeries))
-		list.extend((
+				entries.append((_("Open the series") + (": " + self.seriesInfo[1] if self.seriesInfo[1] else ""), self.openSeries))
+		entries.extend((
 			(_("Enter search"), self.openVirtualKeyBoard),
 			(_("Setup"), self.setup),
 		))
 
 		if self.saving:
 			if self.savingpath is not None and self.titleId:
-				list.extend((
+				entries.extend((
 					(_("Save current Details as .json for offline use"), self.saveJsonDetails),
 					(_("Save current Details as .txt"), self.saveTxtDetails),
 					(_("Save current Poster and Details as .txt"), self.savePosterTxtDetails),
 				))
 
 		if isPluginInstalled("YTTrailer"):
-			list.extend((
+			entries.extend((
 				(_("Play Trailer"), self.openYttrailer),
 				(_("Search Trailer"), self.searchYttrailer),
 			))
 
 		if isPluginInstalled("SubsSupport"):
-			list.append((_("SubsSupport search"), self.searchSubsSupport))
+			entries.append((_("SubsSupport search"), self.searchSubsSupport))
 
 		for video in self.videos:
-			list.append((video[0], self.playVideo, video[1], video[2]))
+			entries.append((video[0], self.playVideo, video[1], video[2]))
 
 		self.session.openWithCallback(
 			self.menuCallback,
 			ChoiceBox,
 			title=_("IMDb Menu"),
-			list=list,
+			list=entries,
 		)
 
 	def menuCallback(self, ret=None):
@@ -1819,9 +1827,9 @@ query TitleReviewsRefine {
 		try:
 			if self.savingpath is not None:
 				isave = self.savingpath + "-" + self.titleId
-				writeText(isave + ".json", self.json)
+				write_text(isave + ".json", self.json)
 				if self.reviewsJSON:
-					writeText(isave + "-reviews.json", self.reviewsJSON)
+					write_text(isave + "-reviews.json", self.reviewsJSON)
 				try:
 					copy(self.posterFile, isave + ".jpg")
 				except OSError:
@@ -1834,10 +1842,10 @@ query TitleReviewsRefine {
 	def saveTxtDetails(self, poster=False):
 		try:
 			if self.savingpath is not None:
-				getTXT = self.IMDBsavetxt(poster)
-				if getTXT is not None:
+				get_txt = self.IMDBsavetxt(poster)
+				if get_txt is not None:
 					filename = self.savingpath + "-" + self.titleId + ".txt"
-					writeText(filename, getTXT)
+					write_text(filename, get_txt)
 					self["statusbar"].setText(_("IMDb save completed") + ": " + filename)
 				else:
 					from Screens.MessageBox import MessageBox
@@ -2036,9 +2044,9 @@ query TitleReviewsRefine {
 					year = get(series, ("releaseYear", "year"))
 					if year:
 						year_text = str(year)
-						endYear = get(series, ("releaseYear", "endYear"))
-						if endYear:
-							year_text += "-%s" % endYear
+						end_year = get(series, ("releaseYear", "endYear"))
+						if end_year:
+							year_text += "-%s" % end_year
 					country = get(series, ("countriesOfOrigin", "countries", "id"))
 					extras = []
 					if year:
@@ -2064,10 +2072,10 @@ query TitleReviewsRefine {
 				title = ""
 				i = len(self.resultlist)
 			title += get(x, ("titleText", "text"))
-			baseTitle = title  # Before year/country are appended: the full-screen row shows them apart.
+			base_title = title  # Before year/country are appended: the full-screen row shows them apart.
 			country = get(x, ("countriesOfOrigin", "countries", "id"))
 			year = get(x, ("releaseYear", "year"))
-			endYear = get(x, ("releaseYear", "endYear"))
+			end_year = get(x, ("releaseYear", "endYear"))
 			if config.plugins.imdb.showlongmenuinfo.value:
 				typ = get(x, ("titleType", "text")) or ""
 				genres = "/".join(g["text"] for g in get(x, ("genres", "genres"), []))
@@ -2077,8 +2085,8 @@ query TitleReviewsRefine {
 			extras = []
 			if year:
 				year_text = str(year)
-				if endYear:
-					year_text += "-%s" % endYear
+				if end_year:
+					year_text += "-%s" % end_year
 				extras.append(year_text)
 			if country:
 				extras.append(country)
@@ -2095,11 +2103,17 @@ query TitleReviewsRefine {
 			# Everything the full-screen list row shows (type, year, rating, poster thumbnail...).
 			info = [get(x, ("titleType", "text"))]
 			if year:
-				info.append(str(year) + ("-%s" % endYear if endYear else ("\u2013" if get(x, ("titleType", "text")) in ("TV Series", "TV Mini Series") else "")))
+				if end_year:
+					year_range = "-%s" % end_year
+				elif get(x, ("titleType", "text")) in ("TV Series", "TV Mini Series"):
+					year_range = "\u2013"  # Still running.
+				else:
+					year_range = ""
+				info.append(str(year) + year_range)
 			info += [get(x, ("certificate", "rating")), get(x, ("runtime", "displayableProperty", "value", "plainText")),
 				", ".join(get(g, "text") for g in get(x, ("genres", "genres"), []) or [] if get(g, "text"))]
 			self.resultMeta[get(x, "id")] = {
-				"name": baseTitle,
+				"name": base_title,
 				"info": [v for v in info if v],
 				"plot": plot,
 				"rating": get(x, ("ratingsSummary", "aggregateRating")),
@@ -2126,7 +2140,7 @@ query TitleReviewsRefine {
 
 	def currentResult(self):
 		# The selected (title, id, plot), whatever the list content type returns from getCurrent().
-		index = listIndex(self["menu"])
+		index = list_index(self["menu"])
 		if index is not None and 0 <= index < len(self.resultlist):
 			return self.resultlist[index]
 		return None
@@ -2139,44 +2153,44 @@ query TitleReviewsRefine {
 		if cur:
 			plot_text = cur[2]  # original text
 			self["statusbar"].setText(plot_text)
-			lang = translationLanguage()
+			lang = translation_language()
 			if lang and plot_text:
 				# Translate in the background; show it only if the cursor is still on the same entry.
-				def showTranslated(translated, titleId=cur[1]):
+				def show_translated(translated, title_id=cur[1]):
 					current = self["menu"].getCurrent()
-					if not self.isClosed and self.Page == 0 and current and current[1] == titleId:
+					if not self.isClosed and self.Page == 0 and current and current[1] == title_id:
 						self["statusbar"].setText(translated)
-				deferToThread(imdb_translate, plot_text, lang).addCallback(showTranslated)
+				deferToThread(imdb_translate, plot_text, lang).addCallback(show_translated)
 
 	# ----- full-screen details -----
 	def fillFullScreen(self, title, genres_text, tagline, outline, summary):
 		# Extra widgets of the full-screen layout; harmless with other skins (no such widgets there).
-		from .layout import formatVotes, ringImage
+		from .layout import format_votes, ring_image
 		info = [get(title, ("titleType", "text"))]
 		year = get(title, ("releaseYear", "year"))
 		if year:
-			endYear = get(title, ("releaseYear", "endYear"))
-			info.append(str(year) + ("-%s" % endYear if endYear else ""))
+			end_year = get(title, ("releaseYear", "endYear"))
+			info.append(str(year) + ("-%s" % end_year if end_year else ""))
 		info += [get(title, ("certificate", "rating")), get(title, ("runtime", "displayableProperty", "value", "plainText")), genres_text.replace(" | ", ", ")]
 		self["infoline"].setText(text2label(" \u2022 ".join(x for x in info if x)))
 		rating = get(title, ("ratingsSummary", "aggregateRating"))
 		self.hasRating = bool(rating)
 		if rating:
-			votes = formatVotes(get(title, ("ratingsSummary", "voteCount")))
+			votes = format_votes(get(title, ("ratingsSummary", "voteCount")))
 			self["ratinglabel"].setText(_("User rating") + ": %.1f/10" % rating + (" (%s %s)" % (votes, _("votes")) if votes else ""))
 			self["ringtext"].setText("%d%%" % int(round(rating * 10)))
 			if self["ring"].instance:
 				size = self["ring"].instance.size().width()
-				titleId = self.titleId
+				title_id = self.titleId
 
 				def drawn(path):
-					if path and not self.isClosed and self.titleId == titleId and self["ring"].instance:
+					if path and not self.isClosed and self.titleId == title_id and self["ring"].instance:
 						try:
 							self["ring"].instance.setPixmapFromFile(path)
 						except Exception as e:
 							print("[IMDb] ring:", str(e))
 				# Drawn in a worker thread (pure Python, a fraction of a second on slow boxes), then cached.
-				deferToThread(ringImage, rating, size).addCallback(drawn).addErrback(lambda failure: print("[IMDb] ring:", failure.getErrorMessage()))
+				deferToThread(ring_image, rating, size).addCallback(drawn).addErrback(lambda failure: print("[IMDb] ring:", failure.getErrorMessage()))
 		self["tagline"].setText(text2label(tagline or ""))
 		plot = outline or summary or ""
 		from .extras import shorten
@@ -2187,13 +2201,13 @@ query TitleReviewsRefine {
 		if self.rich and config.plugins.imdb.backdrop.value:
 			self.loadImages(self.titleId, self.showBackdrop)
 
-	def loadImages(self, titleId, callback):
+	def loadImages(self, title_id, callback):
 		# Title images (stills, posters...), fetched once per title and kept for the gallery.
-		if self.imagesFor == titleId and self.images is not None:
+		if self.imagesFor == title_id and self.images is not None:
 			callback(self.images)
 			return
-		from .extras import fetchInThread
-		tid = dumps(titleId)
+		from .extras import fetch_in_thread
+		tid = dumps(title_id)
 		node = "url width height%s"
 		queries = ["""query { title(id: %s) { images(first: %d) { total edges { node { %s } } } } }""" % (tid, first, node % extra)
 			for first, extra in ((250, " caption { plainText }"), (100, ""))]
@@ -2208,15 +2222,15 @@ query TitleReviewsRefine {
 			return images or None
 
 		def done(images):
-			if self.isClosed or self.titleId != titleId:
+			if self.isClosed or self.titleId != title_id:
 				return
-			self.images, self.imagesFor = images or [], titleId
+			self.images, self.imagesFor = images or [], title_id
 			callback(self.images)
-		fetchInThread(queries, self.imdbGraphQLHeaders(), accept).addCallback(done)
+		fetch_in_thread(queries, self.imdbGraphQLHeaders(), accept).addCallback(done)
 
 	def showBackdrop(self, images):
 		# First wide still, darkened (needs Pillow) and drawn behind the details.
-		from .layout import darkenImage, imdbImageUrl
+		from .layout import darken_image, imdb_image_url
 		wide = [i for i in images if i["width"] >= i["height"] * 1.3]
 		if not wide or not self["backdrop"].instance:
 			return
@@ -2224,22 +2238,22 @@ query TitleReviewsRefine {
 		w, h = size.width(), size.height()
 		image = wide[0]
 		target = "/tmp/imdb-backdrop-%d.jpg" % IMDB.openScreens
-		titleId = self.titleId
+		title_id = self.titleId
 
 		def downloaded(failed):
-			if failed or self.isClosed or self.titleId != titleId:
+			if failed or self.isClosed or self.titleId != title_id:
 				return
-			deferToThread(darkenImage, target + ".src", target).addCallback(darkened)
+			deferToThread(darken_image, target + ".src", target).addCallback(darkened)
 
 		def darkened(ok):
 			safeRemove(target + ".src")
-			if ok and not self.isClosed and self.titleId == titleId:
+			if ok and not self.isClosed and self.titleId == title_id:
 				self.backdropFile = target
 				self.backdropLoad.setPara((w, h, 1, 1, False, 1, "#00000000"))
 				self.backdropLoad.startDecode(target)
-		downloadPage(imdbImageUrl(image["url"], w, h, crop=(image["width"], image["height"])), target + ".src").addCallback(downloaded).addErrback(lambda failure: None)
+		downloadPage(imdb_image_url(image["url"], w, h, crop=(image["width"], image["height"])), target + ".src").addCallback(downloaded).addErrback(lambda failure: None)
 
-	def paintBackdrop(self, picInfo=None):
+	def paintBackdrop(self, pic_info=None):
 		ptr = self.backdropLoad.getData()
 		if ptr is not None and self["backdrop"].instance and not self.isClosed:
 			self["backdrop"].instance.setPixmap(ptr)
@@ -2248,7 +2262,7 @@ query TitleReviewsRefine {
 			# ones so the backdrop painted underneath doesn't cover their text.
 			for name in SCROLL_LABELS:
 				if self.__dict__.get("_richShown", {}).get(name):
-					refreshScrollLabel(self[name])
+					refresh_scroll_label(self[name])
 
 	def openGallery(self):
 		if self.titleId:
@@ -2274,32 +2288,32 @@ query TitleReviewsRefine {
 	def resultEntry(self, entry):
 		from enigma import RT_HALIGN_LEFT, RT_HALIGN_RIGHT, RT_VALIGN_CENTER, RT_VALIGN_TOP, RT_WRAP
 		from Components.MultiContent import MultiContentEntryPixmapAlphaBlend, MultiContentEntryText
-		from .layout import formatVotes, s
-		titleId = entry[1]
-		meta = self.resultMeta.get(titleId, {})
+		from .layout import format_votes, s
+		title_id = entry[1]
+		meta = self.resultMeta.get(title_id, {})
 		name = meta.get("name") or entry[0]
 		plot = meta.get("plotTranslated") or meta.get("plot") or entry[2] or ""
 		width = s(1680)
 		row = [entry]
-		thumb = self.thumbs.get(titleId)
+		thumb = self.thumbs.get(title_id)
 		if thumb:
 			row.append(MultiContentEntryPixmapAlphaBlend(pos=(s(20), s(15)), size=(s(133), s(200)), png=thumb))
 		x = s(175)
 		rating = meta.get("rating")
-		ratingText = ""
+		rating_text = ""
 		if rating:
-			ratingText = "\u2605 %.1f" % rating
-			votes = formatVotes(meta.get("votes"))
+			rating_text = "\u2605 %.1f" % rating
+			votes = format_votes(meta.get("votes"))
 			if votes:
-				ratingText += " (%s)" % votes
+				rating_text += " (%s)" % votes
 		row.append(MultiContentEntryText(pos=(x, s(12)), size=(width - x - s(20), s(50)), font=0, flags=RT_HALIGN_LEFT | RT_VALIGN_CENTER, text=name, color=0xffffff, color_sel=0xffffff))
 		row.append(MultiContentEntryText(pos=(x, s(66)), size=(width - x - s(300), s(40)), font=1, flags=RT_HALIGN_LEFT | RT_VALIGN_CENTER, text=" \u2022 ".join(meta.get("info", [])), color=0xb0b0b0, color_sel=0xd0d0d0))
-		if ratingText:
-			row.append(MultiContentEntryText(pos=(width - s(300), s(66)), size=(s(280), s(40)), font=1, flags=RT_HALIGN_RIGHT | RT_VALIGN_CENTER, text=ratingText, color=0xf5c518, color_sel=0xf5c518))
+		if rating_text:
+			row.append(MultiContentEntryText(pos=(width - s(300), s(66)), size=(s(280), s(40)), font=1, flags=RT_HALIGN_RIGHT | RT_VALIGN_CENTER, text=rating_text, color=0xf5c518, color_sel=0xf5c518))
 		row.append(MultiContentEntryText(pos=(x, s(112)), size=(width - x - s(20), s(105)), font=2, flags=RT_HALIGN_LEFT | RT_VALIGN_TOP | RT_WRAP, text=plot, color=0xe0e0e0, color_sel=0xffffff))
 		return row
 
-	def refreshResult(self, titleId):
+	def refreshResult(self, title_id):
 		# Rebuild one row (thumbnail arrived, plot translated) without moving the selection.
 		if self.isClosed or not self.rich:
 			return
@@ -2307,53 +2321,53 @@ query TitleReviewsRefine {
 		if not rows or len(rows) != len(self.resultlist):
 			return
 		for i, entry in enumerate(self.resultlist):
-			if entry[1] == titleId:
+			if entry[1] == title_id:
 				rows[i] = self.resultEntry(entry)  # The listbox holds this same list object.
 				try:
 					self["menu"].l.invalidateEntry(i)
 				except Exception:
-					index = listIndex(self["menu"])
+					index = list_index(self["menu"])
 					self["menu"].l.setList(rows)
 					if index and self["menu"].instance:
 						self["menu"].instance.moveSelectionTo(index)
 
 	def downloadThumbs(self):
-		from .layout import imdbImageUrl, s
+		from .layout import imdb_image_url, s
 		self.thumbs = {}
 		w, h = s(133), s(200)
 		for entry in self.resultlist:
-			titleId = entry[1]
-			meta = self.resultMeta.get(titleId, {})
+			title_id = entry[1]
+			meta = self.resultMeta.get(title_id, {})
 			if not meta.get("image"):
 				continue
-			url = imdbImageUrl(meta["image"], w, h, crop=meta.get("imageSize"))
-			filename = "/tmp/imdb-thumb-%s.jpg" % titleId
-			downloadPage(url, filename).addCallback(self.gotThumb, titleId, filename).addErrback(lambda failure: None)
+			url = imdb_image_url(meta["image"], w, h, crop=meta.get("imageSize"))
+			filename = "/tmp/imdb-thumb-%s.jpg" % title_id
+			downloadPage(url, filename).addCallback(self.gotThumb, title_id, filename).addErrback(lambda failure: None)
 
-	def gotThumb(self, failed, titleId, filename):
+	def gotThumb(self, failed, title_id, filename):
 		if failed or self.isClosed:
 			return
-		from .layout import loadPixmap
-		pixmap = loadPixmap(filename)
+		from .layout import load_pixmap
+		pixmap = load_pixmap(filename)
 		safeRemove(filename)
 		if pixmap:
-			self.thumbs[titleId] = pixmap
-			self.refreshResult(titleId)
+			self.thumbs[title_id] = pixmap
+			self.refreshResult(title_id)
 
 	def richSearchPlot(self):
-		index = listIndex(self["menu"])
+		index = list_index(self["menu"])
 		if index is None or not self.resultlist:
 			return
 		self["statusbar"].setText(_("Result %d/%d") % (index + 1, len(self.resultlist)))
 		cur = self.currentResult()
-		lang = translationLanguage()
+		lang = translation_language()
 		meta = self.resultMeta.get(cur[1], {}) if cur else {}
 		plot = meta.get("plot")
 		if lang and plot and not meta.get("plotTranslated"):
-			def done(translated, titleId=cur[1]):
+			def done(translated, title_id=cur[1]):
 				if translated and translated != plot:
 					meta["plotTranslated"] = translated
-					self.refreshResult(titleId)
+					self.refreshResult(title_id)
 			deferToThread(imdb_translate, plot, lang).addCallback(done)
 
 	def http_failed(self, failure):
@@ -2496,12 +2510,12 @@ def setup(session, **kwargs):
 
 def movielistSearch(session, serviceref, **kwargs):
 	KNOWN_EXTENSIONS2 = frozenset(('x264', '720p', '1080p', '1080i', 'PAL', 'GERMAN', 'ENGLiSH', 'WS', 'DVDRiP', 'UNRATED', 'RETAIL', 'Web-DL', 'DL', 'LD', 'MiC', 'MD', 'DVDR', 'BDRiP', 'BLURAY', 'DTS', 'UNCUT', 'ANiME', 'AC3MD', 'AC3', 'AC3D', 'TS', 'DVDSCR', 'COMPLETE', 'INTERNAL', 'DTSD', 'XViD', 'DIVX', 'DUBBED', 'LINE.DUBBED', 'DD51', 'DVDR9', 'DVDR5', 'h264', 'AVC', 'WEBHDTVRiP', 'WEBHDRiP', 'WEBRiP', 'WEBHDTV', 'WebHD', 'HDTVRiP', 'HDRiP', 'HDTV', 'ITUNESHD', 'REPACK', 'SYNC'))
-	serviceHandler = eServiceCenter.getInstance()
-	info = serviceHandler.info(serviceref)
-	eventName = info and info.getName(serviceref) or ''
-	(root, ext) = splitext(eventName)
+	service_handler = eServiceCenter.getInstance()
+	info = service_handler.info(serviceref)
+	event_name = info and info.getName(serviceref) or ''
+	(root, ext) = splitext(event_name)
 	# splitext() keeps the dot (".720p"), the release-tag list has none: compare without it, ignoring case.
 	bare = ext[1:].lower()
 	if ext in KNOWN_EXTENSIONS or bare in KNOWN_EXTENSIONS or bare in {x.lower() for x in KNOWN_EXTENSIONS2}:
-		eventName = sub(r"[\W_]+", ' ', root, 0)
-	session.open(IMDB, eventName)
+		event_name = sub(r"[\W_]+", ' ', root, 0)
+	session.open(IMDB, event_name)

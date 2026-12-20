@@ -17,14 +17,14 @@ from Screens.Screen import Screen
 from Tools.Directories import SCOPE_PLUGINS, resolveFilename
 
 from . import _
-from .layout import C_ACCENT, C_BG, C_DIM, C_SEL, C_TEXT, screenSkin
-from .ui import arrowActions, downloadPage, get, imdb_translate, listIndex, moveList, safeRemove, text2label, translationLanguage
+from .layout import C_ACCENT, C_BG, C_DIM, C_SEL, C_TEXT, screen_skin
+from .ui import arrow_actions, downloadPage, get, imdb_translate, list_index, move_list, safeRemove, text2label, translation_language
 
 # Selection list colours, shared by the person and episode screens.
 LIST = 'backgroundColor="%(bg)s" backgroundColorSelected="%(sel)s" foregroundColor="%(text)s" foregroundColorSelected="%(text)s" transparent="1"'
 
 
-def runQueries(queries, headers, accept):
+def run_queries(queries, headers, accept):
 	# Try each query in turn; return the first parsed answer that accept() likes (or None).
 	# Runs inside a worker thread, so blocking requests are fine here.
 	from requests import post as requestsPost
@@ -43,11 +43,11 @@ def runQueries(queries, headers, accept):
 	return None
 
 
-def fetchInThread(queries, headers, accept):
-	return deferToThread(runQueries, queries, headers, accept)
+def fetch_in_thread(queries, headers, accept):
+	return deferToThread(run_queries, queries, headers, accept)
 
 
-def formatDate(node):
+def format_date(node):
 	# Accept both {displayableProperty: {value: {plainText}}} and {day, month, year}.
 	text = get(node, ("displayableProperty", "value", "plainText"))
 	if text:
@@ -74,7 +74,7 @@ class IMDbText(Screen, HelpableScreen):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
 		self.skinName = "IMDbText"
-		self.skin = screenSkin("IMDbText", '<widget name="text" position="80,150" size="1760,765" font="Regular;32" foregroundColor="%s" backgroundColor="%s" transparent="1" zPosition="2" />' % (C_TEXT, C_BG), keys=("red",), menu=False)
+		self.skin = screen_skin("IMDbText", '<widget name="text" position="80,150" size="1760,765" font="Regular;32" foregroundColor="%s" backgroundColor="%s" transparent="1" zPosition="2" />' % (C_TEXT, C_BG), keys=("red",), menu=False)
 		self["key_red"] = Label(_("Close"))
 		self["statusbar"] = Label("")
 		self.setTitle(title)
@@ -86,7 +86,7 @@ class IMDbText(Screen, HelpableScreen):
 		self["actionsColor"] = HelpableActionMap(self, "ColorActions", {
 			"red": (self.close, _("Close")),
 		}, -1)
-		self["actionsDir"] = arrowActions(self, {"up": self.pageUp, "down": self.pageDown, "left": self.pageUp, "right": self.pageDown})
+		self["actionsDir"] = arrow_actions(self, {"up": self.pageUp, "down": self.pageDown, "left": self.pageUp, "right": self.pageDown})
 
 	def pageUp(self):
 		self["text"].pageUp()
@@ -98,11 +98,11 @@ class IMDbText(Screen, HelpableScreen):
 class IMDbPerson(Screen, HelpableScreen):
 
 
-	def __init__(self, session, nameId, nameText="", headers=None):
+	def __init__(self, session, name_id, name_text="", headers=None):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
 		self.skinName = "IMDbPerson"
-		self.skin = screenSkin("IMDbPerson", """
+		self.skin = screen_skin("IMDbPerson", """
 	<widget name="photo" position="85,150" size="300,450" alphatest="on" zPosition="2" />
 	<widget name="name" position="420,145" size="1420,70" font="Regular;52" valign="center" foregroundColor="%(accent)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="details" position="420,222" size="1420,100" font="Regular;30" foregroundColor="%(dim)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
@@ -110,19 +110,19 @@ class IMDbPerson(Screen, HelpableScreen):
 	<widget name="knownlabel" position="85,615" size="1760,46" font="Regular;34" valign="center" foregroundColor="%(accent)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="list" position="85,665" size="1760,250" font="Regular;30" itemHeight="50" scrollbarMode="showOnDemand" %(list)s zPosition="2" />
 """ % {"accent": C_ACCENT, "bg": C_BG, "dim": C_DIM, "text": C_TEXT, "list": LIST % {"bg": C_BG, "sel": C_SEL, "text": C_TEXT}}, menu=False)
-		self.nameId = nameId
-		self.nameText = nameText
+		self.nameId = name_id
+		self.nameText = name_text
 		self.headers = headers or {}
 		self.bioText = ""
 		self.isClosed = False
-		self.photoFile = "/tmp/imdb-person-%s.jpg" % nameId
-		self.setTitle(_("IMDb person") + (": " + nameText if nameText else ""))
+		self.photoFile = "/tmp/imdb-person-%s.jpg" % name_id
+		self.setTitle(_("IMDb person") + (": " + name_text if name_text else ""))
 		self["key_red"] = Label(_("Exit"))
 		self["key_green"] = Label("")
 		self["key_yellow"] = Label("")
 		self["key_blue"] = Label("")
 		self["photo"] = Pixmap()
-		self["name"] = Label(nameText)
+		self["name"] = Label(name_text)
 		self["details"] = Label("")
 		self["bio"] = Label("")  # Not a ScrollLabel: its native Up/Down handling stole the keys from the list.
 		self["knownlabel"] = Label("")
@@ -140,7 +140,7 @@ class IMDbPerson(Screen, HelpableScreen):
 			"green": (self.showBio, _("Show the full biography")),
 		}, -2)
 		# Priority -2: these keys must reach this screen before anything else on the image.
-		self["actionsDir"] = arrowActions(self, {"up": self.keyUp, "down": self.keyDown, "left": self.keyLeft, "right": self.keyRight})
+		self["actionsDir"] = arrow_actions(self, {"up": self.keyUp, "down": self.keyDown, "left": self.keyLeft, "right": self.keyRight})
 		self["actionsChannel"] = HelpableActionMap(self, "ChannelSelectBaseActions", {
 			"nextBouquet": (self.keyLeft, _("Page up")),
 			"prevBouquet": (self.keyRight, _("Page down")),
@@ -153,7 +153,7 @@ class IMDbPerson(Screen, HelpableScreen):
 		safeRemove(self.photoFile)
 
 	def moveCursor(self, step):
-		index, how = moveList(self["list"], step, len(self.known))
+		index, how = move_list(self["list"], step, len(self.known))
 		# Position on success; on failure the reason, so a user report shows what went wrong.
 		if index is None:
 			self["statusbar"].setText("%s %+d: %s" % (_("List did not move"), step, how)[:160])
@@ -216,7 +216,7 @@ class IMDbPerson(Screen, HelpableScreen):
     %s
   } }""" % (nid, known % ""),
 		]
-		lang = translationLanguage()
+		lang = translation_language()
 
 		def accept(data):
 			person = data.get("name")
@@ -225,7 +225,7 @@ class IMDbPerson(Screen, HelpableScreen):
 			bio = get(person, ("bio", "text", "plainText"))
 			return person, imdb_translate(bio, lang) if (bio and lang) else bio
 
-		fetchInThread(queries, self.headers, accept).addCallback(self.gotPerson)
+		fetch_in_thread(queries, self.headers, accept).addCallback(self.gotPerson)
 
 	def gotPerson(self, result):
 		if self.isClosed:
@@ -242,11 +242,11 @@ class IMDbPerson(Screen, HelpableScreen):
 		professions = ", ".join(get(p, ("category", "text")) for p in get(person, "primaryProfessions", []) or [] if get(p, ("category", "text")))
 		if professions:
 			details.append(professions)
-		born = formatDate(get(person, "birthDate", {}))
+		born = format_date(get(person, "birthDate", {}))
 		place = get(person, ("birthLocation", "text"))
 		if born or place:
 			details.append(_("Born") + ": " + ", ".join(x for x in (born, place) if x))
-		died = formatDate(get(person, "deathDate", {}))
+		died = format_date(get(person, "deathDate", {}))
 		place = get(person, ("deathLocation", "text"))
 		if died or place:
 			details.append(_("Died") + ": " + ", ".join(x for x in (died, place) if x))
@@ -266,8 +266,8 @@ class IMDbPerson(Screen, HelpableScreen):
 			text = get(title, ("titleText", "text"))
 			year = get(title, ("releaseYear", "year"))
 			if year:
-				endYear = get(title, ("releaseYear", "endYear"))
-				text += " (%s%s)" % (year, "-%s" % endYear if endYear else "")
+				end_year = get(title, ("releaseYear", "endYear"))
+				text += " (%s%s)" % (year, "-%s" % end_year if end_year else "")
 			extras = []
 			role = " / ".join(get(c, "name") for c in get(node, ("summary", "principalCharacters"), []) or [] if get(c, "name"))
 			if role:
@@ -303,7 +303,7 @@ class IMDbPerson(Screen, HelpableScreen):
 		self.picload.setPara((size.width(), size.height(), 1, 1, False, 1, "#00000000"))
 		self.picload.startDecode(filename)
 
-	def paintPhoto(self, picInfo=None):
+	def paintPhoto(self, pic_info=None):
 		ptr = self.picload.getData()
 		if ptr is not None and self["photo"].instance:
 			self["photo"].instance.setPixmap(ptr)
@@ -313,7 +313,7 @@ class IMDbPerson(Screen, HelpableScreen):
 			self.session.open(IMDbText, self.nameText, self.bioText)
 
 	def openTitle(self):
-		index = listIndex(self["list"])
+		index = list_index(self["list"])
 		if self.known and 0 <= index < len(self.known):
 			from .ui import IMDB  # Late import: ui imports this module lazily too.
 			self.session.open(IMDB, self.known[index][2], imdbId=self.known[index][1])
@@ -322,19 +322,19 @@ class IMDbPerson(Screen, HelpableScreen):
 class IMDbEpisodes(Screen, HelpableScreen):
 
 
-	def __init__(self, session, titleId, seriesName="", seasonsTotal=0, headers=None):
+	def __init__(self, session, title_id, series_name="", seasons_total=0, headers=None):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
 		self.skinName = "IMDbEpisodes"
-		self.skin = screenSkin("IMDbEpisodes", """
+		self.skin = screen_skin("IMDbEpisodes", """
 	<widget name="season" position="80,140" size="1760,64" font="Regular;42" halign="center" valign="center" foregroundColor="%(accent)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="list" position="80,212" size="1760,480" font="Regular;32" itemHeight="60" scrollbarMode="showOnDemand" %(list)s zPosition="2" />
 	<widget name="plot" position="80,705" size="1760,210" font="Regular;30" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 """ % {"accent": C_ACCENT, "bg": C_BG, "text": C_TEXT, "list": LIST % {"bg": C_BG, "sel": C_SEL, "text": C_TEXT}}, menu=False)
-		self.titleId = titleId
-		self.seriesName = seriesName
+		self.titleId = title_id
+		self.seriesName = series_name
 		self.headers = headers or {}
-		self.seasons = [str(n) for n in range(1, (seasonsTotal or 0) + 1)]  # Replaced by IMDb's own list when it arrives.
+		self.seasons = [str(n) for n in range(1, (seasons_total or 0) + 1)]  # Replaced by IMDb's own list when it arrives.
 		self.seasonIndex = 0
 		self.episodes = []
 		self.plotText = ""
@@ -342,10 +342,12 @@ class IMDbEpisodes(Screen, HelpableScreen):
 		self.cache = {}
 		self.isClosed = False
 		self.request = 0
-		self.setTitle(_("Seasons and episodes") + (": " + seriesName if seriesName else ""))
+		self.setTitle(_("Seasons and episodes") + (": " + series_name if series_name else ""))
 		self["key_red"] = Label(_("Exit"))
-		self["key_green"] = Label(_("Previous season"))
-		self["key_yellow"] = Label(_("Next season"))
+		self.prevText = _("Previous season")
+		self.nextText = _("Next season")
+		self["key_green"] = Label(self.prevText)
+		self["key_yellow"] = Label(self.nextText)
 		self["key_blue"] = Label(_("Full plot"))
 		self["season"] = Label("")
 		self["list"] = MenuList([])
@@ -358,14 +360,14 @@ class IMDbEpisodes(Screen, HelpableScreen):
 		}, -2)
 		self["actionsColor"] = HelpableActionMap(self, "ColorActions", {
 			"red": (self.close, _("Exit")),
-			"green": (self.prevSeason, _("Previous season")),
-			"yellow": (self.nextSeason, _("Next season")),
+			"green": (self.prevSeason, self.prevText),
+			"yellow": (self.nextSeason, self.nextText),
 			"blue": (self.fullPlot, _("Show the full plot of the selected episode")),
 		}, -2)
-		self["actionsDir"] = arrowActions(self, {"up": self.keyUp, "down": self.keyDown, "left": self.prevSeason, "right": self.nextSeason})
+		self["actionsDir"] = arrow_actions(self, {"up": self.keyUp, "down": self.keyDown, "left": self.prevSeason, "right": self.nextSeason})
 		self["actionsChannel"] = HelpableActionMap(self, "ChannelSelectBaseActions", {
-			"nextBouquet": (self.nextSeason, _("Next season")),
-			"prevBouquet": (self.prevSeason, _("Previous season")),
+			"nextBouquet": (self.nextSeason, self.nextText),
+			"prevBouquet": (self.prevSeason, self.prevText),
 		}, -2)
 		self.onClose.append(self.markClosed)
 		self.onLayoutFinish.append(self.downloadSeasons)
@@ -374,7 +376,7 @@ class IMDbEpisodes(Screen, HelpableScreen):
 		self.isClosed = True
 
 	def moveCursor(self, step):
-		index, how = moveList(self["list"], step, len(self.episodes))
+		index, how = move_list(self["list"], step, len(self.episodes))
 		if index is None:
 			self["statusbar"].setText("%s %+d: %s" % (_("List did not move"), step, how)[:160])
 		else:
@@ -400,7 +402,7 @@ class IMDbEpisodes(Screen, HelpableScreen):
 			edges = get(data, ("title", "episodes", "displayableSeasons", "edges"), []) or []
 			return [get(e, ("node", "text")) for e in edges if get(e, ("node", "text"))]
 
-		fetchInThread([query], self.headers, accept).addCallback(self.gotSeasons)
+		fetch_in_thread([query], self.headers, accept).addCallback(self.gotSeasons)
 
 	def gotSeasons(self, seasons):
 		if self.isClosed:
@@ -426,8 +428,8 @@ class IMDbEpisodes(Screen, HelpableScreen):
 		season = self.seasons[self.seasonIndex]
 		label = season if not season.isdigit() else _("Season %s") % season
 		self["season"].setText("\u25c0  %s  (%d/%d)  \u25b6" % (label, self.seasonIndex + 1, len(self.seasons)))
-		self["key_green"].setText(_("Previous season") if self.seasonIndex > 0 else "")
-		self["key_yellow"].setText(_("Next season") if self.seasonIndex < len(self.seasons) - 1 else "")
+		self["key_green"].setText(self.prevText if self.seasonIndex > 0 else "")
+		self["key_yellow"].setText(self.nextText if self.seasonIndex < len(self.seasons) - 1 else "")
 		if season in self.cache:
 			self.showEpisodes(self.cache[season])
 			return
@@ -461,7 +463,7 @@ class IMDbEpisodes(Screen, HelpableScreen):
 			if not self.isClosed and request == self.request:
 				self.cache[season] = episodes or []
 				self.showEpisodes(self.cache[season])
-		fetchInThread(queries, self.headers, accept).addCallback(done)
+		fetch_in_thread(queries, self.headers, accept).addCallback(done)
 
 	def showEpisodes(self, episodes):
 		def number(ep):
@@ -473,7 +475,7 @@ class IMDbEpisodes(Screen, HelpableScreen):
 			n = get(ep, ("series", "episodeNumber", "episodeNumber"))
 			text = ("E%s - " % n if n else "") + (get(ep, ("titleText", "text")) or "?")
 			extras = []
-			date = formatDate(get(ep, "releaseDate", {}))
+			date = format_date(get(ep, "releaseDate", {}))
 			if date:
 				extras.append(date)
 			rating = get(ep, ("ratingsSummary", "aggregateRating"))
@@ -493,23 +495,23 @@ class IMDbEpisodes(Screen, HelpableScreen):
 		self.showPlot()
 
 	def currentEpisode(self):
-		index = listIndex(self["list"])
+		index = list_index(self["list"])
 		return self.episodes[index] if self.episodes and 0 <= index < len(self.episodes) else None
 
 	def showPlot(self):
 		ep = self.currentEpisode()
-		epId = get(ep, "id") if ep else None
-		if epId and epId == self.plotFor:
+		ep_id = get(ep, "id") if ep else None
+		if ep_id and ep_id == self.plotFor:
 			return  # Already shown (the key handler and onSelectionChanged can both call this).
-		self.plotFor = epId
+		self.plotFor = ep_id
 		plot = get(ep, ("plot", "plotText", "plainText")) if ep else ""
 		self.plotText = plot
 		self["plot"].setText(text2label(shorten(plot, 600)))
-		lang = translationLanguage()
+		lang = translation_language()
 		if plot and lang:
-			def show(translated, epId=get(ep, "id")):
+			def show(translated, ep_id=get(ep, "id")):
 				cur = self.currentEpisode()
-				if not self.isClosed and cur and get(cur, "id") == epId:
+				if not self.isClosed and cur and get(cur, "id") == ep_id:
 					self.plotText = translated
 					self["plot"].setText(text2label(shorten(translated, 600)))
 			deferToThread(imdb_translate, plot, lang).addCallback(show)

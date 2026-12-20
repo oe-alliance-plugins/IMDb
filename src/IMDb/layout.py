@@ -33,22 +33,22 @@ def s(value):
 	return int(round(value * factor()))
 
 
-def scaleSkin(skin, base=BASE_WIDTH):
+def scale_skin(skin, base=BASE_WIDTH):
 	f = factor() * BASE_WIDTH / base
 	if abs(f - 1.0) < 0.01:
 		return skin
 
-	def scaleValues(match):
+	def scale_values(match):
 		values = []
 		for value in match.group(2).split(","):
 			value = value.strip()
 			values.append(str(int(round(int(value) * f))) if value.lstrip("-").isdigit() else value)
 		return '%s="%s"' % (match.group(1), ",".join(values))
-	skin = sub(r'\b(position|size|itemHeight|scrollbarWidth|borderWidth|scrollbarSliderBorderWidth)="([^"]+)"', scaleValues, skin)
+	skin = sub(r'\b(position|size|itemHeight|scrollbarWidth|borderWidth|scrollbarSliderBorderWidth)="([^"]+)"', scale_values, skin)
 	return sub(r'font="(\w+);(\d+)"', lambda m: 'font="%s;%d"' % (m.group(1), max(10, int(round(int(m.group(2)) * f)))), skin)
 
 
-def screenSkin(name, body, keys=("red", "green", "yellow", "blue"), menu=True, subtitle=True):
+def screen_skin(name, body, keys=("red", "green", "yellow", "blue"), menu=True, subtitle=True):
 	# Full-screen frame: header with logo, screen title and clock; footer with colour keys and status.
 	colours = {"red": "#00e01010", "green": "#0010a010", "yellow": "#00d0a000", "blue": "#002040d0"}
 	footer = []
@@ -72,19 +72,23 @@ def screenSkin(name, body, keys=("red", "green", "yellow", "blue"), menu=True, s
 		header.append('<widget source="Title" render="Label" position="280,30" size="1260,70" font="Regular;32" valign="center" backgroundColor="%s" foregroundColor="%s" transparent="1" zPosition="1" />' % (C_BAR, C_DIM))
 	skin = '<screen name="%s" position="0,0" size="1920,1080" flags="wfNoBorder" backgroundColor="%s">\n\t%s\n\t%s\n\t%s\n</screen>' % (
 		name, C_BG, "\n\t".join(header), body.strip(), "\n\t".join(footer))
-	return scaleSkin(skin)
+	return scale_skin(skin)
 
 
-def pluginFile(name):
+def plugin_file(name):
 	return resolveFilename(SCOPE_PLUGINS, "Extensions/IMDb/" + name)
 
 
-def ringColour(rating):
+def ring_colour(rating):
 	# Red below 5, IMDb yellow up to 7, green from 7.
-	return (230, 64, 51) if rating < 5 else (245, 197, 24) if rating < 7 else (77, 199, 89)
+	if rating < 5:
+		return (230, 64, 51)
+	if rating < 7:
+		return (245, 197, 24)
+	return (77, 199, 89)
 
 
-def writePng(path, width, height, rows):
+def write_png(path, width, height, rows):
 	# Minimal RGBA PNG writer (zlib only), so no image library is needed.
 	from struct import pack
 	from zlib import compress, crc32
@@ -96,7 +100,7 @@ def writePng(path, width, height, rows):
 		f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)) + chunk(b"IDAT", compress(raw, 6)) + chunk(b"IEND", b""))
 
 
-def ringImage(rating, size):
+def ring_image(rating, size):
 	# Draw the rating ring (anti-aliased arc with round ends over a faint track) and return its path.
 	# Drawn in code instead of shipping pre-rendered images; cached in /tmp per size and 5% step.
 	from math import atan2, cos, pi, sin, sqrt
@@ -104,7 +108,7 @@ def ringImage(rating, size):
 	path = "/tmp/imdb-ring-%d-%03d.png" % (size, pct)
 	if isfile(path):
 		return path
-	r, g, b = ringColour(pct / 10.0)
+	r, g, b = ring_colour(pct / 10.0)
 	half = size / 2.0
 	lw = max(3.0, size * 0.075)
 	mid = half - lw / 2.0 - 1
@@ -123,20 +127,20 @@ def ringImage(rating, size):
 				angle = atan2(dx, -dy) % (2 * pi)  # 0 at the top, clockwise
 				arc = angle <= sweep or pct == 100
 				for cx, cy in caps:  # round ends
-					capCover = lw / 2.0 - sqrt((px - cx) ** 2 + (py - cy) ** 2) + 0.5
-					if capCover > 0 and capCover >= cover:
-						cover, arc = capCover, True
+					cap_cover = lw / 2.0 - sqrt((px - cx) ** 2 + (py - cy) ** 2) + 0.5
+					if cap_cover > 0 and cap_cover >= cover:
+						cover, arc = cap_cover, True
 			cover = max(0.0, min(1.0, cover))
 			if arc:
 				row += (r, g, b, int(255 * cover))
 			else:
 				row += (255, 255, 255, int(46 * cover))  # faint track
 		rows.append(row)
-	writePng(path, size, size, rows)
+	write_png(path, size, size, rows)
 	return path
 
 
-def formatVotes(n):
+def format_votes(n):
 	try:
 		n = int(n)
 	except Exception:
@@ -148,7 +152,7 @@ def formatVotes(n):
 	return str(n)
 
 
-def imdbImageUrl(url, width=None, height=None, crop=None):
+def imdb_image_url(url, width=None, height=None, crop=None):
 	# Ask Amazon's image service for the size we need (much smaller downloads than the original).
 	# crop=(srcWidth, srcHeight) fills width x height exactly, cutting the overflow in the middle.
 	if not url:
@@ -158,12 +162,12 @@ def imdbImageUrl(url, width=None, height=None, crop=None):
 	else:
 		base = url.rsplit(".", 1)[0]
 	if crop and width and height and crop[0] and crop[1]:
-		srcW, srcH = float(crop[0]), float(crop[1])
-		if srcW / srcH > float(width) / height:  # Wider than the box: fit the height, crop the sides.
-			scaledW = int(round(srcW * height / srcH))
-			return "%s._V1_QL75_UY%d_CR%d,0,%d,%d_.jpg" % (base, height, max(0, (scaledW - width) // 2), width, height)
-		scaledH = int(round(srcH * width / srcW))
-		return "%s._V1_QL75_UX%d_CR0,%d,%d,%d_.jpg" % (base, width, max(0, (scaledH - height) // 2), width, height)
+		src_w, src_h = float(crop[0]), float(crop[1])
+		if src_w / src_h > float(width) / height:  # Wider than the box: fit the height, crop the sides.
+			scaled_w = int(round(src_w * height / src_h))
+			return "%s._V1_QL75_UY%d_CR%d,0,%d,%d_.jpg" % (base, height, max(0, (scaled_w - width) // 2), width, height)
+		scaled_h = int(round(src_h * width / src_w))
+		return "%s._V1_QL75_UX%d_CR0,%d,%d,%d_.jpg" % (base, width, max(0, (scaled_h - height) // 2), width, height)
 	if width:
 		return "%s._V1_QL75_UX%d_.jpg" % (base, width)
 	if height:
@@ -171,14 +175,14 @@ def imdbImageUrl(url, width=None, height=None, crop=None):
 	return url
 
 
-def fitUrl(url, srcWidth, srcHeight, boxWidth, boxHeight):
+def fit_url(url, src_width, src_height, box_width, box_height):
 	# Largest size that fits the box keeping the aspect ratio.
-	if srcWidth and srcHeight and float(srcWidth) / srcHeight > float(boxWidth) / boxHeight:
-		return imdbImageUrl(url, width=boxWidth)
-	return imdbImageUrl(url, height=boxHeight)
+	if src_width and src_height and float(src_width) / src_height > float(box_width) / box_height:
+		return imdb_image_url(url, width=box_width)
+	return imdb_image_url(url, height=box_height)
 
 
-def loadPixmap(path):
+def load_pixmap(path):
 	# Load a PNG/JPEG into a pixmap for list entries; None if the image can't load it.
 	try:
 		if path.lower().endswith((".jpg", ".jpeg")):
@@ -195,7 +199,7 @@ def loadPixmap(path):
 		return None
 
 
-def darkenImage(src, dst, brightness=0.35):
+def darken_image(src, dst, brightness=0.35):
 	# Darken a backdrop so text stays readable on top of it. Runs in a worker thread.
 	# Needs Pillow; without it the backdrop is simply not shown.
 	try:
@@ -207,5 +211,5 @@ def darkenImage(src, dst, brightness=0.35):
 		ImageEnhance.Brightness(img).enhance(brightness).save(dst, "JPEG", quality=85)
 		return True
 	except Exception as e:
-		print("[IMDb] darkenImage failed:", str(e))
+		print("[IMDb] darken_image failed:", str(e))
 		return False
