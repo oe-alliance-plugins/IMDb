@@ -5,7 +5,7 @@ from json import dumps
 
 from enigma import ePicLoad, eServiceReference
 
-from Components.ActionMap import HelpableActionMap
+from Components.ActionMap import ActionMap, HelpableActionMap
 from Components.Label import Label
 from Components.Pixmap import Pixmap
 from Screens.HelpMenu import HelpableScreen
@@ -14,7 +14,7 @@ from Screens.Screen import Screen
 from . import _
 from .extras import fetchInThread
 from .layout import C_BG, C_DIM, C_SEL, C_TEXT, fitUrl, imdbImageUrl, pluginFile, screenSkin
-from .ui import arrowActions, downloadPage, get, safeRemove
+from .ui import downloadPage, get, safeRemove
 
 # Grid geometry on the 1920x1080 base (scaled by screenSkin): columns, rows, origin, cell size, gaps,
 # caption lines under the image (0, 1 = title, 2 = title + smaller second line).
@@ -83,7 +83,12 @@ class IMDbGrid(Screen, HelpableScreen):
 			"yellow": (self.yellow, _("Show posters")),
 			"blue": (self.blue, _("Show stills")),
 		}, -2)
-		self["actionsDir"] = arrowActions(self, {"up": lambda: self.moveCursor(-self.cols), "down": lambda: self.moveCursor(self.cols), "left": lambda: self.moveCursor(-1), "right": lambda: self.moveCursor(1)})
+		self["actionsDir"] = ActionMap(["DirectionActions"], {
+			"up": lambda: self.moveCursor(-self.cols),
+			"down": lambda: self.moveCursor(self.cols),
+			"left": lambda: self.moveCursor(-1),
+			"right": lambda: self.moveCursor(1),
+		}, -2)
 		self["actionsChannel"] = HelpableActionMap(self, "ChannelSelectBaseActions", {
 			"nextBouquet": (lambda: self.moveCursor(self.cells), _("Next page")),
 			"prevBouquet": (lambda: self.moveCursor(-self.cells), _("Previous page")),
@@ -282,7 +287,12 @@ class IMDbImageViewer(Screen, HelpableScreen):
 			"red": (self.close, _("Close")),
 			"green": (self.next, _("Next image")),
 		}, -2)
-		self["actionsDir"] = arrowActions(self, {"left": self.prev, "right": self.next, "up": self.prev, "down": self.next})
+		self["actionsDir"] = ActionMap(["DirectionActions"], {
+			"left": self.prev,
+			"right": self.next,
+			"up": self.prev,
+			"down": self.next,
+		}, -2)
 		self.onClose.append(self.cleanup)
 		self.onLayoutFinish.append(self.showImage)
 

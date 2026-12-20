@@ -18,7 +18,7 @@ from Tools.Directories import SCOPE_PLUGINS, resolveFilename
 
 from . import _
 from .layout import C_ACCENT, C_BG, C_DIM, C_SEL, C_TEXT, screenSkin
-from .ui import arrowActions, downloadPage, get, imdb_translate, listIndex, moveList, safeRemove, text2label, translationLanguage
+from .ui import downloadPage, get, imdb_translate, listIndex, moveList, safeRemove, text2label, translationLanguage
 
 # Selection list colours, shared by the person and episode screens.
 LIST = 'backgroundColor="%(bg)s" backgroundColorSelected="%(sel)s" foregroundColor="%(text)s" foregroundColorSelected="%(text)s" transparent="1"'
@@ -44,7 +44,11 @@ def runQueries(queries, headers, accept):
 
 
 def fetchInThread(queries, headers, accept):
-	return deferToThread(runQueries, queries, headers, accept)
+	# An exception in accept() must not leave the screen at "Downloading...": log it and
+	# hand None to the callback, like a query that found nothing.
+	def failed(failure):
+		print("[IMDb] extras query failed:", failure.getErrorMessage())
+	return deferToThread(runQueries, queries, headers, accept).addErrback(failed)
 
 
 def formatDate(node):
@@ -62,9 +66,6 @@ def shorten(text, limit):
 	if len(text) <= limit:
 		return text
 	return text[:limit].rsplit(" ", 1)[0] + " \u2026"
-
-
-PAGE = 8  # Rows per page jump with Left/Right and P+/P-.
 
 
 class IMDbText(Screen, HelpableScreen):
@@ -86,7 +87,12 @@ class IMDbText(Screen, HelpableScreen):
 		self["actionsColor"] = HelpableActionMap(self, "ColorActions", {
 			"red": (self.close, _("Close")),
 		}, -1)
-		self["actionsDir"] = arrowActions(self, {"up": self.pageUp, "down": self.pageDown, "left": self.pageUp, "right": self.pageDown})
+		self["actionsDir"] = HelpableActionMap(self, "DirectionActions", {
+			"up": (self.pageUp, _("Page up")),
+			"down": (self.pageDown, _("Page down")),
+			"left": (self.pageUp, _("Page up")),
+			"right": (self.pageDown, _("Page down")),
+		}, -1)
 
 	def pageUp(self):
 		self["text"].pageUp()
@@ -124,7 +130,7 @@ class IMDbPerson(Screen, HelpableScreen):
 		self["photo"] = Pixmap()
 		self["name"] = Label(nameText)
 		self["details"] = Label("")
-		self["bio"] = Label("")  # Not a ScrollLabel: its native Up/Down handling stole the keys from the list.
+		self["bio"] = Label("")  # Shortened; GREEN shows the full text.
 		self["knownlabel"] = Label("")
 		self.known = []
 		self["list"] = MenuList([])
@@ -139,8 +145,12 @@ class IMDbPerson(Screen, HelpableScreen):
 			"red": (self.close, _("Exit")),
 			"green": (self.showBio, _("Show the full biography")),
 		}, -2)
-		# Priority -2: these keys must reach this screen before anything else on the image.
-		self["actionsDir"] = arrowActions(self, {"up": self.keyUp, "down": self.keyDown, "left": self.keyLeft, "right": self.keyRight})
+		self["actionsDir"] = HelpableActionMap(self, "DirectionActions", {
+			"up": (self.keyUp, _("Previous title")),
+			"down": (self.keyDown, _("Next title")),
+			"left": (self.keyLeft, _("Previous page")),
+			"right": (self.keyRight, _("Next page")),
+		}, -2)
 		self["actionsChannel"] = HelpableActionMap(self, "ChannelSelectBaseActions", {
 			"nextBouquet": (self.keyLeft, _("Page up")),
 			"prevBouquet": (self.keyRight, _("Page down")),
@@ -152,25 +162,22 @@ class IMDbPerson(Screen, HelpableScreen):
 		self.isClosed = True
 		safeRemove(self.photoFile)
 
-	def moveCursor(self, step):
-		index, how = moveList(self["list"], step, len(self.known))
-		# Position on success; on failure the reason, so a user report shows what went wrong.
-		if index is None:
-			self["statusbar"].setText("%s %+d: %s" % (_("List did not move"), step, how)[:160])
-		else:
+	def moveCursor(self, how):
+		index = moveList(self["list"], how)
+		if self.known:
 			self["statusbar"].setText("%d/%d" % (index + 1, len(self.known)))
 
 	def keyUp(self):
-		self.moveCursor(-1)
+		self.moveCursor("moveUp")
 
 	def keyDown(self):
-		self.moveCursor(1)
+		self.moveCursor("moveDown")
 
 	def keyLeft(self):
-		self.moveCursor(-PAGE)
+		self.moveCursor("pageUp")
 
 	def keyRight(self):
-		self.moveCursor(PAGE)
+		self.moveCursor("pageDown")
 
 	def download(self):
 		nid = dumps(self.nameId)
@@ -282,8 +289,8 @@ class IMDbPerson(Screen, HelpableScreen):
 			if extras:
 				text += "  \u2014  " + "  ".join(extras)
 			self.known.append((text, tid, get(title, ("titleText", "text"))))
-		# Two-element rows (text, id), like the plugin's other lists: on some images a row
-		# with the text alone counts as a non-selectable separator and the cursor can't move.
+		# Two-element rows (text, id): eListboxPythonStringContent treats a one-element
+		# tuple as a non-selectable row, and the cursor would not move onto it.
 		self["list"].setList([(x[0], x[1]) for x in self.known])
 		self["knownlabel"].setText(_("Known for") + (" (OK = " + _("details") + ")" if self.known else ": -"))
 		self["statusbar"].setText("1/%d" % len(self.known) if self.known else "")
@@ -350,7 +357,7 @@ class IMDbEpisodes(Screen, HelpableScreen):
 		self["season"] = Label("")
 		self["list"] = MenuList([])
 		self["list"].onSelectionChanged.append(self.showPlot)
-		self["plot"] = Label("")  # Not a ScrollLabel, for the same reason as the person screen.
+		self["plot"] = Label("")  # Shortened; BLUE shows the full plot.
 		self["statusbar"] = Label(_("Downloading seasons..."))
 		self["actionsOk"] = HelpableActionMap(self, "OkCancelActions", {
 			"cancel": (self.close, _("Exit")),
@@ -362,7 +369,12 @@ class IMDbEpisodes(Screen, HelpableScreen):
 			"yellow": (self.nextSeason, _("Next season")),
 			"blue": (self.fullPlot, _("Show the full plot of the selected episode")),
 		}, -2)
-		self["actionsDir"] = arrowActions(self, {"up": self.keyUp, "down": self.keyDown, "left": self.prevSeason, "right": self.nextSeason})
+		self["actionsDir"] = HelpableActionMap(self, "DirectionActions", {
+			"up": (self.keyUp, _("Previous episode")),
+			"down": (self.keyDown, _("Next episode")),
+			"left": (self.prevSeason, _("Previous season")),
+			"right": (self.nextSeason, _("Next season")),
+		}, -2)
 		self["actionsChannel"] = HelpableActionMap(self, "ChannelSelectBaseActions", {
 			"nextBouquet": (self.nextSeason, _("Next season")),
 			"prevBouquet": (self.prevSeason, _("Previous season")),
@@ -373,19 +385,17 @@ class IMDbEpisodes(Screen, HelpableScreen):
 	def markClosed(self):
 		self.isClosed = True
 
-	def moveCursor(self, step):
-		index, how = moveList(self["list"], step, len(self.episodes))
-		if index is None:
-			self["statusbar"].setText("%s %+d: %s" % (_("List did not move"), step, how)[:160])
-		else:
+	def moveCursor(self, how):
+		index = moveList(self["list"], how)
+		if self.episodes:
 			self["statusbar"].setText("%d/%d" % (index + 1, len(self.episodes)))
 		self.showPlot()
 
 	def keyUp(self):
-		self.moveCursor(-1)
+		self.moveCursor("moveUp")
 
 	def keyDown(self):
-		self.moveCursor(1)
+		self.moveCursor("moveDown")
 
 	def downloadSeasons(self):
 		query = """query { title(id: %s) {

@@ -94,86 +94,16 @@ def quoteEventName(eventName):
 	return quote_plus(eventName.replace("\x86", "").replace("\x87", ""))
 
 
-LIST_METHODS = {
-	# step: (MenuList methods of newer images, older ones, eListbox move constant)
-	-1: (("goLineUp",), ("up", "moveUp"), "moveUp"),
-	1: (("goLineDown",), ("down", "moveDown"), "moveDown"),
-	-8: (("goPageUp",), ("pageUp",), "pageUp"),
-	8: (("goPageDown",), ("pageDown",), "pageDown"),
-}
-
-
 def listIndex(menu):
-	for getter in (lambda: menu.getSelectionIndex(), lambda: menu.getSelectedIndex(), lambda: menu.getCurrentIndex(), lambda: menu.instance.getCurrentIndex()):
-		try:
-			index = getter()
-		except Exception:
-			continue
-		if isinstance(index, int) and not isinstance(index, bool):
-			return index
-	return None
+	# Selected row of a MenuList; the content method exists on every image.
+	return menu.l.getCurrentSelectionIndex()
 
 
-def moveList(menu, step, count=None):
-	# Move a MenuList selection by step rows. enigma2 images differ here (method names,
-	# eListbox constants), so try every known way and keep the first one that really moves.
-	# Returns (new index, how it moved) or (None, errors) for diagnostics.
-	instance = menu.instance
-	if not instance:
-		return None, "no instance"
-	if count is None:
-		count = len(getattr(menu, "list", None) or [])
-	before = listIndex(menu)
-	if count and before is not None:
-		target = before + step
-		target = target % count if abs(step) == 1 else max(0, min(count - 1, target))
-	else:
-		target = None
-	names, oldNames, constant = LIST_METHODS.get(step, ((), (), None))
-	attempts = []
-	for name in names + oldNames:
-		attempts.append((name, lambda name=name: getattr(menu, name)()))
-	if constant:
-		attempts.append(("moveSelection(%s)" % constant, lambda: instance.moveSelection(getattr(instance, constant))))
-	if target is not None:
-		attempts.append(("moveSelectionTo", lambda: instance.moveSelectionTo(target)))
-		attempts.append(("moveToIndex", lambda: menu.moveToIndex(target)))
-	errors = []
-	for name, attempt in attempts:
-		try:
-			attempt()
-		except Exception as e:
-			errors.append("%s: %s" % (name, e))
-			continue
-		after = listIndex(menu)
-		if after != before or before is None:
-			return after, name
-		errors.append("%s: no move" % name)
-	print("[IMDb] moveList failed:", "; ".join(errors))
-	return None, "; ".join(errors)
-
-
-# Arrow keys are in different keymap contexts on different images (openATV's newer
-# keymaps add NavigationActions); bind all of them and drop the duplicate of one press.
-ARROW_CONTEXTS = ["DirectionActions", "NavigationActions", "WizardActions"]
-
-
-def arrowActions(screen, handlers, prio=-2, contexts=None):
-	from time import time
-	from Components.ActionMap import ActionMap
-	last = {"key": None, "time": 0.0}
-
-	def guarded(key, handler):
-		def call():
-			now = time()
-			if last["key"] == key and now - last["time"] < 0.08:
-				return 1  # Same press delivered by a second context.
-			last["key"], last["time"] = key, now
-			handler()
-			return 1
-		return call
-	actions = {key: guarded(key, handler) for key, handler in handlers.items()}
-	return ActionMap(contexts or ARROW_CONTEXTS, actions, prio)
+def moveList(menu, how):
+	# how: "moveUp", "moveDown", "pageUp" or "pageDown" (eListbox constants on every image).
+	if menu.instance:
+		menu.instance.moveSelection(getattr(menu.instance, how))
+	return listIndex(menu)
 
 
 def cleanEventName(eventName):
@@ -302,20 +232,9 @@ def personCard(credit, role, kind):
 
 def refreshScrollLabel(label):
 	# Set the same text again so the ScrollLabel recomputes its pages for its now-visible area.
-	text = None
-	for read in (lambda: label.getText(), lambda: label.message, lambda: label.text):
-		try:
-			text = read()
-		except Exception:
-			continue
-		if isinstance(text, str):
-			break
-		text = None
+	text = label.getText()
 	if text:
-		try:
-			label.setText(text)
-		except Exception as e:
-			print("[IMDb] refreshScrollLabel:", str(e))
+		label.setText(text)
 
 
 def fullScreenSkin():
@@ -401,7 +320,7 @@ class IMDB(Screen, HelpableScreen):
 		self.onClose.append(self.markClosed)
 		# The first IMDb screen keeps the usual /tmp/poster.jpg; screens opened on top of it
 		# (from a person or an episode) get their own files so they don't overwrite it.
-		depth = IMDB.openScreens
+		self.depth = depth = IMDB.openScreens
 		IMDB.openScreens += 1
 		self.posterFile = "/tmp/poster.jpg" if depth == 0 else "/tmp/poster-%d.jpg" % depth
 		self.posterBigFile = "/tmp/poster-big.jpg" if depth == 0 else "/tmp/poster-big-%d.jpg" % depth
@@ -447,6 +366,7 @@ class IMDB(Screen, HelpableScreen):
 		self.imagesFor = None
 		self.resultMeta = {}
 		self.thumbs = {}
+		self.thumbQueue = []
 		self.resultlist = []
 		if self.rich:
 			from enigma import eListboxPythonMultiContent, gFont
@@ -508,8 +428,6 @@ class IMDB(Screen, HelpableScreen):
 			"down": (self.pageDown, _("Page down")),
 			"up": (self.pageUp, _("Page up")),
 		}, -1)
-		# The same Up/Down also from the contexts newer images use (see arrowActions).
-		self["actionsNav"] = arrowActions(self, {"up": self.pageUp, "down": self.pageDown}, prio=-1, contexts=ARROW_CONTEXTS[1:])
 
 		self.onLayoutFinish.append(self.updateRichLayout)  # First layout pass, now that the widgets exist.
 		self.onLayoutFinish.append(self.getIMDB)
@@ -596,7 +514,7 @@ class IMDB(Screen, HelpableScreen):
 			return
 
 		if self.Page == 0:
-			moveList(self["menu"], -1, len(self.resultlist))
+			moveList(self["menu"], "moveUp")
 		elif self.Page == 1:
 			self["castlabel"].pageUp()
 			self["detailslabel"].pageUp()
@@ -608,7 +526,7 @@ class IMDB(Screen, HelpableScreen):
 			return
 
 		if self.Page == 0:
-			moveList(self["menu"], 1, len(self.resultlist))
+			moveList(self["menu"], "moveDown")
 		elif self.Page == 1:
 			self["castlabel"].pageDown()
 			self["detailslabel"].pageDown()
@@ -1440,12 +1358,14 @@ query TitleReviewsRefine {
 			Castlist = [_("Top cast") + ":"]
 			castPeople = []
 			castCards = []
+			separator = " " + _("as") + " "
 			for node in cast:
-				Castlist.append(character(node))
+				text = character(node)
+				Castlist.append(text)
 				personId = get(node, ("name", "id"))
 				if personId:
-					castPeople.append((character(node), personId, get(node, ("name", "nameText", "text"))))
-					castCards.append(personCard(node, character(node).split(" " + _("as") + " ", 1)[1] if (" " + _("as") + " ") in character(node) else "", "cast"))
+					castPeople.append((text, personId, get(node, ("name", "nameText", "text"))))
+					castCards.append(personCard(node, text.split(separator, 1)[1] if separator in text else "", "cast"))
 			self.people = castPeople + self.people
 			self.peopleCards = castCards + self.peopleCards
 			self.castTxt = "\n ".join(Castlist)
@@ -1698,11 +1618,6 @@ query TitleReviewsRefine {
 		else:
 			self["extralabel"].setText(self.synopsis if synopsis else self.extra)
 			self.Page = synopsis and 3 or 2
-		try:
-			size = self["extralabel"].instance.size()
-			print("[IMDb] extra page", self.Page, "text", len(self.synopsis if synopsis else self.extra or ""), "area", size.width(), size.height(), "visible", self["extralabel"].visible)
-		except Exception as e:
-			print("[IMDb] extra page", self.Page, "no area:", str(e))
 		self["key_yellow"].setText(_("Details"))
 
 	def showSynopsis(self):
@@ -2223,7 +2138,7 @@ query TitleReviewsRefine {
 		size = self["backdrop"].instance.size()
 		w, h = size.width(), size.height()
 		image = wide[0]
-		target = "/tmp/imdb-backdrop-%d.jpg" % IMDB.openScreens
+		target = "/tmp/imdb-backdrop-%d.jpg" % self.depth  # Per nesting level, like the poster files.
 		titleId = self.titleId
 
 		def downloaded(failed):
@@ -2314,24 +2229,36 @@ query TitleReviewsRefine {
 				except Exception:
 					index = listIndex(self["menu"])
 					self["menu"].l.setList(rows)
-					if index and self["menu"].instance:
-						self["menu"].instance.moveSelectionTo(index)
+					if self["menu"].instance:
+						self["menu"].instance.moveSelectionTo(index)  # Also for row 0.
+
+	THUMB_DOWNLOADS = 3  # At the same time: keeps worker threads free for details and translations.
 
 	def downloadThumbs(self):
 		from .layout import imdbImageUrl, s
 		self.thumbs = {}
 		w, h = s(133), s(200)
+		queue = []
 		for entry in self.resultlist:
 			titleId = entry[1]
 			meta = self.resultMeta.get(titleId, {})
-			if not meta.get("image"):
-				continue
-			url = imdbImageUrl(meta["image"], w, h, crop=meta.get("imageSize"))
-			filename = "/tmp/imdb-thumb-%s.jpg" % titleId
-			downloadPage(url, filename).addCallback(self.gotThumb, titleId, filename).addErrback(lambda failure: None)
+			if meta.get("image"):
+				queue.append((imdbImageUrl(meta["image"], w, h, crop=meta.get("imageSize")), titleId))
+		self.thumbQueue = queue  # A new search replaces the list; downloads of the old one stop.
+		for i in range(self.THUMB_DOWNLOADS):
+			self.nextThumb(queue)
+
+	def nextThumb(self, queue):
+		if self.isClosed or queue is not self.thumbQueue or not queue:
+			return
+		url, titleId = queue.pop(0)
+		filename = "/tmp/imdb-thumb-%s.jpg" % titleId
+		download = downloadPage(url, filename).addCallback(self.gotThumb, titleId, filename)
+		download.addErrback(lambda failure: None).addBoth(lambda result: self.nextThumb(queue))
 
 	def gotThumb(self, failed, titleId, filename):
 		if failed or self.isClosed:
+			safeRemove(filename)
 			return
 		from .layout import loadPixmap
 		pixmap = loadPixmap(filename)
