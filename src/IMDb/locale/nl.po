@@ -40,7 +40,7 @@ msgstr "** Spoiler **"
 
 #: ../plugin.py:350
 msgid "Ambiguous results"
-msgstr "Meerdere resultaten"
+msgstr "Geen eenduidige resultaten"
 
 #: ../plugin.py:1159
 msgid "Aspect ratio"
@@ -96,27 +96,26 @@ msgstr "Recensies downloaden..."
 msgid ""
 "Enable this to be able to access IMDb search setup from within the plugin "
 "browser."
-msgstr ""
-"Inschakelen om de IMDb-instellingen te openen vanuit de pluginbrowser."
+msgstr "Inschakelen om IMDb zoek instellingen vanuit de pluginbrowser te kunnen benaderen."
 
 #: ../setup.xml
 msgid ""
 "Enable this to be able to access IMDb searches from within the movie list."
-msgstr "Inschakelen om IMDb te zoeken vanuit de filmlijst."
+msgstr "Inschakelen om zoeken op IMDb vanuit de opnamelijst te kunnen benaderen."
 
 #: ../setup.xml
 msgid ""
 "Enable this to be able to access IMDb searches from within the plugin "
 "browser."
-msgstr "Inschakelen om IMDb te zoeken vanuit de pluginbrowser."
+msgstr "Inschakelen om zoeken op IMDb vanuit de pluginbrowser te kunnen benaderen."
 
 #: ../plugin.py:1341
 msgid "Enter search"
-msgstr "Zoekopdracht invoeren"
+msgstr "Zoekopdracht"
 
 #: ../plugin.py:1484
 msgid "Enter text to search for"
-msgstr "Tekst om te zoeken"
+msgstr "Zoek naar (tekst)"
 
 #: ../plugin.py:995
 msgid "Episodes"
@@ -154,15 +153,15 @@ msgstr "IMDb-fout"
 
 #: ../plugin.py:1249 ../plugin.py:1672 ../plugin.py:1703
 msgid "IMDb Details parsed"
-msgstr "IMDb-details verwerkt"
+msgstr "IMDB-informatie ingelezen"
 
 #: ../plugin.py:1555
 msgid "IMDb Download completed"
-msgstr "IMDb-download voltooid"
+msgstr "Download van IMDb voltooid"
 
 #: ../plugin.py:1657
 msgid "IMDb Download failed"
-msgstr "IMDb-download mislukt"
+msgstr "Download van IMDb mislukt"
 
 #: ../plugin.py:1368
 msgid "IMDb Menu"
@@ -174,7 +173,7 @@ msgstr "IMDb-plugin"
 
 #: ../plugin.py:928
 msgid "IMDb Re-Download completed"
-msgstr "IMDb opnieuw gedownload"
+msgstr "IMDB-download nogmaals uitgevoerd"
 
 #: ../plugin.py:889
 msgid "IMDb Reviews failed"
@@ -198,7 +197,7 @@ msgstr "IMDb-details niet beschikbaar"
 
 #: ../plugin.py:1560
 msgid "IMDb query failed!"
-msgstr "IMDb-zoekopdracht mislukt!"
+msgstr "Zoeken op IMDb mislukt!"
 
 #: ../plugin.py:1032
 msgid "IMDb rating"
@@ -210,7 +209,7 @@ msgstr "IMDb opslaan voltooid"
 
 #: ../plugin.py:1805 ../plugin.py:1827 ../plugin.py:1828 ../plugin.py:1838
 msgid "IMDb search"
-msgstr "IMDb zoeken"
+msgstr "IMDb-zoeken"
 
 #: ../plugin.py:1816
 msgid "IMDb setup"
@@ -241,23 +240,23 @@ msgstr[1] "Talen"
 
 #: ../plugin.py:277
 msgid "Menu"
-msgstr "Menu"
+msgstr "IMDb-menu"
 
 #: ../plugin.py:1642
 msgid "No IMDb match."
-msgstr "Geen IMDb-resultaat."
+msgstr "Geen overeenkomst op IMDb."
 
 #: ../plugin.py:1643
 msgid "No IMDb match:"
-msgstr "Geen IMDb-resultaat:"
+msgstr "Geen overeenkomst op IMDb van:"
 
 #: ../plugin.py:1064
 msgid "No cast list found in the database."
-msgstr "Geen castlijst gevonden in de database."
+msgstr "Geen cast in de database gevonden."
 
 #: ../plugin.py:935
 msgid "No details found."
-msgstr "Geen details gevonden."
+msgstr "Geen informatie gevonden."
 
 #: ../plugin.py:287
 msgid "Page down"
@@ -273,11 +272,11 @@ msgstr "Recensies verwerken..."
 
 #: ../plugin.py:1355
 msgid "Play Trailer"
-msgstr "Trailer afspelen"
+msgstr "Speel trailer"
 
 #: ../plugin.py:351
 msgid "Please select the matching entry"
-msgstr "Kies het juiste item"
+msgstr "Maak de juiste keuze"
 
 #: ../plugin.py:1168
 msgid "Plot"
@@ -294,7 +293,7 @@ msgstr "Productiebedrijven"
 #: ../plugin.py:1547
 #, python-format
 msgid "Query IMDb: %s"
-msgstr "IMDb zoeken: %s"
+msgstr "Zoekopdracht IMDb: %s"
 
 #: ../plugin.py:1177
 msgid "Quotes"
@@ -303,7 +302,7 @@ msgstr "Citaten"
 #: ../plugin.py:879
 #, python-format
 msgid "Re-Query IMDb: %s..."
-msgstr "Opnieuw IMDb zoeken: %s..."
+msgstr "Nieuwe zoekopdracht op IMDb: %s..."
 
 #: ../plugin.py:1014
 msgid "Release date"
@@ -324,19 +323,19 @@ msgstr "Huidige details opslaan als .json voor offline gebruik"
 
 #: ../plugin.py:1349
 msgid "Save current Details as .txt"
-msgstr "Huidige details opslaan als .txt"
+msgstr "Huidige informatie opslaan als .txt"
 
 #: ../plugin.py:1350
 msgid "Save current Poster and Details as .txt"
-msgstr "Huidige poster en details opslaan als .txt"
+msgstr "Huidige poster en informatie opslaan als .txt"
 
 #: ../plugin.py:1356
 msgid "Search Trailer"
-msgstr "Trailer zoeken"
+msgstr "Zoek trailer"
 
 #: ../plugin.py:1806 ../plugin.py:1839
 msgid "Search for details from the Internet Movie Database"
-msgstr "Details zoeken in de Internet Movie Database"
+msgstr "Internet Movie Database informatie raadplegen"
 
 #: ../plugin.py:992
 msgid "Seasons"
@@ -344,7 +343,7 @@ msgstr "Seizoenen"
 
 #: ../plugin.py:1817
 msgid "Settings for Internet Movie Database searches"
-msgstr "Instellingen voor zoeken in de Internet Movie Database"
+msgstr "Internet Movie Database zoekopdracht instellingen"
 
 #: ../plugin.py:1342
 msgid "Setup"
@@ -358,13 +357,11 @@ msgstr "Grotere poster tonen"
 msgid ""
 "Show episode and year information for cast when available. Takes effect "
 "after the next fetch of show details."
-msgstr ""
-"Afleveringen en jaren van de cast tonen indien beschikbaar. Werkt vanaf het "
-"volgende ophalen van de details."
+msgstr "Toon aflevering en jaarinformatie voor personages indien beschikbaar. Beschikbaar na eerstvolgende keer binnenhalen van programmainformatie."
 
 #: ../setup.xml
 msgid "Show episode and year information in cast list"
-msgstr "Afleveringen en jaren in de castlijst tonen"
+msgstr "Toon aflevering en jaarinformatie in castlijst"
 
 #: ../setup.xml
 msgid "Show episodes in title menu"
@@ -380,7 +377,7 @@ msgstr "Eerste pagina met recensies tonen"
 
 #: ../setup.xml
 msgid "Show in movie list"
-msgstr "In de filmlijst tonen"
+msgstr "Toon in opnamelijst"
 
 #: ../plugin.py:271
 msgid "Show list of matched movies and series"
@@ -392,7 +389,7 @@ msgstr "Toon film en serie beknopte informatie"
 
 #: ../plugin.py:273
 msgid "Show movie and series extra details"
-msgstr "Extra details van film en serie tonen"
+msgstr "Toon film en series extra informatie"
 
 #: ../plugin.py:283
 msgid "Show movie and series synopsis"
@@ -400,11 +397,11 @@ msgstr "Samenvatting van film en serie tonen"
 
 #: ../setup.xml
 msgid "Show search in plugin browser"
-msgstr "Zoeken in de pluginbrowser tonen"
+msgstr "Toon IMDb-zoeken in pluginbrowser"
 
 #: ../setup.xml
 msgid "Show setup in plugin browser"
-msgstr "Instellingen in de pluginbrowser tonen"
+msgstr "Toon IMDb-instellingen in pluginbrowser"
 
 #: ../setup.xml
 msgid ""
@@ -497,7 +494,7 @@ msgstr "localpath wordt niet meer ondersteund."
 
 #: ../plugin.py:1037
 msgid "no user rating yet"
-msgstr "nog geen waardering"
+msgstr "nog geen gebruikers waardering"
 
 #: ../plugin.py:1661
 msgid "timeout"

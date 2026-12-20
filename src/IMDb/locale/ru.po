@@ -35,7 +35,7 @@ msgstr "** Спойлер **"
 
 #: ../plugin.py:350
 msgid "Ambiguous results"
-msgstr "Неоднозначные результаты"
+msgstr "Нет четких результатов"
 
 #: ../plugin.py:1159
 msgid "Aspect ratio"
@@ -73,7 +73,7 @@ msgstr[2] "Создателей"
 
 #: ../plugin.py:355 ../plugin.py:956
 msgid "Details"
-msgstr "Подробности"
+msgstr "Подробнее"
 
 #: ../plugin.py:976
 msgid "Director"
@@ -94,22 +94,22 @@ msgstr "Загрузка рецензий..."
 msgid ""
 "Enable this to be able to access IMDb search setup from within the plugin "
 "browser."
-msgstr "Включите, чтобы открывать настройки IMDb из браузера плагинов."
+msgstr "Включите, чтобы получить доступ к настройкам поиска IMDb из списка плагинов."
 
 #: ../setup.xml
 msgid ""
 "Enable this to be able to access IMDb searches from within the movie list."
-msgstr "Включите, чтобы искать в IMDb из списка фильмов."
+msgstr "Включите, чтобы получить доступ к поиску IMDb из списка фильмов."
 
 #: ../setup.xml
 msgid ""
 "Enable this to be able to access IMDb searches from within the plugin "
 "browser."
-msgstr "Включите, чтобы искать в IMDb из браузера плагинов."
+msgstr "Включите, чтобы получить доступ к поиску IMDb из списка плагинов."
 
 #: ../plugin.py:1341
 msgid "Enter search"
-msgstr "Ввести запрос"
+msgstr "Введите условия поиска"
 
 #: ../plugin.py:1484
 msgid "Enter text to search for"
@@ -125,11 +125,11 @@ msgstr "Выход"
 
 #: ../plugin.py:266 ../plugin.py:270
 msgid "Exit IMDb search"
-msgstr "Выйти из поиска IMDb"
+msgstr "Выйти из IMDb"
 
 #: ../plugin.py:1241 ../plugin.py:1245
 msgid "Extra Info"
-msgstr "Доп. информация"
+msgstr "Дополнительно"
 
 #: ../plugin.py:1173
 msgid "Filming locations"
@@ -152,15 +152,15 @@ msgstr "Ошибка IMDb"
 
 #: ../plugin.py:1249 ../plugin.py:1672 ../plugin.py:1703
 msgid "IMDb Details parsed"
-msgstr "Данные IMDb обработаны"
+msgstr "Подробное описание из IMDb"
 
 #: ../plugin.py:1555
 msgid "IMDb Download completed"
-msgstr "Загрузка из IMDb завершена"
+msgstr "Загрузка завершена"
 
 #: ../plugin.py:1657
 msgid "IMDb Download failed"
-msgstr "Ошибка загрузки из IMDb"
+msgstr "Ошибка загрузки"
 
 #: ../plugin.py:1368
 msgid "IMDb Menu"
@@ -172,7 +172,7 @@ msgstr "Плагин IMDb"
 
 #: ../plugin.py:928
 msgid "IMDb Re-Download completed"
-msgstr "Повторная загрузка из IMDb завершена"
+msgstr "Повторная загрузка завершена"
 
 #: ../plugin.py:889
 msgid "IMDb Reviews failed"
@@ -184,7 +184,7 @@ msgstr "Рецензии IMDb обработаны"
 
 #: ../plugin.py:1758 ../setup.xml
 msgid "IMDb Setup"
-msgstr "Настройки IMDb"
+msgstr "Настройка IMDb"
 
 #: ../plugin.py:1404
 msgid "IMDb can not get Movie Information to write to .txt file!"
@@ -196,7 +196,7 @@ msgstr "Данные IMDb недоступны"
 
 #: ../plugin.py:1560
 msgid "IMDb query failed!"
-msgstr "Ошибка запроса к IMDb!"
+msgstr "IMDb запрос не удался!"
 
 #: ../plugin.py:1032
 msgid "IMDb rating"
@@ -208,11 +208,11 @@ msgstr "Сохранение IMDb завершено"
 
 #: ../plugin.py:1805 ../plugin.py:1827 ../plugin.py:1828 ../plugin.py:1838
 msgid "IMDb search"
-msgstr "Поиск IMDb"
+msgstr "IMDb поиск"
 
 #: ../plugin.py:1816
 msgid "IMDb setup"
-msgstr "Настройки IMDb"
+msgstr "Настройка IMDb"
 
 #: ../plugin.py:931
 msgid "IMDb title failed!"
@@ -242,27 +242,27 @@ msgstr "Меню"
 
 #: ../plugin.py:1642
 msgid "No IMDb match."
-msgstr "Нет совпадений в IMDb."
+msgstr "Нет совпадений IMDb."
 
 #: ../plugin.py:1643
 msgid "No IMDb match:"
-msgstr "Нет совпадений в IMDb:"
+msgstr "Нет совпадений IMDb:"
 
 #: ../plugin.py:1064
 msgid "No cast list found in the database."
-msgstr "Список актёров не найден в базе."
+msgstr "Список исполнителей не найден."
 
 #: ../plugin.py:935
 msgid "No details found."
-msgstr "Подробности не найдены."
+msgstr "Нет информации"
 
 #: ../plugin.py:287
 msgid "Page down"
-msgstr "Страница вниз"
+msgstr "Вниз"
 
 #: ../plugin.py:288
 msgid "Page up"
-msgstr "Страница вверх"
+msgstr "Вверх"
 
 #: ../plugin.py:884
 msgid "Parsing reviews..."
@@ -270,11 +270,11 @@ msgstr "Обработка рецензий..."
 
 #: ../plugin.py:1355
 msgid "Play Trailer"
-msgstr "Смотреть трейлер"
+msgstr "Воспроизвести трейлер"
 
 #: ../plugin.py:351
 msgid "Please select the matching entry"
-msgstr "Выберите подходящую запись"
+msgstr "Пожалуйста, выберите соответствующую запись"
 
 #: ../plugin.py:1168
 msgid "Plot"
@@ -321,19 +321,19 @@ msgstr "Сохранить подробности в .json для офлайн-�
 
 #: ../plugin.py:1349
 msgid "Save current Details as .txt"
-msgstr "Сохранить подробности в .txt"
+msgstr "Сохранить текущую информацию как .txt"
 
 #: ../plugin.py:1350
 msgid "Save current Poster and Details as .txt"
-msgstr "Сохранить постер и подробности в .txt"
+msgstr "Сохранить текущий постер и информацию как .txt"
 
 #: ../plugin.py:1356
 msgid "Search Trailer"
-msgstr "Искать трейлер"
+msgstr "Поиск трейлера"
 
 #: ../plugin.py:1806 ../plugin.py:1839
 msgid "Search for details from the Internet Movie Database"
-msgstr "Искать подробности в Internet Movie Database"
+msgstr "Поиск сведений из базы данных IMDb"
 
 #: ../plugin.py:992
 msgid "Seasons"
@@ -341,7 +341,7 @@ msgstr "Сезоны"
 
 #: ../plugin.py:1817
 msgid "Settings for Internet Movie Database searches"
-msgstr "Настройки поиска в Internet Movie Database"
+msgstr "Настройка поиска в базе данных IMDb"
 
 #: ../plugin.py:1342
 msgid "Setup"
@@ -355,13 +355,11 @@ msgstr "Показать постер крупнее"
 msgid ""
 "Show episode and year information for cast when available. Takes effect "
 "after the next fetch of show details."
-msgstr ""
-"Показывать эпизоды и годы у актёров, если доступны. Действует со следующей "
-"загрузки подробностей."
+msgstr "Показывает информацию об эпизоде и дате, если они доступны. Вступит в силу при следующем поиске."
 
 #: ../setup.xml
 msgid "Show episode and year information in cast list"
-msgstr "Эпизоды и годы в списке актёров"
+msgstr "Показывать сведения об эпизоде и дате в списке результатов"
 
 #: ../setup.xml
 msgid "Show episodes in title menu"
@@ -389,7 +387,7 @@ msgstr "Показать основные сведения о фильмов/с�
 
 #: ../plugin.py:273
 msgid "Show movie and series extra details"
-msgstr "Показать дополнительные подробности"
+msgstr "Показать дополнительные сведения о фильмов/сериалов"
 
 #: ../plugin.py:283
 msgid "Show movie and series synopsis"
@@ -397,11 +395,11 @@ msgstr "Показать краткое содержание"
 
 #: ../setup.xml
 msgid "Show search in plugin browser"
-msgstr "Показывать поиск в браузере плагинов"
+msgstr "Показывать поиск в списке плагинов"
 
 #: ../setup.xml
 msgid "Show setup in plugin browser"
-msgstr "Показывать настройки в браузере плагинов"
+msgstr "Показывать настройки в списке плагинов"
 
 #: ../setup.xml
 msgid ""
@@ -437,7 +435,7 @@ msgstr "Слоган"
 
 #: ../plugin.py:225
 msgid "The Internet Movie Database"
-msgstr "Internet Movie Database"
+msgstr "База данных фильмов в Интернете"
 
 #: ../setup.xml
 msgid ""
@@ -448,7 +446,7 @@ msgstr ""
 
 #: ../plugin.py:354
 msgid "Title Menu"
-msgstr "Меню названий"
+msgstr "Основное меню"
 
 #: ../plugin.py:1059
 msgid "Top cast"
@@ -495,7 +493,7 @@ msgstr "localpath больше не поддерживается."
 
 #: ../plugin.py:1037
 msgid "no user rating yet"
-msgstr "пока без оценок"
+msgstr "рейтинг отсутствует"
 
 #: ../plugin.py:1661
 msgid "timeout"

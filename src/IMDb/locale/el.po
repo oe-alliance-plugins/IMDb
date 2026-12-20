@@ -38,7 +38,7 @@ msgstr "** Spoiler **"
 
 #: ../plugin.py:350
 msgid "Ambiguous results"
-msgstr "Αμφίσημα αποτελέσματα"
+msgstr "Διφορούμενα αποτελέσματα"
 
 #: ../plugin.py:1159
 msgid "Aspect ratio"
@@ -114,7 +114,7 @@ msgstr "Εισαγωγή αναζήτησης"
 
 #: ../plugin.py:1484
 msgid "Enter text to search for"
-msgstr "Κείμενο προς αναζήτηση"
+msgstr "Εισαγωγή κειμένου αναζήτησης"
 
 #: ../plugin.py:995
 msgid "Episodes"
@@ -130,7 +130,7 @@ msgstr "Έξοδος από την αναζήτηση IMDb"
 
 #: ../plugin.py:1241 ../plugin.py:1245
 msgid "Extra Info"
-msgstr "Περισσότερα"
+msgstr "Πρόσθετες Πληροφορίες"
 
 #: ../plugin.py:1173
 msgid "Filming locations"
@@ -152,19 +152,19 @@ msgstr "Σφάλμα IMDb"
 
 #: ../plugin.py:1249 ../plugin.py:1672 ../plugin.py:1703
 msgid "IMDb Details parsed"
-msgstr "Οι λεπτομέρειες IMDb επεξεργάστηκαν"
+msgstr "Οι Λεπτομέρειες IMDb αναλύθηκαν"
 
 #: ../plugin.py:1555
 msgid "IMDb Download completed"
-msgstr "Η λήψη από το IMDb ολοκληρώθηκε"
+msgstr "Η Λήψη IMDb ολοκληρώθηκε"
 
 #: ../plugin.py:1657
 msgid "IMDb Download failed"
-msgstr "Αποτυχία λήψης από το IMDb"
+msgstr "Η Λήψη IMDb απέτυχε"
 
 #: ../plugin.py:1368
 msgid "IMDb Menu"
-msgstr "Μενού IMDb"
+msgstr "IMDb Μενού"
 
 #: ../plugin.py:1752
 msgid "IMDb Plugin"
@@ -172,7 +172,7 @@ msgstr "Πρόσθετο IMDb"
 
 #: ../plugin.py:928
 msgid "IMDb Re-Download completed"
-msgstr "Η νέα λήψη από το IMDb ολοκληρώθηκε"
+msgstr "Η επανάληψη λήψης IMDb ολοκληρώθηκε"
 
 #: ../plugin.py:889
 msgid "IMDb Reviews failed"
@@ -196,7 +196,7 @@ msgstr "Λεπτομέρειες IMDb μη διαθέσιμες"
 
 #: ../plugin.py:1560
 msgid "IMDb query failed!"
-msgstr "Αποτυχία ερωτήματος IMDb!"
+msgstr "Η αναζήτηση στο IMDb απέτυχε!"
 
 #: ../plugin.py:1032
 msgid "IMDb rating"
@@ -243,19 +243,19 @@ msgstr "Μενού"
 
 #: ../plugin.py:1642
 msgid "No IMDb match."
-msgstr "Καμία αντιστοιχία στο IMDb."
+msgstr "Χωρίς συσχέτιση στο IMDb."
 
 #: ../plugin.py:1643
 msgid "No IMDb match:"
-msgstr "Καμία αντιστοιχία στο IMDb:"
+msgstr "Χωρίς συσχέτιση στο IMDb:"
 
 #: ../plugin.py:1064
 msgid "No cast list found in the database."
-msgstr "Δεν βρέθηκαν ηθοποιοί στη βάση."
+msgstr "Δεν βρέθηκε η λίστα των ηθοποιών στη βάση δεδομένων."
 
 #: ../plugin.py:935
 msgid "No details found."
-msgstr "Δεν βρέθηκαν λεπτομέρειες."
+msgstr "Δεν βρέθηκαν πληροφορίες."
 
 #: ../plugin.py:287
 msgid "Page down"
@@ -271,11 +271,11 @@ msgstr "Επεξεργασία κριτικών..."
 
 #: ../plugin.py:1355
 msgid "Play Trailer"
-msgstr "Αναπαραγωγή τρέιλερ"
+msgstr "Αναπαραγωγή Τρέιλερ"
 
 #: ../plugin.py:351
 msgid "Please select the matching entry"
-msgstr "Επιλέξτε την αντίστοιχη καταχώριση"
+msgstr "Παρακαλώ επιλέξτε το στοιχείο που ταιριάζει"
 
 #: ../plugin.py:1168
 msgid "Plot"
@@ -292,7 +292,7 @@ msgstr "Εταιρείες παραγωγής"
 #: ../plugin.py:1547
 #, python-format
 msgid "Query IMDb: %s"
-msgstr "Ερώτημα IMDb: %s"
+msgstr "Αναζήτηση IMDb: %s..."
 
 #: ../plugin.py:1177
 msgid "Quotes"
@@ -301,7 +301,7 @@ msgstr "Ατάκες"
 #: ../plugin.py:879
 #, python-format
 msgid "Re-Query IMDb: %s..."
-msgstr "Νέο ερώτημα IMDb: %s..."
+msgstr "Επαναζήτηση IMDb: %s..."
 
 #: ../plugin.py:1014
 msgid "Release date"
@@ -322,15 +322,15 @@ msgstr "Αποθήκευση λεπτομερειών σε .json για χρήσ
 
 #: ../plugin.py:1349
 msgid "Save current Details as .txt"
-msgstr "Αποθήκευση λεπτομερειών σε .txt"
+msgstr "Αποθήκευση τρεχουσών Πληροφοριών ως .txt"
 
 #: ../plugin.py:1350
 msgid "Save current Poster and Details as .txt"
-msgstr "Αποθήκευση αφίσας και λεπτομερειών σε .txt"
+msgstr "Αποθήκευση τρέχοντος Πόστερ και Πληροφοριών ως .txt"
 
 #: ../plugin.py:1356
 msgid "Search Trailer"
-msgstr "Αναζήτηση τρέιλερ"
+msgstr "Αναζήτηση Τρέιλερ"
 
 #: ../plugin.py:1806 ../plugin.py:1839
 msgid "Search for details from the Internet Movie Database"
@@ -346,7 +346,7 @@ msgstr "Ρυθμίσεις αναζήτησης στο Internet Movie Database"
 
 #: ../plugin.py:1342
 msgid "Setup"
-msgstr "Ρυθμίσεις"
+msgstr "Εγκατάσταση"
 
 #: ../plugin.py:281
 msgid "Show a bigger poster"
@@ -437,7 +437,7 @@ msgstr "Σλόγκαν"
 
 #: ../plugin.py:225
 msgid "The Internet Movie Database"
-msgstr "Internet Movie Database"
+msgstr "Η Διαδικτυακή Βάση Δεδομένων Ταινιών"
 
 #: ../setup.xml
 msgid ""
@@ -448,7 +448,7 @@ msgstr ""
 
 #: ../plugin.py:354
 msgid "Title Menu"
-msgstr "Μενού τίτλων"
+msgstr "Μενού Τίτλου"
 
 #: ../plugin.py:1059
 msgid "Top cast"
@@ -494,7 +494,7 @@ msgstr "Το localpath δεν υποστηρίζεται πλέον."
 
 #: ../plugin.py:1037
 msgid "no user rating yet"
-msgstr "χωρίς βαθμολογία ακόμη"
+msgstr "χωρίς βαθμολογία χρήστη ακόμα"
 
 #: ../plugin.py:1661
 msgid "timeout"

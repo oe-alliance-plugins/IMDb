@@ -110,11 +110,11 @@ msgstr "Ativar para aceder à pesquisa IMDb a partir do navegador de plugins."
 
 #: ../plugin.py:1341
 msgid "Enter search"
-msgstr "Introduzir pesquisa"
+msgstr "Introduza a pesquisa"
 
 #: ../plugin.py:1484
 msgid "Enter text to search for"
-msgstr "Texto a pesquisar"
+msgstr "Introduza o texto a pesquisar"
 
 #: ../plugin.py:995
 msgid "Episodes"
@@ -130,7 +130,7 @@ msgstr "Sair da pesquisa IMDb"
 
 #: ../plugin.py:1241 ../plugin.py:1245
 msgid "Extra Info"
-msgstr "Mais informações"
+msgstr "Informação extra"
 
 #: ../plugin.py:1173
 msgid "Filming locations"
@@ -152,19 +152,19 @@ msgstr "Erro do IMDb"
 
 #: ../plugin.py:1249 ../plugin.py:1672 ../plugin.py:1703
 msgid "IMDb Details parsed"
-msgstr "Detalhes do IMDb processados"
+msgstr "Detalhes do IMDb analisados:"
 
 #: ../plugin.py:1555
 msgid "IMDb Download completed"
-msgstr "Transferência do IMDb concluída"
+msgstr "IMDb descarga concluída"
 
 #: ../plugin.py:1657
 msgid "IMDb Download failed"
-msgstr "Falha na transferência do IMDb"
+msgstr "IMDb Descarga falhou!"
 
 #: ../plugin.py:1368
 msgid "IMDb Menu"
-msgstr "Menu IMDb"
+msgstr "Menu IMDb "
 
 #: ../plugin.py:1752
 msgid "IMDb Plugin"
@@ -172,7 +172,7 @@ msgstr "Plugin IMDb"
 
 #: ../plugin.py:928
 msgid "IMDb Re-Download completed"
-msgstr "Nova transferência do IMDb concluída"
+msgstr "IMDb descarga concluída!"
 
 #: ../plugin.py:889
 msgid "IMDb Reviews failed"
@@ -184,7 +184,7 @@ msgstr "Críticas do IMDb processadas"
 
 #: ../plugin.py:1758 ../setup.xml
 msgid "IMDb Setup"
-msgstr "Configuração do IMDb"
+msgstr "Definição IMDb"
 
 #: ../plugin.py:1404
 msgid "IMDb can not get Movie Information to write to .txt file!"
@@ -196,7 +196,7 @@ msgstr "Detalhes do IMDb indisponíveis"
 
 #: ../plugin.py:1560
 msgid "IMDb query failed!"
-msgstr "Falha na pesquisa do IMDb!"
+msgstr "Consulta do IMDb falhou!"
 
 #: ../plugin.py:1032
 msgid "IMDb rating"
@@ -242,19 +242,19 @@ msgstr "Menu"
 
 #: ../plugin.py:1642
 msgid "No IMDb match."
-msgstr "Nenhum resultado no IMDb."
+msgstr "Nenhuma correspondência de IMDb."
 
 #: ../plugin.py:1643
 msgid "No IMDb match:"
-msgstr "Nenhum resultado no IMDb:"
+msgstr "Nenhuma correspondência de IMDb:"
 
 #: ../plugin.py:1064
 msgid "No cast list found in the database."
-msgstr "Elenco não encontrado na base de dados."
+msgstr "Lista do elenco não encontrada na base de dados."
 
 #: ../plugin.py:935
 msgid "No details found."
-msgstr "Nenhum detalhe encontrado."
+msgstr "Detalhes não encontrados."
 
 #: ../plugin.py:287
 msgid "Page down"
@@ -270,11 +270,11 @@ msgstr "A processar críticas..."
 
 #: ../plugin.py:1355
 msgid "Play Trailer"
-msgstr "Reproduzir trailer"
+msgstr "Reproduzir Excerto"
 
 #: ../plugin.py:351
 msgid "Please select the matching entry"
-msgstr "Selecione a entrada correspondente"
+msgstr "Por favor, selecionar entrada correspondente"
 
 #: ../plugin.py:1168
 msgid "Plot"
@@ -291,7 +291,7 @@ msgstr "Produtoras"
 #: ../plugin.py:1547
 #, python-format
 msgid "Query IMDb: %s"
-msgstr "A pesquisar no IMDb: %s"
+msgstr "Consulta do IMDb: %s"
 
 #: ../plugin.py:1177
 msgid "Quotes"
@@ -300,7 +300,7 @@ msgstr "Citações"
 #: ../plugin.py:879
 #, python-format
 msgid "Re-Query IMDb: %s..."
-msgstr "Nova pesquisa no IMDb: %s..."
+msgstr "Reconsultar IMDb: %s..."
 
 #: ../plugin.py:1014
 msgid "Release date"
@@ -321,15 +321,15 @@ msgstr "Guardar os detalhes em .json para uso offline"
 
 #: ../plugin.py:1349
 msgid "Save current Details as .txt"
-msgstr "Guardar os detalhes em .txt"
+msgstr "Guardar os detalhes atuais como .txt"
 
 #: ../plugin.py:1350
 msgid "Save current Poster and Details as .txt"
-msgstr "Guardar o cartaz e os detalhes em .txt"
+msgstr "Guardar o poster atual e os detalhes como .txt"
 
 #: ../plugin.py:1356
 msgid "Search Trailer"
-msgstr "Pesquisar trailer"
+msgstr "Procurar Excerto"
 
 #: ../plugin.py:1806 ../plugin.py:1839
 msgid "Search for details from the Internet Movie Database"
@@ -345,7 +345,7 @@ msgstr "Definições das pesquisas na Internet Movie Database"
 
 #: ../plugin.py:1342
 msgid "Setup"
-msgstr "Configuração"
+msgstr "Definição"
 
 #: ../plugin.py:281
 msgid "Show a bigger poster"
@@ -436,7 +436,7 @@ msgstr "Slogan"
 
 #: ../plugin.py:225
 msgid "The Internet Movie Database"
-msgstr "Internet Movie Database"
+msgstr "Base de dados de filmes na Internet"
 
 #: ../setup.xml
 msgid ""
@@ -448,7 +448,7 @@ msgstr ""
 
 #: ../plugin.py:354
 msgid "Title Menu"
-msgstr "Menu de títulos"
+msgstr "Título do Menu"
 
 #: ../plugin.py:1059
 msgid "Top cast"
@@ -494,7 +494,7 @@ msgstr "localpath já não é suportado."
 
 #: ../plugin.py:1037
 msgid "no user rating yet"
-msgstr "ainda sem classificação"
+msgstr "Não classificado ainda pelo utilizador"
 
 #: ../plugin.py:1661
 msgid "timeout"

@@ -75,7 +75,7 @@ msgstr[1] "Yaratıcılar"
 
 #: ../plugin.py:355 ../plugin.py:956
 msgid "Details"
-msgstr "Ayrıntılar"
+msgstr "Detaylar"
 
 #: ../plugin.py:976
 msgid "Director"
@@ -110,7 +110,7 @@ msgstr "IMDb aramasına eklenti tarayıcısından erişmek için etkinleştirin.
 
 #: ../plugin.py:1341
 msgid "Enter search"
-msgstr "Arama gir"
+msgstr "Aramayı gir"
 
 #: ../plugin.py:1484
 msgid "Enter text to search for"
@@ -130,7 +130,7 @@ msgstr "IMDb aramasından çık"
 
 #: ../plugin.py:1241 ../plugin.py:1245
 msgid "Extra Info"
-msgstr "Ek bilgi"
+msgstr "Fazladan Bilgi"
 
 #: ../plugin.py:1173
 msgid "Filming locations"
@@ -152,15 +152,15 @@ msgstr "IMDb hatası"
 
 #: ../plugin.py:1249 ../plugin.py:1672 ../plugin.py:1703
 msgid "IMDb Details parsed"
-msgstr "IMDb ayrıntıları işlendi"
+msgstr "IMDb detayları ayrıştırıldı"
 
 #: ../plugin.py:1555
 msgid "IMDb Download completed"
-msgstr "IMDb indirmesi tamamlandı"
+msgstr "IMDb İndirme tamamlandı"
 
 #: ../plugin.py:1657
 msgid "IMDb Download failed"
-msgstr "IMDb indirmesi başarısız"
+msgstr "IMDb İndirme tamamlanamadı!"
 
 #: ../plugin.py:1368
 msgid "IMDb Menu"
@@ -168,11 +168,11 @@ msgstr "IMDb menüsü"
 
 #: ../plugin.py:1752
 msgid "IMDb Plugin"
-msgstr "IMDb eklentisi"
+msgstr "IMDb Eklentisi"
 
 #: ../plugin.py:928
 msgid "IMDb Re-Download completed"
-msgstr "IMDb yeniden indirildi"
+msgstr "IMDb yeniden indirme tamamlandı"
 
 #: ../plugin.py:889
 msgid "IMDb Reviews failed"
@@ -184,7 +184,7 @@ msgstr "IMDb incelemeleri işlendi"
 
 #: ../plugin.py:1758 ../setup.xml
 msgid "IMDb Setup"
-msgstr "IMDb ayarları"
+msgstr "IMDb Kurulumu"
 
 #: ../plugin.py:1404
 msgid "IMDb can not get Movie Information to write to .txt file!"
@@ -196,7 +196,7 @@ msgstr "IMDb ayrıntıları kullanılamıyor"
 
 #: ../plugin.py:1560
 msgid "IMDb query failed!"
-msgstr "IMDb sorgusu başarısız!"
+msgstr "IMDb sorgusu başarısız oldu!"
 
 #: ../plugin.py:1032
 msgid "IMDb rating"
@@ -249,11 +249,11 @@ msgstr "IMDb eşleşmesi yok:"
 
 #: ../plugin.py:1064
 msgid "No cast list found in the database."
-msgstr "Veritabanında oyuncu listesi bulunamadı."
+msgstr "Oyuncu listesi veritabanında bulunamadı."
 
 #: ../plugin.py:935
 msgid "No details found."
-msgstr "Ayrıntı bulunamadı."
+msgstr "Veritabanında döküm listesi bulunamadı."
 
 #: ../plugin.py:287
 msgid "Page down"
@@ -269,11 +269,11 @@ msgstr "İncelemeler işleniyor..."
 
 #: ../plugin.py:1355
 msgid "Play Trailer"
-msgstr "Fragmanı oynat"
+msgstr "Fragmanı Oynat"
 
 #: ../plugin.py:351
 msgid "Please select the matching entry"
-msgstr "Lütfen eşleşen kaydı seçin"
+msgstr "Lütfen eşleşen girişi seçin"
 
 #: ../plugin.py:1168
 msgid "Plot"
@@ -299,7 +299,7 @@ msgstr "Alıntılar"
 #: ../plugin.py:879
 #, python-format
 msgid "Re-Query IMDb: %s..."
-msgstr "IMDb yeniden sorgulanıyor: %s..."
+msgstr "%s IMDb'de yeniden sorgulanıyor..."
 
 #: ../plugin.py:1014
 msgid "Release date"
@@ -328,7 +328,7 @@ msgstr "Mevcut afişi ve ayrıntıları .txt olarak kaydet"
 
 #: ../plugin.py:1356
 msgid "Search Trailer"
-msgstr "Fragman ara"
+msgstr "Fragmanı Ara"
 
 #: ../plugin.py:1806 ../plugin.py:1839
 msgid "Search for details from the Internet Movie Database"
@@ -344,7 +344,7 @@ msgstr "Internet Movie Database arama ayarları"
 
 #: ../plugin.py:1342
 msgid "Setup"
-msgstr "Ayarlar"
+msgstr "Kurulum"
 
 #: ../plugin.py:281
 msgid "Show a bigger poster"
@@ -435,7 +435,7 @@ msgstr "Slogan"
 
 #: ../plugin.py:225
 msgid "The Internet Movie Database"
-msgstr "Internet Movie Database"
+msgstr "Internet Film Veritabanı (imdb.com)"
 
 #: ../setup.xml
 msgid ""
@@ -446,7 +446,7 @@ msgstr ""
 
 #: ../plugin.py:354
 msgid "Title Menu"
-msgstr "Başlık menüsü"
+msgstr "Başlık Menüsü"
 
 #: ../plugin.py:1059
 msgid "Top cast"
@@ -492,7 +492,7 @@ msgstr "localpath artık desteklenmiyor."
 
 #: ../plugin.py:1037
 msgid "no user rating yet"
-msgstr "henüz kullanıcı puanı yok"
+msgstr "kullanıcı değerlendirmesi yok"
 
 #: ../plugin.py:1661
 msgid "timeout"
