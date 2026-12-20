@@ -336,6 +336,19 @@ def translationLanguage():
 SCROLL_LABELS = ("detailslabel", "castlabel", "extralabel")
 
 
+def personCard(credit, role, kind):
+	# One card of the cast & crew screen, from a principalCreditsV2 credit.
+	return {
+		"id": get(credit, ("name", "id")),
+		"caption": get(credit, ("name", "nameText", "text")),
+		"sub": role,
+		"thumb": get(credit, ("name", "primaryImage", "url")) or None,
+		"width": get(credit, ("name", "primaryImage", "width")),
+		"height": get(credit, ("name", "primaryImage", "height")),
+		"kind": kind,
+	}
+
+
 def refreshScrollLabel(label):
 	# Set the same text again so the ScrollLabel recomputes its pages for its now-visible area.
 	text = label.getText()
@@ -435,6 +448,7 @@ class IMDB(Screen, HelpableScreen):
 		self.reviewsJSON = None
 		self.reviewsPending = None  # Title id whose reviews are being downloaded.
 		self.people = []
+		self.peopleCards = []
 		self.seriesInfo = None
 		self.seasonsTotal = 0
 		self.isClosed = False
@@ -482,7 +496,7 @@ class IMDB(Screen, HelpableScreen):
 		self.backdropFile = None
 		self.backdropLoad = ePicLoad()
 		self.backdropLoad.PictureData.get().append(self.paintBackdrop)
-		self.images = None  # Title images for the backdrop (fetched once per title).
+		self.images = None  # Title images for the backdrop and the gallery (fetched once per title).
 		self.imagesFor = None
 		self.resultMeta = {}
 		self.thumbs = {}
@@ -968,6 +982,11 @@ query TitleStoryline {
           nameText {
             text
           }
+          primaryImage {
+            url
+            width
+            height
+          }
         }
       }
     }
@@ -1373,7 +1392,9 @@ query TitleReviewsRefine {
 		credits_by_cat = {}
 		crew_label = {}
 		crew_people = {}
+		crew_credits = {}
 		self.people = []  # (menu label, nameId, name) for the cast & crew list.
+		self.peopleCards = []  # Photo cards for the cast & crew screen.
 		self.seriesInfo = None
 		self.seasonsTotal = 0
 		crew = get(title, "crewV2", []) or []
@@ -1393,6 +1414,7 @@ query TitleReviewsRefine {
 			if cat:
 				credits_by_cat[cat] = ", ".join(get(name, ("name", "nameText", "text")) for name in names if get(name, ("name", "nameText", "text")))
 				crew_people[cat] = [(get(name, ("name", "nameText", "text")), get(name, ("name", "id"))) for name in names]
+				crew_credits[cat] = [c for c in names if get(c, ("name", "id"))]
 
 		for cat in ("director", "creator", "writer"):
 			if cat in credits_by_cat:
@@ -1400,6 +1422,8 @@ query TitleReviewsRefine {
 				for personName, personId in crew_people.get(cat, []):
 					if personId:
 						self.people.append(("%s  (%s)" % (personName, crew_label[cat]), personId, personName))
+				for credit in crew_credits.get(cat, []):
+					self.peopleCards.append(personCard(credit, crew_label[cat], "crew"))
 
 		# Episode of a series: remember the series, to open it from the menu.
 		seriesId = get(title, ("series", "series", "id"))
@@ -1485,13 +1509,17 @@ query TitleReviewsRefine {
 
 			Castlist = [_("Top cast") + ":"]
 			castPeople = []
+			castCards = []
+			separator = " " + _("as") + " "
 			for node in cast:
 				text = character(node)
 				Castlist.append(text)
 				personId = get(node, ("name", "id"))
 				if personId:
 					castPeople.append((text, personId, get(node, ("name", "nameText", "text"))))
+					castCards.append(personCard(node, text.split(separator, 1)[1] if separator in text else "", "cast"))
 			self.people = castPeople + self.people
+			self.peopleCards = castCards + self.peopleCards
 			self.castTxt = "\n ".join(Castlist)
 		else:
 			self.castTxt = _("No cast list found in the database.")
@@ -1772,6 +1800,10 @@ query TitleReviewsRefine {
 			self.showDetails()
 
 	def openPeople(self):
+		if self.peopleCards:
+			from .gallery import IMDbCastGrid  # Loaded only when the cast screen is opened.
+			self.session.open(IMDbCastGrid, self.eventName, self.peopleCards, self.imdbGraphQLHeaders())
+			return
 		if self.people:
 			self.session.openWithCallback(
 				self.peopleCallback,
@@ -1800,6 +1832,10 @@ query TitleReviewsRefine {
 
 		entries = []
 		if self.Page != 0:
+			if self.titleId:
+				entries.append((_("Image gallery"), self.openGallery))
+			if self.videos:
+				entries.append((_("Video gallery"), self.openVideos))
 			if self.people:
 				entries.append((_("Cast & crew"), self.openPeople))
 			if self.seasonsTotal:
@@ -1981,6 +2017,7 @@ query TitleReviewsRefine {
 		self.originalName = ""
 		self.reviewsJSON = None
 		self.people = []
+		self.peopleCards = []
 		self.seriesInfo = None
 		self.seasonsTotal = 0
 		self.json = self.posterurl = None
@@ -2255,7 +2292,7 @@ query TitleReviewsRefine {
 			self.loadImages(self.titleId, self.showBackdrop)
 
 	def loadImages(self, titleId, callback):
-		# Title images (stills, posters...), fetched once per title.
+		# Title images (stills, posters...), fetched once per title and kept for the gallery.
 		if self.imagesFor == titleId and self.images is not None:
 			callback(self.images)
 			return
@@ -2264,7 +2301,7 @@ query TitleReviewsRefine {
 		def done(images):
 			if self.isClosed or self.titleId != titleId:
 				return
-			if images:  # Kept only when something came: asked again otherwise.
+			if images:  # Kept only when something came: the gallery asks again otherwise.
 				self.images, self.imagesFor = images, titleId
 			callback(images or [])
 		fetchTitleImages(titleId, self.imdbGraphQLHeaders()).addCallback(done)
@@ -2314,6 +2351,16 @@ query TitleReviewsRefine {
 			for name in SCROLL_LABELS:
 				if self.__dict__.get("_richShown", {}).get(name):
 					refreshScrollLabel(self[name])
+
+	def openGallery(self):
+		if self.titleId:
+			from .gallery import IMDbImageGallery  # Loaded only when the gallery is opened.
+			self.session.open(IMDbImageGallery, self.titleId, self.eventName, self.imdbGraphQLHeaders(), self.images if self.imagesFor == self.titleId else None)
+
+	def openVideos(self):
+		if self.titleId:
+			from .gallery import IMDbVideoGallery  # Loaded only when the gallery is opened.
+			self.session.open(IMDbVideoGallery, self.titleId, self.eventName, self.imdbGraphQLHeaders(), self.videos)
 
 	def okPressed(self):
 		# OK on the details page plays the first trailer, like the full-screen hint says.
