@@ -1789,7 +1789,7 @@ query TitleReviewsRefine {
 		if reviews:
 			if self.Page == 4:
 				self.spoilers = not self.spoilers
-				pos = self["extralabel"].curPos
+				pos = getattr(self["extralabel"], "curPos", 0)  # openATV 8's ScrollLabel has no curPos.
 			else:
 				pos = 0
 			reviews = []
@@ -1814,7 +1814,8 @@ query TitleReviewsRefine {
 			self.reviewsTxt = "\n".join(reviews[:-3])
 			self["extralabel"].setText(text2label(self.reviewsTxt))
 			self["extralabel"].setPos(pos)
-			self["extralabel"].updateScrollbar()
+			if hasattr(self["extralabel"], "updateScrollbar"):  # Older ScrollLabels only; openATV 8's setPos() updates it.
+				self["extralabel"].updateScrollbar()
 			self.Page = 4
 		else:
 			self["extralabel"].setText(self.synopsis if synopsis else self.extra)
