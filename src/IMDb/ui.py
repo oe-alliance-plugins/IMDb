@@ -33,7 +33,7 @@ from Screens.VirtualKeyBoard import VirtualKeyBoard
 from Tools.Directories import SCOPE_PLUGINS, fileExists, isPluginInstalled, resolveFilename
 
 from . import _, ngettext, __version__
-from .layout import yearRange
+from .layout import stars, yearRange
 from .plugin import config
 
 
@@ -333,6 +333,36 @@ def translationLanguage():
 	return lang if lang and lang != "en" else None
 
 
+SCROLL_LABELS = ("detailslabel", "castlabel", "extralabel")
+
+
+def refreshScrollLabel(label):
+	# Set the same text again so the ScrollLabel recomputes its pages for its now-visible area.
+	text = label.getText()
+	if text:
+		label.setText(text)
+
+
+def fullScreenSkin():
+	# The plugin's own full-screen layout (see layout.py): 1920-based, scaled to HD/FHD/WQHD/UHD.
+	from .layout import C_ACCENT, C_BG, C_DIM, C_LINK, C_SEL, C_TEXT, screenSkin
+	return screenSkin("IMDbFullScreen", """
+	<widget name="backdrop" position="0,120" size="1920,810" zPosition="-1" alphatest="on" />
+	<widget name="poster" position="85,165" size="430,645" zPosition="2" alphatest="on" />
+	<widget source="title" render="Label" position="560,160" size="1280,72" font="Regular;54" valign="center" foregroundColor="%(accent)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="infoline" position="560,236" size="1280,46" font="Regular;30" valign="center" foregroundColor="%(dim)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="ratinglabel" position="560,298" size="1280,42" font="Regular;31" valign="center" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="tagline" position="560,340" size="1280,40" font="Regular;29" valign="center" foregroundColor="%(link)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="plotlabel" position="560,398" size="1280,212" font="Regular;31" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="detailslabel" position="560,620" size="600,295" font="Regular;29" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="castbar" position="1185,624" size="5,285" backgroundColor="%(link)s" zPosition="2" />
+	<widget name="castlabel" position="1205,620" size="640,295" font="Regular;29" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="extralabel" position="85,245" size="1750,670" font="Regular;30" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="resultsheader" position="110,140" size="1700,70" font="Regular;46" halign="center" valign="center" foregroundColor="%(accent)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="menu" position="110,225" size="1700,690" itemHeight="230" scrollbarMode="showOnDemand" backgroundColor="%(bg)s" backgroundColorSelected="%(sel)s" foregroundColor="%(text)s" foregroundColorSelected="%(text)s" transparent="1" zPosition="2" />
+""" % {"accent": C_ACCENT, "bg": C_BG, "dim": C_DIM, "link": C_LINK, "sel": C_SEL, "text": C_TEXT})
+
+
 STARS_WIDTHS = (210, 315, 420, 630)  # starsbar_*.png: 210 px (HD) and the larger ones per resolution.
 
 
@@ -373,9 +403,15 @@ class IMDB(Screen, HelpableScreen):
 	def __init__(self, session, eventName, callbackNeeded=False, save=False, savepath=None, localpath=None, imdbId=None):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
-		self.skin = defaultSkin()  # Only used when the image skin has no IMDB screen.
-		# Set here, not as skin attribute: enigma2 translates skin titles with its own catalogue only.
-		self.setTitle(_("The Internet Movie Database"))
+		# Own full-screen layout unless the user prefers the image skin's IMDB screen.
+		self.rich = config.plugins.imdb.fullscreen.value
+		if self.rich:
+			self.skinName = "IMDbFullScreen"
+			self.skin = fullScreenSkin()
+		else:
+			self.skin = defaultSkin()  # Only used when the image skin has no IMDB screen.
+			# Set here, not as skin attribute: enigma2 translates skin titles with its own catalogue only.
+			self.setTitle(_("The Internet Movie Database"))
 
 		eventName = cleanEventName(eventName)
 
@@ -428,8 +464,32 @@ class IMDB(Screen, HelpableScreen):
 		self["extralabel"] = ScrollLabel("")
 		self["statusbar"] = Label("")
 		self["ratinglabel"] = Label("")
+		# Widgets of the full-screen layout (ignored by skins that don't place them).
+		self["backdrop"] = Pixmap()
+		self["infoline"] = Label("")
+		self["tagline"] = Label("")
+		self["plotlabel"] = Label("")
+		self["resultsheader"] = Label(_("Please select the matching entry"))
+		self["castbar"] = Label("")
+		self.backdropFile = None
+		self.backdropLoad = ePicLoad()
+		self.backdropLoad.PictureData.get().append(self.paintBackdrop)
+		self.images = None  # Title images for the backdrop (fetched once per title).
+		self.imagesFor = None
+		self.resultMeta = {}
+		self.thumbs = {}
+		self.thumbQueue = []
 		self.resultlist = []
-		self["menu"] = MenuList(self.resultlist)
+		if self.rich:
+			from enigma import eListboxPythonMultiContent, gFont
+			from .layout import s as scaled
+			self["menu"] = MenuList([], content=eListboxPythonMultiContent)
+			self["menu"].l.setFont(0, gFont("Regular", scaled(36)))
+			self["menu"].l.setFont(1, gFont("Regular", scaled(28)))
+			self["menu"].l.setFont(2, gFont("Regular", scaled(27)))
+			self["menu"].l.setItemHeight(scaled(230))
+		else:
+			self["menu"] = MenuList(self.resultlist)
 		self["menu"].hide()
 		self["menu"].onSelectionChanged.append(self.searchPlot)
 		self["key_red"] = Button(_("Exit"))
@@ -455,7 +515,7 @@ class IMDB(Screen, HelpableScreen):
 
 		self["actionsOk"] = HelpableActionMap(self, "OkCancelActions",
 		{
-			"ok": (self.showDetails, _("Show movie and series basic details")),
+			"ok": (self.okPressed, _("Show details; on the details page, play the trailer")),
 			"cancel": (self.exit, _("Exit IMDb search")),
 		}, -1)
 		self["actionsColor"] = HelpableActionMap(self, "ColorActions",
@@ -481,12 +541,61 @@ class IMDB(Screen, HelpableScreen):
 			"up": (self.pageUp, _("Page up")),
 		}, -1)
 
+		self.onLayoutFinish.append(self.updateRichLayout)  # First layout pass, now that the widgets exist.
 		self.onLayoutFinish.append(self.getIMDB)
+
+	# Page: 0 = results list, 1 = details, 2 = extra info, 3 = synopsis, 4 = reviews.
+	# Every change also updates the full-screen layout, so no code path can forget it.
+	@property
+	def Page(self):
+		return self.__dict__.get("_page", 0)
+
+	@Page.setter
+	def Page(self, value):
+		self.__dict__["_page"] = value
+		self.updateRichLayout()
+
+	def updateRichLayout(self):
+		if not getattr(self, "rich", False) or "castbar" not in self:
+			return
+		page = self.Page
+		details = ("poster", "infoline", "ratinglabel", "tagline", "plotlabel", "detailslabel", "castlabel", "castbar")
+		visible = set()
+		if page == 0:
+			# The screen title shares the header area with the results header: blank it here.
+			# Before any result (searching, no match) the messages in detailslabel are shown instead.
+			StaticText.setText(self["title"], "")
+			if self.resultlist:
+				visible.update(("menu", "resultsheader"))
+			else:
+				visible.add("detailslabel")
+		elif page == 1:
+			visible.update(details)
+		else:
+			visible.add("extralabel")
+		if page != 0 and self.backdropFile:
+			visible.add("backdrop")
+		if not getattr(self, "instance", None):
+			return  # Widgets not created yet: hiding a ScrollLabel now can leave it blank for good on some images.
+		shown = self.__dict__.setdefault("_richShown", {})
+		for name in details + ("menu", "resultsheader", "extralabel", "backdrop"):
+			if name in visible:
+				self[name].show()
+				if name in SCROLL_LABELS and not shown.get(name):
+					refreshScrollLabel(self[name])  # Re-lay out text that was set while hidden.
+				shown[name] = True
+			else:
+				self[name].hide()
+				shown[name] = False
+		self["stars"].hide()
+		self["starsbg"].hide()
 
 	def markClosed(self):
 		self.isClosed = True
 		self.plotTimer.stop()
 		safeRemove(self.posterFile, self.posterBigFile)
+		if self.backdropFile:
+			safeRemove(self.backdropFile)
 
 	def exit(self):
 		if self.hideBigPoster():
@@ -599,6 +708,7 @@ query Search {
               text
             }
             titleType {
+              id
               text
             }
             releaseYear {
@@ -658,6 +768,13 @@ query Search {
                 id
               }
             }
+            ratingsSummary {
+              aggregateRating
+              voteCount
+            }
+            certificate {
+              rating
+            }
           }
         }
       }
@@ -679,6 +796,7 @@ query TitleStoryline {
       text
     }
     titleType {
+      id
       text
     }
     releaseYear {
@@ -1208,6 +1326,11 @@ query TitleReviewsRefine {
 			return translated.get(key) or text
 
 		self.Page = 1
+		if self.backdropFile and self.imagesFor != get(title, "id"):
+			safeRemove(self.backdropFile)
+			self.backdropFile = None
+			if self["backdrop"].instance:
+				self["backdrop"].instance.setPixmap(None)
 		self.eventName = get(title, ("titleText", "text")) or self.eventName
 		self.originalName = get(title, ("originalTitleText", "text"))
 		self.titleId = get(title, "id") or self.titleId
@@ -1495,6 +1618,7 @@ query TitleReviewsRefine {
 		self.synopsis = text2label(self.synopsisTxt)
 		self["VKeyIcon"].boolean = True if self.synopsis else False
 		self["statusbar"].setText(_("IMDb Details parsed"))
+		self.fillFullScreen(title, genres_text, tagline, outline, summary)
 
 	def showDetails(self):
 		self.hideBigPoster()
@@ -1855,6 +1979,7 @@ query TitleReviewsRefine {
 
 	def showResults(self, searchresults):
 		self.resultlist = []
+		self.resultMeta = {}
 		titles = {}
 		for edge in searchresults:
 			x = get(edge, ("node", "entity"), {})
@@ -1883,6 +2008,11 @@ query TitleReviewsRefine {
 						title += " (%s)" % "; ".join(extras)
 					plot = get(series, ("plot", "plotText", "plainText"))
 					self.resultlist.append((title, sid, plot))
+					self.resultMeta[sid] = {
+						"name": get(series, ("titleText", "text")),
+						"info": [x for x in (year and year_text, country) if x],
+						"plot": plot,
+					}
 					i = titles[sid] = len(self.resultlist)
 				title = "- "
 				e = get(x, ("series", "episodeNumber", "episodeNumber"))
@@ -1893,6 +2023,7 @@ query TitleReviewsRefine {
 				title = ""
 				i = len(self.resultlist)
 			title += get(x, ("titleText", "text")) or get(x, "id")
+			baseTitle = title  # Before year/country are appended: the full-screen row shows them apart.
 			country = get(x, ("countriesOfOrigin", "countries", "id"))
 			year = get(x, ("releaseYear", "year"))
 			endYear = get(x, ("releaseYear", "endYear"))
@@ -1917,9 +2048,30 @@ query TitleReviewsRefine {
 				title += " (%s)" % "; ".join(extras)
 			plot = get(x, ("plot", "plotText", "plainText"))
 			self.resultlist.insert(i, (title, get(x, "id"), plot))
+			# Everything the full-screen list row shows (type, year, rating, poster thumbnail...).
+			info = [get(x, ("titleType", "text"))]
+			if year:
+				running = not endYear and get(x, ("titleType", "id")) in ("tvSeries", "tvMiniSeries")  # The id: the text is localised.
+				info.append(yearRange(year, endYear) + ("\u2013" if running else ""))
+			info += [get(x, ("certificate", "rating")), get(x, ("runtime", "displayableProperty", "value", "plainText")),
+				", ".join(get(g, "text") for g in get(x, ("genres", "genres"), []) or [] if get(g, "text"))]
+			self.resultMeta[get(x, "id")] = {
+				"name": baseTitle,
+				"info": [v for v in info if v],
+				"plot": plot,
+				"rating": get(x, ("ratingsSummary", "aggregateRating")),
+				"votes": get(x, ("ratingsSummary", "voteCount")),
+				"image": get(x, ("primaryImage", "url")),
+				"imageSize": (get(x, ("primaryImage", "width")), get(x, ("primaryImage", "height"))),
+			}
 
 		Len = len(self.resultlist)
-		self["menu"].l.setList(self.resultlist)
+		if self.rich:
+			self.richRows = [self.resultEntry(entry) for entry in self.resultlist]
+			self["menu"].l.setList(self.richRows)
+			self.downloadThumbs()
+		else:
+			self["menu"].l.setList(self.resultlist)
 		if Len == 1:
 			self.downloadTitle(self.resultlist[0][0], self.resultlist[0][1])
 		elif Len > 1:
@@ -1936,6 +2088,9 @@ query TitleReviewsRefine {
 		return None
 
 	def searchPlot(self):
+		if self.rich:
+			self.richSearchPlot()
+			return
 		cur = self.currentResult()
 		if cur:
 			self["statusbar"].setText(cur[2] or "")  # The original; the translation follows.
@@ -1955,18 +2110,217 @@ query TitleReviewsRefine {
 		if not cur or not lang:
 			return
 		titleId = cur[1]
-		plot = cur[2]
-		if not plot:
-			return
-
-		def done(translated):
-			# Shown only if the cursor is still on the same entry.
-			if self.isClosed:
+		if self.rich:
+			meta = self.resultMeta.get(titleId, {})
+			plot = meta.get("plot")
+			if not plot or meta.get("plotTranslated"):
 				return
-			current = self.currentResult()
-			if self.Page == 0 and current and current[1] == titleId:
-				self["statusbar"].setText(translated)
+
+			def done(translated):
+				if translated and translated != plot:
+					meta["plotTranslated"] = translated
+					self.refreshResult(titleId)
+		else:
+			plot = cur[2]
+			if not plot:
+				return
+
+			def done(translated):
+				# Shown only if the cursor is still on the same entry.
+				if self.isClosed:
+					return
+				current = self.currentResult()
+				if self.Page == 0 and current and current[1] == titleId:
+					self["statusbar"].setText(translated)
 		deferToThread(imdb_translate, plot, lang).addCallbacks(done, lambda failure: print("[IMDb] plot translation:", failure.getErrorMessage()))
+
+	# ----- full-screen details -----
+	def fillFullScreen(self, title, genres_text, tagline, outline, summary):
+		# Extra widgets of the full-screen layout; harmless with other skins (no such widgets there).
+		from .layout import formatVotes
+		info = [get(title, ("titleType", "text"))]
+		year = get(title, ("releaseYear", "year"))
+		if year:
+			info.append(yearRange(year, get(title, ("releaseYear", "endYear"))))
+		info += [get(title, ("certificate", "rating")), get(title, ("runtime", "displayableProperty", "value", "plainText")), genres_text.replace(" | ", ", ")]
+		self["infoline"].setText(text2label(" \u2022 ".join(x for x in info if x)))
+		rating = get(title, ("ratingsSummary", "aggregateRating"))
+		if rating and self.rich:  # The skin's own IMDB screen keeps its short rating label.
+			votes = formatVotes(get(title, ("ratingsSummary", "voteCount")))
+			self["ratinglabel"].setText(_("User rating") + ": %.1f/10" % rating + (" (%s %s)" % (votes, _("votes")) if votes else ""))
+		self["tagline"].setText(text2label(tagline or ""))
+		plot = outline or summary or ""
+		from .extras import shorten
+		self["plotlabel"].setText(text2label((_("Plot") + ":\n" + shorten(plot, 330)) if plot else ""))
+		if self.videos:
+			self["statusbar"].setText(_("Details loaded. OK = play the trailer"))
+		self.updateRichLayout()
+		if self.rich and config.plugins.imdb.backdrop.value:
+			self.loadImages(self.titleId, self.showBackdrop)
+
+	def loadImages(self, titleId, callback):
+		# Title images (stills, posters...), fetched once per title.
+		if self.imagesFor == titleId and self.images is not None:
+			callback(self.images)
+			return
+		from .extras import fetchTitleImages
+
+		def done(images):
+			if self.isClosed or self.titleId != titleId:
+				return
+			if images:  # Kept only when something came: asked again otherwise.
+				self.images, self.imagesFor = images, titleId
+			callback(images or [])
+		fetchTitleImages(titleId, self.imdbGraphQLHeaders()).addCallback(done)
+
+	def showBackdrop(self, images):
+		# First wide still, darkened (needs Pillow) and drawn behind the details.
+		from .layout import darkenImage, decodeInto, imdbImageUrl
+		wide = [i for i in images if i["width"] >= i["height"] * 1.3]
+		if not wide or not self["backdrop"].instance:
+			return
+		size = self["backdrop"].instance.size()
+		w, h = size.width(), size.height()
+		image = wide[0]
+		titleId = self.titleId
+		target = "/tmp/imdb-backdrop-%s.jpg" % titleId  # Per title.
+
+		def current():
+			return not self.isClosed and self.titleId == titleId
+
+		def downloaded(failed):
+			if failed or not current():
+				safeRemove(target + ".src")
+				return
+			deferToThread(darkenImage, target + ".src", target).addBoth(darkened)
+
+		def darkened(ok):
+			safeRemove(target + ".src")
+			if ok is not True or not current():  # Failed, closed or another title meanwhile.
+				safeRemove(target)
+				return
+			if self.backdropFile and self.backdropFile != target:
+				safeRemove(self.backdropFile)
+			self.backdropFile = target
+			if self["backdrop"].instance:
+				decodeInto(self.backdropLoad, self["backdrop"], target)
+		downloadPage(imdbImageUrl(image["url"], w, h, crop=(image["width"], image["height"])), target + ".src").addBoth(downloaded)
+
+	def paintBackdrop(self, picInfo=None):
+		if self.isClosed:
+			return
+		ptr = self.backdropLoad.getData()
+		if ptr is not None and self["backdrop"].instance:
+			self["backdrop"].instance.setPixmap(ptr)
+			self.updateRichLayout()
+			# ScrollLabels may not take the skin's zPosition for their container: redraw the visible
+			# ones so the backdrop painted underneath doesn't cover their text.
+			for name in SCROLL_LABELS:
+				if self.__dict__.get("_richShown", {}).get(name):
+					refreshScrollLabel(self[name])
+
+	def okPressed(self):
+		# OK on the details page plays the first trailer, like the full-screen hint says.
+		if self.hideBigPoster():
+			return
+		if self.Page == 1 and self.videos:
+			video = self.videos[0]
+			self.playVideo(video[1], video[2])
+		else:
+			self.showDetails()
+
+	# ----- full-screen results list -----
+	def resultEntry(self, entry):
+		from enigma import RT_HALIGN_LEFT, RT_HALIGN_RIGHT, RT_VALIGN_CENTER, RT_VALIGN_TOP, RT_WRAP
+		from Components.MultiContent import MultiContentEntryPixmapAlphaBlend, MultiContentEntryText
+		from .layout import formatVotes, scaler
+		s = scaler()
+		titleId = entry[1]
+		meta = self.resultMeta.get(titleId, {})
+		name = meta.get("name") or entry[0]
+		plot = meta.get("plotTranslated") or meta.get("plot") or entry[2] or ""
+		width = s(1680)
+		row = [entry]
+		thumb = self.thumbs.get(titleId)
+		if thumb:
+			row.append(MultiContentEntryPixmapAlphaBlend(pos=(s(20), s(15)), size=(s(133), s(200)), png=thumb))
+		x = s(175)
+		rating = meta.get("rating")
+		ratingText = ""
+		if rating:
+			ratingText = stars(rating)
+			votes = formatVotes(meta.get("votes"))
+			if votes:
+				ratingText += " (%s)" % votes
+		row.append(MultiContentEntryText(pos=(x, s(12)), size=(width - x - s(20), s(50)), font=0, flags=RT_HALIGN_LEFT | RT_VALIGN_CENTER, text=name, color=0xffffff, color_sel=0xffffff))
+		row.append(MultiContentEntryText(pos=(x, s(66)), size=(width - x - s(300), s(40)), font=1, flags=RT_HALIGN_LEFT | RT_VALIGN_CENTER, text=" \u2022 ".join(meta.get("info", [])), color=0xb0b0b0, color_sel=0xd0d0d0))
+		if ratingText:
+			row.append(MultiContentEntryText(pos=(width - s(300), s(66)), size=(s(280), s(40)), font=1, flags=RT_HALIGN_RIGHT | RT_VALIGN_CENTER, text=ratingText, color=0xf5c518, color_sel=0xf5c518))
+		row.append(MultiContentEntryText(pos=(x, s(112)), size=(width - x - s(20), s(105)), font=2, flags=RT_HALIGN_LEFT | RT_VALIGN_TOP | RT_WRAP, text=plot, color=0xe0e0e0, color_sel=0xffffff))
+		return row
+
+	def refreshResult(self, titleId):
+		# Rebuild one row (thumbnail arrived, plot translated) without moving the selection.
+		if self.isClosed or not self.rich:
+			return
+		rows = getattr(self, "richRows", None)
+		if not rows or len(rows) != len(self.resultlist):
+			return
+		for i, entry in enumerate(self.resultlist):
+			if entry[1] == titleId:
+				rows[i] = self.resultEntry(entry)  # The listbox holds this same list object.
+				try:
+					self["menu"].l.invalidateEntry(i)
+				except Exception:
+					index = listIndex(self["menu"])
+					self["menu"].l.setList(rows)
+					if self["menu"].instance:
+						self["menu"].instance.moveSelectionTo(index)  # Also for row 0.
+
+	THUMB_DOWNLOADS = 3  # At the same time: keeps worker threads free for details and translations.
+
+	def downloadThumbs(self):
+		from .layout import imdbImageUrl, s
+		self.thumbs = {}
+		w, h = s(133), s(200)
+		queue = []
+		for entry in self.resultlist:
+			titleId = entry[1]
+			meta = self.resultMeta.get(titleId, {})
+			if meta.get("image"):
+				queue.append((imdbImageUrl(meta["image"], w, h, crop=meta.get("imageSize")), titleId))
+		self.thumbQueue = queue  # A new search replaces the list; downloads of the old one stop.
+		self.thumbSearch = getattr(self, "thumbSearch", 0) + 1  # Part of the file names: no two writers on one file.
+		for _download in range(self.THUMB_DOWNLOADS):
+			self.nextThumb(queue)
+
+	def nextThumb(self, queue):
+		if self.isClosed or queue is not self.thumbQueue or not queue:
+			return
+		url, titleId = queue.pop(0)
+		filename = "/tmp/imdb-thumb-%d-%s.jpg" % (self.thumbSearch, titleId)
+		downloadPage(url, filename).addBoth(self.gotThumb, titleId, filename, queue).addBoth(lambda result: self.nextThumb(queue))
+
+	def gotThumb(self, failed, titleId, filename, queue):
+		# Callback and errback (failed is then the Failure).
+		if failed or self.isClosed or queue is not self.thumbQueue:
+			safeRemove(filename)
+			return
+		from .layout import loadPixmap
+		try:
+			pixmap = loadPixmap(filename)
+		finally:
+			safeRemove(filename)
+		if pixmap:
+			self.thumbs[titleId] = pixmap
+			self.refreshResult(titleId)
+
+	def richSearchPlot(self):
+		index = listIndex(self["menu"])
+		if index is None or not self.resultlist:
+			return
+		self["statusbar"].setText(_("Result %d/%d") % (index + 1, len(self.resultlist)))
+		self.startPlotTranslation()
 
 	def http_failed(self, failure):
 		if self.isClosed:
@@ -1991,7 +2345,8 @@ query TitleReviewsRefine {
 		if self.isClosed or not self["poster"].instance:
 			return
 		from .layout import decodeInto
-		self["statusbar"].setText(_("IMDb Details parsed"))
+		# Keep the trailer hint of the full-screen layout (the poster comes after it).
+		self["statusbar"].setText(_("Details loaded. OK = play the trailer") if self.rich and self.videos and not big else _("IMDb Details parsed"))
 		if failed:
 			filename = resolveFilename(SCOPE_PLUGINS, "Extensions/IMDb/no_poster.png")
 		else:
