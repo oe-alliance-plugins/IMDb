@@ -4,6 +4,7 @@ from os import makedirs, remove
 from os.path import isdir, split, splitext
 from re import escape, finditer, match, sub
 from shutil import copy
+from threading import Lock
 from time import strftime, strptime
 from urllib.parse import quote_plus
 from twisted.internet.threads import deferToThread
@@ -75,15 +76,82 @@ def writeText(filename, text):
 		f.write(text)
 
 
-def postGraphQL(query, operation_name=None, variables=None, headers=None):
-	# IMDb's public-facing GraphQL is brittle. In practice, the caching endpoint
-	# is often more permissive than api.graphql.imdb.com for anonymous requests.
-	# Keep the payload minimal and inline variables into the query string.
-	payload = {
-		"query": query,
-	}
-	headers = headers or {}
-	return getPage("https://caching.graphql.imdb.com/", data=dumps(payload), headers=headers)
+# IMDb answers the same GraphQL queries on all three hosts. The caching host is tried
+# first; when a host fails (no connection, timeout, HTTP 403/429/5xx, bot check), the
+# request is repeated on the next one, and the host that answered is tried first next time.
+GRAPHQL_HOSTS = ["https://caching.graphql.imdb.com/", "https://api.graphql.imdb.com/", "https://graphql.imdb.com/"]
+GRAPHQL_LOCK = Lock()
+
+
+class IMDbBlocked(Exception):
+	# HTTP 202 with "x-amzn-waf-action": IMDb's bot check (AWS WAF) refused the request.
+	pass
+
+
+def graphQLRequest(query, headers=None):
+	# Blocking: runs in a worker thread. Returns the requests response of the first host
+	# that answered; GraphQL errors in the body are left to the caller.
+	from requests import RequestException, post as requestsPost
+	data = dumps({"query": query})
+	with GRAPHQL_LOCK:
+		hosts = list(GRAPHQL_HOSTS)
+	error = None
+	for host in hosts:
+		try:
+			response = requestsPost(host, data=data, headers=headers or {}, timeout=20)
+		except RequestException as e:
+			error = e
+			continue
+		if response.status_code == 202 and response.headers.get("x-amzn-waf-action"):
+			error = IMDbBlocked(host)
+			continue
+		if response.status_code in (403, 429) or response.status_code >= 500:
+			error = RequestException("HTTP %d" % response.status_code)
+			continue
+		with GRAPHQL_LOCK:  # Worker threads share the list: the host that answered goes first.
+			if host in GRAPHQL_HOSTS and host != GRAPHQL_HOSTS[0]:
+				GRAPHQL_HOSTS.remove(host)
+				GRAPHQL_HOSTS.insert(0, host)
+		return response
+	raise error
+
+
+def graphQLError(response):
+	# The first GraphQL error message of a response, or "" (also for unparsable bodies).
+	try:
+		errors = loads(response.content.decode("utf8")).get("errors")
+	except Exception:
+		return ""
+	return (get(errors, "message") or "") if errors else ""
+
+
+def suggestionSearch(term):
+	# Blocking: runs in a worker thread. IMDb's quick search, as GraphQL-like search edges.
+	# Only English titles and no plots, so it is used only when mainSearch fails.
+	from requests import get as requestsGet
+	from urllib.parse import quote
+	skip = ("tvEpisode", "videoGame", "podcastSeries", "podcastEpisode")
+	r = requestsGet("https://v3.sg.media-imdb.com/suggestion/x/%s.json" % quote(term.lower()), headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
+	r.raise_for_status()
+	edges = []
+	for item in r.json().get("d", []):
+		if not str(item.get("id", "")).startswith("tt") or item.get("qid") in skip:
+			continue
+		years = str(item.get("yr", "")).split("-")
+		image = item.get("i") or {}
+		edges.append({"node": {"entity": {
+			"id": item["id"],
+			"titleText": {"text": item.get("l", "")},
+			"titleType": {"id": item.get("qid", ""), "text": item.get("q", "")},
+			"releaseYear": {"year": item.get("y"), "endYear": int(years[1]) if len(years) > 1 and years[1].isdigit() else None},
+			"primaryImage": {"url": image.get("imageUrl"), "width": image.get("width"), "height": image.get("height")} if image.get("imageUrl") else None,
+		}}})
+	return edges
+
+
+def postGraphQL(query, headers=None):
+	# The query carries its values inline (no GraphQL variables); the request runs in a worker thread.
+	return deferToThread(graphQLRequest, query, headers)
 
 
 def bestPlaybackUrl(video):
@@ -1000,13 +1068,13 @@ query TitleReviewsRefine {
 """ % title_id
 
 	def imdbGraphQLSearch(self):
-		return postGraphQL(self.searchQueryGraphQL(self.eventName), "Search", headers=self.imdbGraphQLHeaders())
+		return postGraphQL(self.searchQueryGraphQL(self.eventName), headers=self.imdbGraphQLHeaders())
 
 	def imdbGraphQLTitle(self, titleId):
-		return postGraphQL(self.storylineQueryGraphQL(titleId), "TitleStoryline", headers=self.imdbGraphQLHeaders())
+		return postGraphQL(self.storylineQueryGraphQL(titleId), headers=self.imdbGraphQLHeaders())
 
 	def imdbGraphQLReviews(self, titleId):
-		return postGraphQL(self.reviewsQueryGraphQL(titleId), "TitleReviews", headers=self.imdbGraphQLHeaders())
+		return postGraphQL(self.reviewsQueryGraphQL(titleId), headers=self.imdbGraphQLHeaders())
 
 	def downloadTitle(self, title, titleId):
 		self["statusbar"].setText(_("Re-Query IMDb: %s...") % (title or titleId))
@@ -1738,7 +1806,7 @@ query TitleReviewsRefine {
 		if self.eventName:
 			self["statusbar"].setText(_("Query IMDb: %s") % self.eventName)
 			download = self.imdbGraphQLSearch()
-			download.addCallback(self.IMDBqueryGraphQL).addErrback(self.http_failed)
+			download.addCallback(self.IMDBqueryGraphQL).addErrback(self.searchFailed)
 
 		else:
 			self["statusbar"].setText(_("Couldn't get event name"))
@@ -1751,10 +1819,39 @@ query TitleReviewsRefine {
 			data = loads(response.content.decode("utf8"))
 			searchresults = data["data"]["mainSearch"]["edges"]
 		except Exception as e:
-			self["detailslabel"].setText(_("IMDb query failed!"))
 			print("[IMDB] GraphQL search parse failed:", str(e), "payload=", response.content[:500])
+			self.searchSuggestions(graphQLError(response) or str(e))
 			return
 		self.showResults(searchresults)
+
+	def searchFailed(self, failure):
+		if self.isClosed:
+			return
+		self.http_failed(failure)
+		self.searchSuggestions(self["statusbar"].getText())
+
+	def searchSuggestions(self, reason):
+		# Emergency search when mainSearch fails: IMDb's quick-search suggestions (English titles only).
+		if self.isClosed:
+			return
+		print("[IMDb] search failed (%s), trying the suggestion search" % reason)
+
+		def failed(failure):
+			if not self.isClosed:
+				self["detailslabel"].setText(_("IMDb query failed!"))
+				self["statusbar"].setText(reason)
+		deferToThread(suggestionSearch, self.eventName).addCallback(self.gotSuggestions, reason).addErrback(failed)
+
+	def gotSuggestions(self, edges, reason):
+		if self.isClosed:
+			return
+		if not edges:
+			self["detailslabel"].setText(_("IMDb query failed!"))
+			self["statusbar"].setText(reason)
+			return
+		self.showResults(edges)
+		if len(self.resultlist) > 1:
+			self["statusbar"].setText(_("IMDb search failed, showing quick-search results (English titles)"))
 
 	def showResults(self, searchresults):
 		self.resultlist = []
@@ -1876,7 +1973,9 @@ query TitleReviewsRefine {
 			return
 		from requests import ConnectionError, RequestException, Timeout  # The worker has loaded requests before reporting a request failure.
 		text = _("IMDb Download failed")
-		if isinstance(failure.value, ConnectionError):
+		if isinstance(failure.value, IMDbBlocked):
+			error_message = _("IMDb blocked the request (bot check)")
+		elif isinstance(failure.value, ConnectionError):
 			error_message = _("connection error")
 		elif isinstance(failure.value, Timeout):
 			error_message = _("timeout")
