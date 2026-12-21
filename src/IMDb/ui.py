@@ -1898,6 +1898,15 @@ query TitleReviewsRefine {
 			from .extras import IMDbEpisodes  # Loaded only when the episode guide is opened.
 			self.session.open(IMDbEpisodes, self.titleId, self.eventName, self.seasonsTotal, headers=self.imdbGraphQLHeaders())
 
+	def openCharts(self):
+		from .extras import charts  # Loaded only when the charts are opened.
+		self.session.openWithCallback(self.chartCallback, ChoiceBox, title=_("IMDb charts"), list=[(name, chartType) for chartType, name in charts()])
+
+	def chartCallback(self, ret=None):
+		if ret:
+			from .extras import IMDbChart
+			self.session.open(IMDbChart, ret[1], ret[0], headers=self.imdbGraphQLHeaders())
+
 	def openSeries(self):
 		if self.seriesInfo:
 			self.session.open(IMDB, self.seriesInfo[1] or self.seriesInfo[0], imdbId=self.seriesInfo[0])
@@ -1919,6 +1928,7 @@ query TitleReviewsRefine {
 				entries.append((_("Open the series") + (": " + self.seriesInfo[1] if self.seriesInfo[1] else ""), self.openSeries))
 		entries.extend((
 			(_("Enter search"), self.openVirtualKeyBoard),
+			(_("IMDb charts"), self.openCharts),
 			(_("Setup"), self.setup),
 		))
 

@@ -562,3 +562,111 @@ class IMDbEpisodes(Screen, HelpableScreen):
 		ep = self.currentEpisode()
 		if ep:
 			self.session.open(IMDB, get(ep, ("titleText", "text")), imdbId=get(ep, "id"))
+
+
+def charts():
+	# IMDb charts (chartTitles): (chart type, menu label). Tested live; IMDb localises the titles.
+	# A function, so the labels follow a language change without a restart.
+	return (
+		("TOP_RATED_MOVIES", _("Top 250 movies")),
+		("TOP_RATED_TV_SHOWS", _("Top 250 TV shows")),
+		("MOST_POPULAR_MOVIES", _("Most popular movies")),
+		("MOST_POPULAR_TV_SHOWS", _("Most popular TV shows")),
+		("LOWEST_RATED_MOVIES", _("Lowest rated movies")),
+	)
+
+
+class IMDbChart(Screen, HelpableScreen):
+	# enigma2 clears the instance dict when a screen closes: late callbacks then see this class value.
+	isClosed = True
+
+	def __init__(self, session, chartType, chartName, headers=None):
+		Screen.__init__(self, session)
+		HelpableScreen.__init__(self)
+		self.skinName = "IMDbChart"
+		self.skin = screenSkin("IMDbChart", """
+	<widget name="list" position="80,150" size="1760,765" font="Regular;32" itemHeight="51" scrollbarMode="showOnDemand" %(list)s zPosition="2" />
+""" % {"list": LIST % {"bg": C_BG, "sel": C_SEL, "text": C_TEXT}}, keys=("red",), menu=False)
+		self.chartType = chartType
+		self.headers = headers or {}
+		self.titles = []
+		self.isClosed = False
+		self.setTitle(_("IMDb charts") + ": " + chartName)
+		self["key_red"] = Label(_("Exit"))
+		self["list"] = MenuList([])
+		self["statusbar"] = Label(_("Query IMDb: %s") % chartName)
+		self["actionsOk"] = HelpableActionMap(self, "OkCancelActions", {
+			"cancel": (self.close, _("Exit")),
+			"ok": (self.openTitle, _("Show details of the selected title")),
+		}, -2)
+		self["actionsColor"] = HelpableActionMap(self, "ColorActions", {
+			"red": (self.close, _("Exit")),
+		}, -2)
+		self["actionsDir"] = HelpableActionMap(self, "DirectionActions", {
+			"up": (lambda: self.moveCursor("moveUp"), _("Previous title")),
+			"down": (lambda: self.moveCursor("moveDown"), _("Next title")),
+			"left": (lambda: self.moveCursor("pageUp"), _("Previous page")),
+			"right": (lambda: self.moveCursor("pageDown"), _("Next page")),
+		}, -2)
+		self["actionsChannel"] = HelpableActionMap(self, "ChannelSelectBaseActions", {
+			"nextBouquet": (lambda: self.moveCursor("pageUp"), _("Previous page")),
+			"prevBouquet": (lambda: self.moveCursor("pageDown"), _("Next page")),
+		}, -2)
+		self.onClose.append(self.markClosed)
+		self.onLayoutFinish.append(self.download)
+
+	def markClosed(self):
+		self.isClosed = True
+
+	def moveCursor(self, how):
+		index = moveList(self["list"], how)
+		if self.titles:
+			self["statusbar"].setText("%d/%d" % (index + 1, len(self.titles)))
+
+	def download(self):
+		node = """id
+          titleText { text }
+          titleType { id text }
+          releaseYear { year endYear }
+          %s"""
+		queries = ["""query { chartTitles(first: 250, chart: { chartType: %s }) {
+    edges { currentRank node { %s } }
+  } }""" % (self.chartType, node % extra) for extra in ("ratingsSummary { aggregateRating voteCount }", "")]
+
+		def accept(data):
+			edges = get(data, ("chartTitles", "edges"), []) or []
+			return [edge for edge in edges if get(edge, ("node", "id"))] or None
+
+		fetchInThread(queries, self.headers, accept).addCallback(self.gotChart)
+
+	def gotChart(self, edges):
+		if self.isClosed:
+			return
+		self.titles = []
+		rows = []
+		for i, edge in enumerate(edges or []):
+			node = get(edge, "node", {})
+			rank = get(edge, "currentRank") or i + 1
+			text = "%d.  %s" % (rank, get(node, ("titleText", "text")) or "?")
+			extras = []
+			year = get(node, ("releaseYear", "year"))
+			if year:
+				extras.append(yearRange(year, get(node, ("releaseYear", "endYear"))))
+			typ = get(node, ("titleType", "text"))
+			if typ and get(node, ("titleType", "id")) != "movie":  # The id: the text is localised.
+				extras.append(typ)
+			if extras:
+				text += " (%s)" % ", ".join(extras)
+			rating = get(node, ("ratingsSummary", "aggregateRating"))
+			if rating:
+				text += "   " + stars(rating)
+			self.titles.append((get(node, "id"), get(node, ("titleText", "text"))))
+			rows.append((text, get(node, "id")))  # Two elements: see IMDbPerson.gotPerson.
+		self["list"].setList(rows)
+		self["statusbar"].setText("1/%d" % len(rows) if rows else _("IMDb Download failed"))
+
+	def openTitle(self):
+		index = listIndex(self["list"])
+		if self.titles and 0 <= index < len(self.titles):
+			titleId, name = self.titles[index]
+			self.session.open(IMDB, name or titleId, imdbId=titleId)
