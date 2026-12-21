@@ -21,7 +21,7 @@ from Components.Pixmap import Pixmap
 from Components.PluginComponent import plugins
 from Components.ProgressBar import ProgressBar
 from Components.ScrollLabel import ScrollLabel
-
+from Components.Slider import Slider
 from Components.Sources.Boolean import Boolean
 from Components.Sources.StaticText import StaticText
 from Screens.ChoiceBox import ChoiceBox
@@ -33,7 +33,7 @@ from Screens.VirtualKeyBoard import VirtualKeyBoard
 from Tools.Directories import SCOPE_PLUGINS, fileExists, isPluginInstalled, resolveFilename
 
 from . import _, ngettext, __version__
-from .layout import stars, yearRange
+from .layout import nativeRing, stars, yearRange
 from .plugin import config
 
 
@@ -358,14 +358,19 @@ def refreshScrollLabel(label):
 
 def fullScreenSkin():
 	# The plugin's own full-screen layout (see layout.py): 1920-based, scaled to HD/FHD/WQHD/UHD.
-	from .layout import C_ACCENT, C_BG, C_DIM, C_LINK, C_SEL, C_TEXT, screenSkin
+	from .layout import C_ACCENT, C_BG, C_DIM, C_LINK, C_SEL, C_TEXT, nativeRing, screenSkin
+	# The ring is drawn by eSlider; the arc colour follows the rating (fillFullScreen). Images without
+	# orCircular show the rating number only.
+	ring = '<widget name="ring" position="565,298" size="80,80" orientation="orCircular" foregroundColor="%s" borderColor="#00303030" ringWidth="6" transparent="1" zPosition="2" />' % C_ACCENT if nativeRing() else ""
 	return screenSkin("IMDbFullScreen", """
 	<widget name="backdrop" position="0,120" size="1920,810" zPosition="-1" alphatest="on" />
 	<widget name="poster" position="85,165" size="430,645" zPosition="2" alphatest="on" />
 	<widget source="title" render="Label" position="560,160" size="1280,72" font="Regular;54" valign="center" foregroundColor="%(accent)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="infoline" position="560,236" size="1280,46" font="Regular;30" valign="center" foregroundColor="%(dim)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
-	<widget name="ratinglabel" position="560,298" size="1280,42" font="Regular;31" valign="center" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
-	<widget name="tagline" position="560,340" size="1280,40" font="Regular;29" valign="center" foregroundColor="%(link)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	%(ring)s
+	<widget name="ringtext" position="565,298" size="80,80" font="Regular;24" halign="center" valign="center" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="3" />
+	<widget name="ratinglabel" position="670,298" size="1170,42" font="Regular;31" valign="center" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
+	<widget name="tagline" position="670,340" size="1170,40" font="Regular;29" valign="center" foregroundColor="%(link)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="plotlabel" position="560,398" size="1280,212" font="Regular;31" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="detailslabel" position="560,620" size="600,295" font="Regular;29" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="castbar" position="1185,624" size="5,285" backgroundColor="%(link)s" zPosition="2" />
@@ -373,7 +378,7 @@ def fullScreenSkin():
 	<widget name="extralabel" position="85,245" size="1750,670" font="Regular;30" foregroundColor="%(text)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="resultsheader" position="110,140" size="1700,70" font="Regular;46" halign="center" valign="center" foregroundColor="%(accent)s" backgroundColor="%(bg)s" transparent="1" zPosition="2" />
 	<widget name="menu" position="110,225" size="1700,690" itemHeight="230" scrollbarMode="showOnDemand" backgroundColor="%(bg)s" backgroundColorSelected="%(sel)s" foregroundColor="%(text)s" foregroundColorSelected="%(text)s" transparent="1" zPosition="2" />
-""" % {"accent": C_ACCENT, "bg": C_BG, "dim": C_DIM, "link": C_LINK, "sel": C_SEL, "text": C_TEXT})
+""" % {"accent": C_ACCENT, "bg": C_BG, "dim": C_DIM, "link": C_LINK, "sel": C_SEL, "text": C_TEXT, "ring": ring})
 
 
 STARS_WIDTHS = (210, 315, 420, 630)  # starsbar_*.png: 210 px (HD) and the larger ones per resolution.
@@ -489,10 +494,18 @@ class IMDB(Screen, HelpableScreen):
 		# Widgets of the full-screen layout (ignored by skins that don't place them).
 		self["backdrop"] = Pixmap()
 		self["infoline"] = Label("")
+		# Rating ring: a circular Slider where eSlider supports it (also usable by image skins:
+		# <widget name="ring" orientation="orCircular" ... />); without it only ringtext shows the rating.
+		self.nativeRing = nativeRing()
+		self["ring"] = Slider(0, 100)
+		self["ringtext"] = Label("")
+		self["ring"].hide()
+		self["ringtext"].hide()
 		self["tagline"] = Label("")
 		self["plotlabel"] = Label("")
 		self["resultsheader"] = Label(_("Please select the matching entry"))
 		self["castbar"] = Label("")
+		self.hasRating = False
 		self.backdropFile = None
 		self.backdropLoad = ePicLoad()
 		self.backdropLoad.PictureData.get().append(self.paintBackdrop)
@@ -593,6 +606,8 @@ class IMDB(Screen, HelpableScreen):
 				visible.add("detailslabel")
 		elif page == 1:
 			visible.update(details)
+			if self.hasRating:
+				visible.update(("ring", "ringtext"))
 		else:
 			visible.add("extralabel")
 		if page != 0 and self.backdropFile:
@@ -600,7 +615,7 @@ class IMDB(Screen, HelpableScreen):
 		if not getattr(self, "instance", None):
 			return  # Widgets not created yet: hiding a ScrollLabel now can leave it blank for good on some images.
 		shown = self.__dict__.setdefault("_richShown", {})
-		for name in details + ("menu", "resultsheader", "extralabel", "backdrop"):
+		for name in details + ("menu", "resultsheader", "extralabel", "backdrop", "ring", "ringtext"):
 			if name in visible:
 				self[name].show()
 				if name in SCROLL_LABELS and not shown.get(name):
@@ -641,6 +656,21 @@ class IMDB(Screen, HelpableScreen):
 		self.reviews = []
 		self.spoilers = False
 
+	def skinRing(self):
+		# The skin's IMDB screen places the rating ring: it takes the place of the stars and the rating text.
+		# Not the instance: enigma2 creates one also for widgets the skin lacks, only skinAttributes stays empty.
+		return self.nativeRing and not self.rich and bool(getattr(self["ring"], "skinAttributes", None))
+
+	def showStars(self, show):
+		# Rating graphics of the skin's IMDB screen: the stars bar, or the ring with the rating inside.
+		# The full-screen layout shows its ring in updateRichLayout().
+		ring = self.skinRing()
+		for name in ("stars", "starsbg", "ring", "ringtext"):
+			if show and name.startswith("ring") == ring:
+				self[name].show()
+			else:
+				self[name].hide()
+
 	def pageUp(self):
 		if self.hideBigPoster():
 			return
@@ -671,8 +701,7 @@ class IMDB(Screen, HelpableScreen):
 
 		if (self.Page != 0 or force) and self.resultlist:
 			self["menu"].show()
-			self["stars"].hide()
-			self["starsbg"].hide()
+			self.showStars(False)
 			self["ratinglabel"].hide()
 			self["castlabel"].hide()
 			self["poster"].hide()
@@ -1526,11 +1555,16 @@ query TitleReviewsRefine {
 		rating = get(title, ("ratingsSummary", "aggregateRating"))
 		if rating:
 			self.ratingstars = int(10 * round(rating, 1))
-			self["ratinglabel"].setText("%s: %.1f / 10" % (_("IMDb rating"), rating))
-			self["stars"].show()
+			if self.skinRing():  # The rating is in the ring: the label shows the votes.
+				from .layout import formatVotes
+				votes = formatVotes(get(title, ("ratingsSummary", "voteCount")))
+				self["ratinglabel"].setText("%s %s" % (votes, _("votes")) if votes else "")
+			else:
+				self["ratinglabel"].setText("%s: %.1f / 10" % (_("IMDb rating"), rating))
 			self["stars"].setValue(self.ratingstars)
-			self["starsbg"].show()
+			self.showStars(True)
 		else:
+			self.showStars(False)
 			self["ratinglabel"].setText(_("no user rating yet"))
 
 		cast = get(title, ("castV2", "credits"))
@@ -1792,9 +1826,8 @@ query TitleReviewsRefine {
 		if self.Page in (2, 3, 4):
 			self["extralabel"].hide()
 			if self.ratingstars > 0:
-				self["starsbg"].show()
-				self["stars"].show()
 				self["stars"].setValue(self.ratingstars)
+				self.showStars(True)
 
 			self.Page = 1
 			self.updateYellow()
@@ -1809,8 +1842,7 @@ query TitleReviewsRefine {
 			self["detailslabel"].hide()
 			self["castlabel"].hide()
 			self["poster"].hide()
-			self["stars"].hide()
-			self["starsbg"].hide()
+			self.showStars(False)
 			self["ratinglabel"].hide()
 		if reviews:
 			if self.Page == 4:
@@ -2093,8 +2125,7 @@ query TitleReviewsRefine {
 			self["castlabel"].show()
 			self["detailslabel"].show()
 			self["poster"].hide()
-			self["stars"].hide()
-			self["starsbg"].hide()
+			self.showStars(False)
 			self.getIMDB(search=True)
 
 	def getIMDB(self, search=False):
@@ -2355,7 +2386,7 @@ query TitleReviewsRefine {
 	# ----- full-screen details -----
 	def fillFullScreen(self, title, genres_text, tagline, outline, summary):
 		# Extra widgets of the full-screen layout; harmless with other skins (no such widgets there).
-		from .layout import formatVotes
+		from .layout import formatVotes, ringColour
 		info = [get(title, ("titleType", "text"))]
 		year = get(title, ("releaseYear", "year"))
 		if year:
@@ -2363,9 +2394,17 @@ query TitleReviewsRefine {
 		info += [get(title, ("certificate", "rating")), get(title, ("runtime", "displayableProperty", "value", "plainText")), genres_text.replace(" | ", ", ")]
 		self["infoline"].setText(text2label(" \u2022 ".join(x for x in info if x)))
 		rating = get(title, ("ratingsSummary", "aggregateRating"))
-		if rating and self.rich:  # The skin's own IMDB screen keeps its short rating label.
+		self.hasRating = bool(rating)
+		if rating:
 			votes = formatVotes(get(title, ("ratingsSummary", "voteCount")))
-			self["ratinglabel"].setText(_("User rating") + ": %.1f/10" % rating + (" (%s %s)" % (votes, _("votes")) if votes else ""))
+			if self.rich:  # The skin's own IMDB screen keeps its short rating label.
+				self["ratinglabel"].setText(_("User rating") + ": %.1f/10" % rating + (" (%s %s)" % (votes, _("votes")) if votes else ""))
+			self["ringtext"].setText("%.1f" % rating)
+			if self.nativeRing:
+				if self["ring"].instance:
+					from enigma import gRGB
+					self["ring"].instance.setForegroundColor(gRGB(*ringColour(rating)))
+				self["ring"].setValue(round(rating * 10))
 		self["tagline"].setText(text2label(tagline or ""))
 		plot = outline or summary or ""
 		from .extras import shorten

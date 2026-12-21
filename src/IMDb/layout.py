@@ -49,7 +49,7 @@ def scaleSkin(skin):
 			value = value.strip()
 			values.append(str(round(int(value) * f)) if value.lstrip("-").isdigit() else value)
 		return '%s="%s"' % (match.group(1), ",".join(values))
-	skin = sub(r'\b(position|size|itemHeight|scrollbarWidth|borderWidth|scrollbarSliderBorderWidth)="([^"]+)"', scaleValues, skin)
+	skin = sub(r'\b(position|size|itemHeight|scrollbarWidth|borderWidth|scrollbarSliderBorderWidth|ringWidth)="([^"]+)"', scaleValues, skin)
 	return sub(r'font="(\w+);(\d+)"', lambda m: 'font="%s;%d"' % (m.group(1), max(10, round(int(m.group(2)) * f))), skin)
 
 
@@ -82,6 +82,21 @@ def screenSkin(name, body, keys=("red", "green", "yellow", "blue"), menu=True, s
 
 def pluginFile(name):
 	return resolveFilename(SCOPE_PLUGINS, "Extensions/IMDb/" + name)
+
+
+def ringColour(rating):
+	# Red below 5, IMDb yellow up to 7, green from 7.
+	if rating < 5:
+		return (230, 64, 51)
+	if rating < 7:
+		return (245, 197, 24)
+	return (77, 199, 89)
+
+
+def nativeRing():
+	# openATV's eSlider can draw a ring itself (orientation="orCircular"); older images can't.
+	from enigma import eSlider
+	return hasattr(eSlider, "orCircular")
 
 
 def yearRange(year, endYear):
