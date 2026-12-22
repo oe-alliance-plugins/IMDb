@@ -268,6 +268,7 @@ def get(json, path, default=""):
 			pass
 	return json
 
+
 TRANSLATE_CHUNK = 4000  # Characters per request; longer texts are split on paragraph/sentence boundaries.
 _translateCache = {}
 
