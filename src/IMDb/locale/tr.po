@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: enigma2 IMDb Plugin Turkish locale\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:13+0100\n"
+"POT-Creation-Date: 2026-12-24 01:30+0100\n"
 "PO-Revision-Date: 2009-09-22 13:17+0200\n"
 "Last-Translator: esmos <kucukogul@gmail.com>\n"
 "Language-Team: http://hobiagaci.com <z.veyisoglu@hobiagaci.com>\n"
@@ -37,6 +37,9 @@ msgstr "%s / %s"
 msgid "** Spoiler **"
 msgstr "** Spoiler **"
 
+msgid "About IMDb"
+msgstr ""
+
 msgid "Always search in English"
 msgstr "Her zaman İngilizce ara"
 
@@ -48,6 +51,9 @@ msgstr "IMDb'den başlıkları ve metinleri arayüz dili yerine İngilizce iste.
 
 msgid "Aspect ratio"
 msgstr "En boy oranı"
+
+msgid "Author"
+msgstr ""
 
 msgid "Biography"
 msgstr "Biyografi"
@@ -72,6 +78,9 @@ msgstr "Renk"
 
 msgid "Connections"
 msgstr "Bağlantılar"
+
+msgid "Contributors"
+msgstr ""
 
 msgid "Couldn't get event name"
 msgstr "Program adı alınamadı"
@@ -201,9 +210,6 @@ msgstr ""
 msgid "IMDb blocked the request (bot check)"
 msgstr ""
 
-msgid "IMDb can not get Movie Information to write to .txt file!"
-msgstr ""
-
 msgid "IMDb charts"
 msgstr ""
 
@@ -267,6 +273,9 @@ msgid_plural "Languages"
 msgstr[0] "Dil"
 msgstr[1] "Diller"
 
+msgid "License"
+msgstr ""
+
 msgid "Loading..."
 msgstr "Yükleniyor..."
 
@@ -285,7 +294,13 @@ msgstr ""
 msgid "Most popular movies"
 msgstr ""
 
+msgid "Move down a screen"
+msgstr ""
+
 msgid "Move the selection"
+msgstr ""
+
+msgid "Move up a screen"
 msgstr ""
 
 msgid "Next"
@@ -342,6 +357,9 @@ msgstr "Seçili öğeyi aç"
 
 msgid "Open the series"
 msgstr "Diziyi aç"
+
+msgid "Overwrite the existing files?"
+msgstr ""
 
 msgid "Page"
 msgstr "Sayfa"
@@ -531,6 +549,9 @@ msgstr "Süre, tür ve kategorileri göster. Bir sonraki IMDb aramasında geçer
 msgid "Sound mix"
 msgstr "Ses karışımı"
 
+msgid "Source code"
+msgstr ""
+
 msgid "Still"
 msgstr "Kare"
 
@@ -554,6 +575,9 @@ msgstr "Slogan"
 
 msgid "The Internet Movie Database"
 msgstr "Internet Film Veritabanı (imdb.com)"
+
+msgid "This is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License. It is distributed without any warranty."
+msgstr ""
 
 msgid "This option allows you to add words/phrases for IMDb to ignore when searching. Please separate the words/phrases with commas."
 msgstr "IMDb'nin aramada yok sayacağı kelime veya ifadeler, virgülle ayrılmış."
@@ -579,6 +603,9 @@ msgstr "Metinleri çevir"
 msgid "Translating..."
 msgstr "Çevriliyor..."
 
+msgid "Translations"
+msgstr ""
+
 msgid "Trivia"
 msgstr "İlginç bilgiler"
 
@@ -590,6 +617,9 @@ msgstr "Kullanıcı puanı"
 
 msgid "User reviews"
 msgstr "Kullanıcı incelemeleri"
+
+msgid "Version"
+msgstr ""
 
 msgid "Video"
 msgstr "Video"

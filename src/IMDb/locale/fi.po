@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: enigma2-plugins 3.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:13+0100\n"
+"POT-Creation-Date: 2026-12-24 01:30+0100\n"
 "PO-Revision-Date: 2026-11-21 18:36+0200\n"
 "Last-Translator: Orlandox\n"
 "Language-Team: Samzan/Kojo/Orlandox\n"
@@ -36,6 +36,9 @@ msgstr "%s / %s"
 msgid "** Spoiler **"
 msgstr "** Juonipaljastus **"
 
+msgid "About IMDb"
+msgstr ""
+
 msgid "Always search in English"
 msgstr ""
 
@@ -47,6 +50,9 @@ msgstr ""
 
 msgid "Aspect ratio"
 msgstr "Kuvasuhde"
+
+msgid "Author"
+msgstr ""
 
 msgid "Biography"
 msgstr ""
@@ -71,6 +77,9 @@ msgstr "Väri"
 
 msgid "Connections"
 msgstr "Yhteydet"
+
+msgid "Contributors"
+msgstr ""
 
 msgid "Couldn't get event name"
 msgstr "Ohjelman nimeä ei saatu"
@@ -200,9 +209,6 @@ msgstr ""
 msgid "IMDb blocked the request (bot check)"
 msgstr ""
 
-msgid "IMDb can not get Movie Information to write to .txt file!"
-msgstr "IMDb ei saanut elokuvan tietoja tallennettua tekstitiedostoon!"
-
 msgid "IMDb charts"
 msgstr ""
 
@@ -266,6 +272,9 @@ msgid_plural "Languages"
 msgstr[0] "Kieli"
 msgstr[1] "Kielet"
 
+msgid "License"
+msgstr ""
+
 msgid "Loading..."
 msgstr ""
 
@@ -284,7 +293,13 @@ msgstr ""
 msgid "Most popular movies"
 msgstr ""
 
+msgid "Move down a screen"
+msgstr ""
+
 msgid "Move the selection"
+msgstr ""
+
+msgid "Move up a screen"
 msgstr ""
 
 msgid "Next"
@@ -340,6 +355,9 @@ msgid "Open the selected item"
 msgstr ""
 
 msgid "Open the series"
+msgstr ""
+
+msgid "Overwrite the existing files?"
 msgstr ""
 
 msgid "Page"
@@ -530,6 +548,9 @@ msgstr "Näytä kesto, tyyppi ja genret. Tulee voimaan, kun IMDb:stä tehdään 
 msgid "Sound mix"
 msgstr "Ääniformaatti"
 
+msgid "Source code"
+msgstr ""
+
 msgid "Still"
 msgstr ""
 
@@ -553,6 +574,9 @@ msgstr "Iskulause"
 
 msgid "The Internet Movie Database"
 msgstr "The Internet Movie Database"
+
+msgid "This is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License. It is distributed without any warranty."
+msgstr ""
 
 msgid "This option allows you to add words/phrases for IMDb to ignore when searching. Please separate the words/phrases with commas."
 msgstr "Tämän vaihtoehdon avulla voit lisätä sanoja/lauseita, joita IMDb jättää huomiotta haussa. Erota sanat/lauseet pilkuilla."
@@ -578,6 +602,9 @@ msgstr "Käännä tekstit"
 msgid "Translating..."
 msgstr ""
 
+msgid "Translations"
+msgstr ""
+
 msgid "Trivia"
 msgstr "Nippelitieto"
 
@@ -589,6 +616,9 @@ msgstr ""
 
 msgid "User reviews"
 msgstr "Käyttäjäarvostelut"
+
+msgid "Version"
+msgstr ""
 
 msgid "Video"
 msgstr ""

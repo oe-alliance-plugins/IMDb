@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Enigma 2 IMDb Plugin\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:13+0100\n"
+"POT-Creation-Date: 2026-12-24 01:30+0100\n"
 "PO-Revision-Date: 2018-04-24 21:43+0200\n"
 "Last-Translator: Rob van der Does <RobvanderDoes@Gmail.com>\n"
 "Language-Team: Andy Blackburn/Rob van der Does\n"
@@ -38,6 +38,9 @@ msgstr "%s van %s"
 msgid "** Spoiler **"
 msgstr "** Spoiler **"
 
+msgid "About IMDb"
+msgstr ""
+
 msgid "Always search in English"
 msgstr "Altijd in het Engels zoeken"
 
@@ -49,6 +52,9 @@ msgstr "Titels en teksten van IMDb in het Engels ophalen in plaats van in de taa
 
 msgid "Aspect ratio"
 msgstr "Beeldverhouding"
+
+msgid "Author"
+msgstr ""
 
 msgid "Biography"
 msgstr "Biografie"
@@ -73,6 +79,9 @@ msgstr "Kleur"
 
 msgid "Connections"
 msgstr "Verbanden"
+
+msgid "Contributors"
+msgstr ""
 
 msgid "Couldn't get event name"
 msgstr "Kan de programmanaam niet ophalen"
@@ -202,9 +211,6 @@ msgstr ""
 msgid "IMDb blocked the request (bot check)"
 msgstr ""
 
-msgid "IMDb can not get Movie Information to write to .txt file!"
-msgstr "IMDb kan filminformatie niet naar .txt bestand schrijven!"
-
 msgid "IMDb charts"
 msgstr ""
 
@@ -268,6 +274,9 @@ msgid_plural "Languages"
 msgstr[0] "Taal"
 msgstr[1] "Talen"
 
+msgid "License"
+msgstr ""
+
 msgid "Loading..."
 msgstr "Laden..."
 
@@ -286,7 +295,13 @@ msgstr ""
 msgid "Most popular movies"
 msgstr ""
 
+msgid "Move down a screen"
+msgstr ""
+
 msgid "Move the selection"
+msgstr ""
+
+msgid "Move up a screen"
 msgstr ""
 
 msgid "Next"
@@ -343,6 +358,9 @@ msgstr "Gekozen item openen"
 
 msgid "Open the series"
 msgstr "Serie openen"
+
+msgid "Overwrite the existing files?"
+msgstr ""
 
 msgid "Page"
 msgstr "Pagina"
@@ -532,6 +550,9 @@ msgstr "Speelduur, type en genres tonen. Werkt vanaf de volgende IMDb-zoekopdrac
 msgid "Sound mix"
 msgstr "Geluidsmix"
 
+msgid "Source code"
+msgstr ""
+
 msgid "Still"
 msgstr "Filmbeeld"
 
@@ -555,6 +576,9 @@ msgstr "Slogan"
 
 msgid "The Internet Movie Database"
 msgstr "De Internet Movie Database"
+
+msgid "This is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License. It is distributed without any warranty."
+msgstr ""
 
 msgid "This option allows you to add words/phrases for IMDb to ignore when searching. Please separate the words/phrases with commas."
 msgstr "Woorden of zinnen die IMDb bij het zoeken moet negeren, gescheiden door komma's."
@@ -580,6 +604,9 @@ msgstr "Teksten vertalen"
 msgid "Translating..."
 msgstr "Vertalen..."
 
+msgid "Translations"
+msgstr ""
+
 msgid "Trivia"
 msgstr "Wetenswaardigheden"
 
@@ -591,6 +618,9 @@ msgstr "Gebruikerswaardering"
 
 msgid "User reviews"
 msgstr "Gebruikersrecensies"
+
+msgid "Version"
+msgstr ""
 
 msgid "Video"
 msgstr "Video"

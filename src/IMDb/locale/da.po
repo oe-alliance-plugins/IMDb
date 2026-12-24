@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Enigma 2 IMDb Plugin\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:13+0100\n"
+"POT-Creation-Date: 2026-12-24 01:30+0100\n"
 "PO-Revision-Date: 2020-06-07 16:07+0200\n"
 "Last-Translator: \n"
 "Language-Team: Danskholdet <dk-translation@pm.me>\n"
@@ -33,6 +33,9 @@ msgstr ""
 msgid "** Spoiler **"
 msgstr ""
 
+msgid "About IMDb"
+msgstr ""
+
 msgid "Always search in English"
 msgstr ""
 
@@ -43,6 +46,9 @@ msgid "Ask IMDb for English titles and texts instead of the user interface langu
 msgstr ""
 
 msgid "Aspect ratio"
+msgstr ""
+
+msgid "Author"
 msgstr ""
 
 msgid "Biography"
@@ -69,6 +75,9 @@ msgstr ""
 #, fuzzy
 msgid "Connections"
 msgstr "Kanalvalg"
+
+msgid "Contributors"
+msgstr ""
 
 #, fuzzy
 msgid "Couldn't get event name"
@@ -203,9 +212,6 @@ msgstr ""
 msgid "IMDb blocked the request (bot check)"
 msgstr ""
 
-msgid "IMDb can not get Movie Information to write to .txt file!"
-msgstr ""
-
 msgid "IMDb charts"
 msgstr ""
 
@@ -274,6 +280,9 @@ msgid_plural "Languages"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "License"
+msgstr ""
+
 msgid "Loading..."
 msgstr ""
 
@@ -292,7 +301,13 @@ msgstr ""
 msgid "Most popular movies"
 msgstr ""
 
+msgid "Move down a screen"
+msgstr ""
+
 msgid "Move the selection"
+msgstr ""
+
+msgid "Move up a screen"
 msgstr ""
 
 msgid "Next"
@@ -348,6 +363,9 @@ msgid "Open the selected item"
 msgstr ""
 
 msgid "Open the series"
+msgstr ""
+
+msgid "Overwrite the existing files?"
 msgstr ""
 
 msgid "Page"
@@ -547,6 +565,9 @@ msgstr "Vis alt IMDb titelinformation for en film eller serie, inklusiv f.eks. a
 msgid "Sound mix"
 msgstr ""
 
+msgid "Source code"
+msgstr ""
+
 msgid "Still"
 msgstr ""
 
@@ -570,6 +591,9 @@ msgstr ""
 
 msgid "The Internet Movie Database"
 msgstr "Internet Filmdatabasen"
+
+msgid "This is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License. It is distributed without any warranty."
+msgstr ""
 
 #, fuzzy
 msgid "This option allows you to add words/phrases for IMDb to ignore when searching. Please separate the words/phrases with commas."
@@ -596,6 +620,9 @@ msgstr ""
 msgid "Translating..."
 msgstr ""
 
+msgid "Translations"
+msgstr ""
+
 msgid "Trivia"
 msgstr ""
 
@@ -606,6 +633,9 @@ msgid "User rating"
 msgstr ""
 
 msgid "User reviews"
+msgstr ""
+
+msgid "Version"
 msgstr ""
 
 msgid "Video"

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: enigma2 - imdb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:13+0100\n"
+"POT-Creation-Date: 2026-12-24 01:30+0100\n"
 "PO-Revision-Date: 2023-12-14 19:05+0100\n"
 "Last-Translator: Massimo Pissarello <mapi68@gmail.com>\n"
 "Language-Team: Italian <>\n"
@@ -37,6 +37,9 @@ msgstr "%s di %s"
 msgid "** Spoiler **"
 msgstr "** Spoiler **"
 
+msgid "About IMDb"
+msgstr ""
+
 msgid "Always search in English"
 msgstr "Cerca sempre in inglese"
 
@@ -48,6 +51,9 @@ msgstr "Chiede a IMDb titoli e testi in inglese invece che nella lingua dell'int
 
 msgid "Aspect ratio"
 msgstr "Formato"
+
+msgid "Author"
+msgstr ""
 
 msgid "Biography"
 msgstr "Biografia"
@@ -72,6 +78,9 @@ msgstr "Colore"
 
 msgid "Connections"
 msgstr "Collegamenti"
+
+msgid "Contributors"
+msgstr ""
 
 msgid "Couldn't get event name"
 msgstr "Impossibile ottenere il nome dell'evento"
@@ -201,9 +210,6 @@ msgstr ""
 msgid "IMDb blocked the request (bot check)"
 msgstr ""
 
-msgid "IMDb can not get Movie Information to write to .txt file!"
-msgstr "IMDb non può ottenere le informazioni sul film da scrivere nel file .txt!"
-
 msgid "IMDb charts"
 msgstr ""
 
@@ -267,6 +273,9 @@ msgid_plural "Languages"
 msgstr[0] "Lingua"
 msgstr[1] "Lingue"
 
+msgid "License"
+msgstr ""
+
 msgid "Loading..."
 msgstr "Caricamento..."
 
@@ -285,7 +294,13 @@ msgstr ""
 msgid "Most popular movies"
 msgstr ""
 
+msgid "Move down a screen"
+msgstr ""
+
 msgid "Move the selection"
+msgstr ""
+
+msgid "Move up a screen"
 msgstr ""
 
 msgid "Next"
@@ -342,6 +357,9 @@ msgstr "Apri l'elemento selezionato"
 
 msgid "Open the series"
 msgstr "Apri la serie"
+
+msgid "Overwrite the existing files?"
+msgstr ""
 
 msgid "Page"
 msgstr "Pagina"
@@ -531,6 +549,9 @@ msgstr "Mostra durata, tipo e generi. Ha effetto dalla prossima ricerca su IMDb.
 msgid "Sound mix"
 msgstr "Audio"
 
+msgid "Source code"
+msgstr ""
+
 msgid "Still"
 msgstr "Scena"
 
@@ -554,6 +575,9 @@ msgstr "Slogan"
 
 msgid "The Internet Movie Database"
 msgstr "Internet Movie Database"
+
+msgid "This is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License. It is distributed without any warranty."
+msgstr ""
 
 msgid "This option allows you to add words/phrases for IMDb to ignore when searching. Please separate the words/phrases with commas."
 msgstr "Parole o frasi che IMDb deve ignorare durante la ricerca, separate da virgole (maiuscole e minuscole sono equivalenti)."
@@ -579,6 +603,9 @@ msgstr "Traduci i testi"
 msgid "Translating..."
 msgstr "Traduzione in corso..."
 
+msgid "Translations"
+msgstr ""
+
 msgid "Trivia"
 msgstr "Curiosità"
 
@@ -590,6 +617,9 @@ msgstr "Voto utenti"
 
 msgid "User reviews"
 msgstr "Recensioni degli utenti"
+
+msgid "Version"
+msgstr ""
 
 msgid "Video"
 msgstr "Video"

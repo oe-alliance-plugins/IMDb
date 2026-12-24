@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Enigma 2 IMDb Plugin\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:13+0100\n"
+"POT-Creation-Date: 2026-12-24 01:30+0100\n"
 "PO-Revision-Date: 2015-02-11 21:14+0100\n"
 "Last-Translator: daTa deVil <http://opena.tv>\n"
 "Language-Team: openATV\n"
@@ -38,6 +38,9 @@ msgstr "%s von %s"
 msgid "** Spoiler **"
 msgstr "** Spoiler **"
 
+msgid "About IMDb"
+msgstr "Über IMDb"
+
 msgid "Always search in English"
 msgstr "Immer auf Englisch suchen"
 
@@ -49,6 +52,9 @@ msgstr "Titel und Texte von IMDb auf Englisch statt in der Sprache der Benutzero
 
 msgid "Aspect ratio"
 msgstr "Seitenverhältnis"
+
+msgid "Author"
+msgstr "Autor"
 
 msgid "Biography"
 msgstr "Biografie"
@@ -73,6 +79,9 @@ msgstr "Farbe"
 
 msgid "Connections"
 msgstr "Verbindungen"
+
+msgid "Contributors"
+msgstr "Mitwirkende"
 
 msgid "Couldn't get event name"
 msgstr "Sendungsname nicht verfügbar"
@@ -202,9 +211,6 @@ msgstr "IMDb-Top-250"
 msgid "IMDb blocked the request (bot check)"
 msgstr "IMDb hat die Anfrage blockiert (Bot-Prüfung)"
 
-msgid "IMDb can not get Movie Information to write to .txt file!"
-msgstr "Keine Filminformationen für die .txt-Datei vorhanden!"
-
 msgid "IMDb charts"
 msgstr "IMDb-Charts"
 
@@ -268,6 +274,9 @@ msgid_plural "Languages"
 msgstr[0] "Sprache"
 msgstr[1] "Sprachen"
 
+msgid "License"
+msgstr "Lizenz"
+
 msgid "Loading..."
 msgstr "Wird geladen..."
 
@@ -286,8 +295,14 @@ msgstr "Beliebteste Serien"
 msgid "Most popular movies"
 msgstr "Beliebteste Filme"
 
+msgid "Move down a screen"
+msgstr "Einen Bildschirm nach unten gehen"
+
 msgid "Move the selection"
 msgstr "Auswahl bewegen"
+
+msgid "Move up a screen"
+msgstr "Einen Bildschirm nach oben gehen"
 
 msgid "Next"
 msgstr "Weiter"
@@ -343,6 +358,9 @@ msgstr "Gewähltes Element öffnen"
 
 msgid "Open the series"
 msgstr "Serie öffnen"
+
+msgid "Overwrite the existing files?"
+msgstr "Vorhandene Dateien überschreiben?"
 
 msgid "Page"
 msgstr "Seite"
@@ -532,6 +550,9 @@ msgstr "Laufzeit, Typ und Genres anzeigen. Wirkt ab der nächsten IMDb-Suche nac
 msgid "Sound mix"
 msgstr "Tonmischung"
 
+msgid "Source code"
+msgstr "Quellcode"
+
 msgid "Still"
 msgstr "Szenenbild"
 
@@ -555,6 +576,9 @@ msgstr "Slogan"
 
 msgid "The Internet Movie Database"
 msgstr "Die Internet Movie Database"
+
+msgid "This is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License. It is distributed without any warranty."
+msgstr "Dies ist freie Software. Sie darf unter den Bedingungen der GNU General Public License weitergegeben und verändert werden. Es gibt keine Garantie."
 
 msgid "This option allows you to add words/phrases for IMDb to ignore when searching. Please separate the words/phrases with commas."
 msgstr "Hier können Wörter/Phrasen angegeben werden, die IMDb bei der Suche ignorieren soll. Bitte durch Kommas trennen."
@@ -580,6 +604,9 @@ msgstr "Texte übersetzen"
 msgid "Translating..."
 msgstr "Übersetzung läuft..."
 
+msgid "Translations"
+msgstr "Übersetzungen"
+
 msgid "Trivia"
 msgstr "Wissenswertes"
 
@@ -591,6 +618,9 @@ msgstr "Nutzerbewertung"
 
 msgid "User reviews"
 msgstr "Nutzerrezensionen"
+
+msgid "Version"
+msgstr "Version"
 
 msgid "Video"
 msgstr "Video"

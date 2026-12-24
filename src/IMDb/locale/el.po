@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:13+0100\n"
+"POT-Creation-Date: 2026-12-24 01:30+0100\n"
 "PO-Revision-Date: 2016-09-29 04:52+0300\n"
 "Last-Translator: MCelliot_g <mcelliot_g@hotmail.com>\n"
 "Language-Team: \n"
@@ -36,6 +36,9 @@ msgstr "%s από %s"
 msgid "** Spoiler **"
 msgstr "** Spoiler **"
 
+msgid "About IMDb"
+msgstr ""
+
 msgid "Always search in English"
 msgstr "Πάντα αναζήτηση στα αγγλικά"
 
@@ -47,6 +50,9 @@ msgstr "Λήψη τίτλων και κειμένων του IMDb στα αγγ�
 
 msgid "Aspect ratio"
 msgstr "Αναλογία εικόνας"
+
+msgid "Author"
+msgstr ""
 
 msgid "Biography"
 msgstr "Βιογραφία"
@@ -71,6 +77,9 @@ msgstr "Χρώμα"
 
 msgid "Connections"
 msgstr "Συνδέσεις"
+
+msgid "Contributors"
+msgstr ""
 
 msgid "Couldn't get event name"
 msgstr "Αδυναμία λήψης ονόματος εκπομπής"
@@ -200,9 +209,6 @@ msgstr ""
 msgid "IMDb blocked the request (bot check)"
 msgstr ""
 
-msgid "IMDb can not get Movie Information to write to .txt file!"
-msgstr "Αδυναμία λήψης Πληροφοριών Ταινίας για εγγραφή σε αρχείο .txt!"
-
 msgid "IMDb charts"
 msgstr ""
 
@@ -266,6 +272,9 @@ msgid_plural "Languages"
 msgstr[0] "Γλώσσα"
 msgstr[1] "Γλώσσες"
 
+msgid "License"
+msgstr ""
+
 msgid "Loading..."
 msgstr "Φόρτωση..."
 
@@ -284,7 +293,13 @@ msgstr ""
 msgid "Most popular movies"
 msgstr ""
 
+msgid "Move down a screen"
+msgstr ""
+
 msgid "Move the selection"
+msgstr ""
+
+msgid "Move up a screen"
 msgstr ""
 
 msgid "Next"
@@ -341,6 +356,9 @@ msgstr "Άνοιγμα επιλεγμένου"
 
 msgid "Open the series"
 msgstr "Άνοιγμα σειράς"
+
+msgid "Overwrite the existing files?"
+msgstr ""
 
 msgid "Page"
 msgstr "Σελίδα"
@@ -530,6 +548,9 @@ msgstr "Εμφάνιση διάρκειας, τύπου και ειδών. Ισ�
 msgid "Sound mix"
 msgstr "Ήχος"
 
+msgid "Source code"
+msgstr ""
+
 msgid "Still"
 msgstr "Καρέ"
 
@@ -553,6 +574,9 @@ msgstr "Σλόγκαν"
 
 msgid "The Internet Movie Database"
 msgstr "Η Διαδικτυακή Βάση Δεδομένων Ταινιών"
+
+msgid "This is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License. It is distributed without any warranty."
+msgstr ""
 
 msgid "This option allows you to add words/phrases for IMDb to ignore when searching. Please separate the words/phrases with commas."
 msgstr "Λέξεις ή φράσεις που θα αγνοεί το IMDb στην αναζήτηση, χωρισμένες με κόμμα."
@@ -578,6 +602,9 @@ msgstr "Μετάφραση κειμένων"
 msgid "Translating..."
 msgstr "Μετάφραση..."
 
+msgid "Translations"
+msgstr ""
+
 msgid "Trivia"
 msgstr "Ενδιαφέροντα"
 
@@ -589,6 +616,9 @@ msgstr "Βαθμολογία χρηστών"
 
 msgid "User reviews"
 msgstr "Κριτικές χρηστών"
+
+msgid "Version"
+msgstr ""
 
 msgid "Video"
 msgstr "Βίντεο"

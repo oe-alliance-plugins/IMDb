@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Enigma 2 IMDb Plugin\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:13+0100\n"
+"POT-Creation-Date: 2026-12-24 01:30+0100\n"
 "PO-Revision-Date: 2018-12-05 00:28+0300\n"
 "Last-Translator: mosad - مساعد الجعيد <abo-mishal@hotmail.com>\n"
 "Language-Team: mosad - مساعد الجعيد\n"
@@ -34,6 +34,9 @@ msgstr "%s من %s"
 msgid "** Spoiler **"
 msgstr "** حرق للأحداث **"
 
+msgid "About IMDb"
+msgstr ""
+
 msgid "Always search in English"
 msgstr "البحث دائمًا بالإنجليزية"
 
@@ -45,6 +48,9 @@ msgstr "طلب العناوين والنصوص من IMDb بالإنجليزية 
 
 msgid "Aspect ratio"
 msgstr "نسبة العرض إلى الارتفاع"
+
+msgid "Author"
+msgstr ""
 
 msgid "Biography"
 msgstr "السيرة الذاتية"
@@ -69,6 +75,9 @@ msgstr "اللون"
 
 msgid "Connections"
 msgstr "الروابط"
+
+msgid "Contributors"
+msgstr ""
 
 msgid "Couldn't get event name"
 msgstr "تعذر الحصول على اسم البرنامج"
@@ -214,9 +223,6 @@ msgstr ""
 msgid "IMDb blocked the request (bot check)"
 msgstr ""
 
-msgid "IMDb can not get Movie Information to write to .txt file!"
-msgstr ""
-
 msgid "IMDb charts"
 msgstr ""
 
@@ -284,6 +290,9 @@ msgstr[3] "اللغات"
 msgstr[4] "اللغات"
 msgstr[5] "اللغات"
 
+msgid "License"
+msgstr ""
+
 msgid "Loading..."
 msgstr "جارٍ التحميل..."
 
@@ -302,7 +311,13 @@ msgstr ""
 msgid "Most popular movies"
 msgstr ""
 
+msgid "Move down a screen"
+msgstr ""
+
 msgid "Move the selection"
+msgstr ""
+
+msgid "Move up a screen"
 msgstr ""
 
 msgid "Next"
@@ -359,6 +374,9 @@ msgstr "فتح العنصر المحدد"
 
 msgid "Open the series"
 msgstr "فتح المسلسل"
+
+msgid "Overwrite the existing files?"
+msgstr ""
 
 msgid "Page"
 msgstr "صفحة"
@@ -548,6 +566,9 @@ msgstr "عرض المدة والنوع والتصنيفات. يسري من بح�
 msgid "Sound mix"
 msgstr "مزج الصوت"
 
+msgid "Source code"
+msgstr ""
+
 msgid "Still"
 msgstr "لقطة"
 
@@ -571,6 +592,9 @@ msgstr "الشعار"
 
 msgid "The Internet Movie Database"
 msgstr "قاعده بيانات الفيلم علي الإنترنت"
+
+msgid "This is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License. It is distributed without any warranty."
+msgstr ""
 
 msgid "This option allows you to add words/phrases for IMDb to ignore when searching. Please separate the words/phrases with commas."
 msgstr "كلمات أو عبارات يتجاهلها IMDb عند البحث، مفصولة بفواصل."
@@ -596,6 +620,9 @@ msgstr "ترجمة النصوص"
 msgid "Translating..."
 msgstr "جارٍ الترجمة..."
 
+msgid "Translations"
+msgstr ""
+
 msgid "Trivia"
 msgstr "حقائق طريفة"
 
@@ -607,6 +634,9 @@ msgstr "تقييم المستخدمين"
 
 msgid "User reviews"
 msgstr "مراجعات المستخدمين"
+
+msgid "Version"
+msgstr ""
 
 msgid "Video"
 msgstr "فيديو"
