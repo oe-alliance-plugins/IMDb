@@ -1,7 +1,7 @@
 # -*- coding: UTF-8 -*-
 from json import dumps, loads
 from os import makedirs, remove
-from os.path import isdir, split, splitext
+from os.path import isdir, isfile, split, splitext
 from re import escape, finditer, match, sub
 from shutil import copy
 from threading import Lock
@@ -192,6 +192,12 @@ def moveList(menu, how):
 	if menu.instance:
 		menu.instance.moveSelection(getattr(menu.instance, how))
 	return listIndex(menu)
+
+
+def filmPath(ref):
+	# Path of a local recording or film without its extension, None for everything else (folder, stream).
+	path = ref.getPath() if ref else ""
+	return splitext(path)[0] if path and isfile(path) else None
 
 
 def titleFromFile(ref):
@@ -385,9 +391,19 @@ def fullScreenSkin():
 STARS_WIDTHS = (210, 315, 420, 630)  # starsbar_*.png: 210 px (HD) and the larger ones per resolution.
 
 
+def starsWidth(width):
+	return min(STARS_WIDTHS, key=lambda w: abs(w - width))
+
+
+def starsFile(kind, width):
+	# kind: "empty" or "filled", width: one of STARS_WIDTHS.
+	from .layout import pluginFile
+	return pluginFile("starsbar_%s%s.png" % (kind, "" if width == STARS_WIDTHS[0] else "_%d" % width))
+
+
 def defaultSkin():
 	# The plugin's own IMDB screen, used when the image skin has none: 1920-based, scaled to the desktop.
-	from .layout import pluginFile, s, scaleSkin
+	from .layout import s, scaleSkin
 	skin = scaleSkin("""
 		<screen name="IMDB" position="center,center" size="1260,780">
 			<widget name="key_red" position="0,0" size="270,60" font="Regular;27" valign="center" halign="center" backgroundColor="#9f1313" foregroundColor="#ffffff" />
@@ -406,12 +422,11 @@ def defaultSkin():
 		</screen>""")
 	# The stars bar can't be scaled on every image (an eSlider draws its pixmap as it is): use the
 	# picture made for this resolution, at its own size.
-	width = min(STARS_WIDTHS, key=lambda w: abs(w - s(315)))
-	name = "starsbar_%s.png" if width == 210 else "starsbar_%s_" + str(width) + ".png"
+	width = starsWidth(s(315))
 	stars = """
 			<widget name="starsbg" pixmap="%s" position="%d,%d" size="%d,%d" zPosition="0" transparent="1" alphatest="on" />
 			<widget name="stars" pixmap="%s" position="%d,%d" size="%d,%d" zPosition="1" transparent="1" />
-		</screen>""" % (pluginFile(name % "empty"), s(885), s(70), width, round(width / 10), pluginFile(name % "filled"), s(885), s(70), width, round(width / 10))
+		</screen>""" % (starsFile("empty", width), s(885), s(70), width, round(width / 10), starsFile("filled", width), s(885), s(70), width, round(width / 10))
 	return skin.replace("\n\t\t</screen>", stars)
 
 
@@ -441,10 +456,9 @@ class IMDB(Screen, HelpableScreen):
 		self.callbackData = ""
 		self.callbackGenre = ""
 
-		# Always enable saving.
-		#self.saving = save
-		self.saving = True
-		self.savingpath = savepath or "/home/root/logs/imdb"
+		# Saving is always enabled (save is ignored). savepath is the path of the film without its extension:
+		# the text and the poster are then saved next to it. Without it, everything goes to the log folder.
+		self.filmPath = savepath
 		self.localpath = localpath
 
 		self.imdbId = imdbId
@@ -577,8 +591,23 @@ class IMDB(Screen, HelpableScreen):
 			"up": (self.pageUp, _("Page up")),
 		}, -1)
 
+		self.onLayoutFinish.append(self.fitStars)
 		self.onLayoutFinish.append(self.updateRichLayout)  # First layout pass, now that the widgets exist.
 		self.onLayoutFinish.append(self.getIMDB)
+
+	def fitStars(self):
+		# Many FHD skins reserve 315 px for the stars, but show the 210 px picture there. It is not scaled, so all
+		# ten stars were filled from a rating of 6.7 on. Use the picture that was made for the width in the skin.
+		from .layout import loadPixmap
+		for name, kind in (("starsbg", "empty"), ("stars", "filled")):
+			widget = self[name]
+			picture = str(dict(widget.skinAttributes or ()).get("pixmap", ""))
+			if not widget.instance or not picture.endswith("/IMDb/starsbar_%s.png" % kind):
+				continue  # Not in the skin, or a picture of its own.
+			width = starsWidth(widget.instance.size().width())
+			pixmap = loadPixmap(starsFile(kind, width)) if width != STARS_WIDTHS[0] else None
+			if pixmap:
+				widget.instance.setPixmap(pixmap)
 
 	# Page: 0 = results list, 1 = details, 2 = extra info, 3 = synopsis, 4 = reviews.
 	# Every change also updates the full-screen layout, so no code path can forget it.
@@ -1607,6 +1636,7 @@ query TitleReviewsRefine {
 		self["castlabel"].setText(text2label(self.castTxt))
 
 		self.posterurl = get(title, ("primaryImage", "url"))
+		safeRemove(self.posterFile, self.posterBigFile)  # They can be the ones of the title shown before.
 		if self.posterurl:
 			posterurl = self.posterurl.replace("_V1_", "_V1_QL75_UY%d_" % self["poster"].instance.size().height())
 			self["statusbar"].setText(_("Downloading Movie Poster..."))
@@ -1940,6 +1970,10 @@ query TitleReviewsRefine {
 			from .extras import IMDbChart
 			self.session.open(IMDbChart, ret[1], ret[0], headers=self.imdbGraphQLHeaders())
 
+	def openAbout(self):
+		from .about import IMDbAbout  # Loaded only when the information is opened.
+		self.session.open(IMDbAbout)
+
 	def openSeries(self):
 		if self.seriesInfo:
 			self.session.open(IMDB, self.seriesInfo[1] or self.seriesInfo[0], imdbId=self.seriesInfo[0])
@@ -1963,9 +1997,10 @@ query TitleReviewsRefine {
 			(_("Enter search"), self.openVirtualKeyBoard),
 			(_("IMDb charts"), self.openCharts),
 			(_("Setup"), self.setup),
+			(_("About IMDb"), self.openAbout),
 		))
 
-		if self.saving and self.titleId:
+		if self.titleId:
 			entries.extend((
 				(_("Save current Details as .json for offline use"), self.saveJsonDetails),
 				(_("Save current Details as .txt"), self.saveTxtDetails),
@@ -2000,55 +2035,84 @@ query TitleReviewsRefine {
 		ref.setName(name)
 		self.session.open(IMDbPlayer, ref)
 
+	def savingBase(self):
+		return "/home/root/logs/imdb-" + self.titleId
+
+	def saveFinished(self, files, error=None):
+		# files: what has been written. A message box, because the status line is too short for a path.
+		if self.isClosed:
+			return
+		text = []
+		if files:
+			text.append(_("IMDb save completed") + ":\n" + "\n".join(files))
+		if error:
+			print("[IMDb] saving failed:", str(error))
+			text.append(_("IMDb save failed") + ":\n" + str(error))
+		from Screens.MessageBox import MessageBox
+		self.session.open(MessageBox, "\n\n".join(text), MessageBox.TYPE_ERROR if error else MessageBox.TYPE_INFO, timeout=0 if error else 10)
+
 	def saveJsonDetails(self):
+		base = self.savingBase()
+		files = []
 		try:
-			isave = self.savingpath + "-" + self.titleId
-			writeText(isave + ".json", self.json)
+			writeText(base + ".json", self.json)
+			files.append(base + ".json")
 			if self.reviewsJSON:
-				writeText(isave + "-reviews.json", self.reviewsJSON)
-			try:
-				copy(self.posterFile, isave + ".jpg")
-			except OSError:
-				pass
-			self["statusbar"].setText(_("IMDb save completed") + ": " + isave + ".json")
-		except Exception as e:
-			print('[IMDb] saveJsonDetails exception failure:', str(e))
-			self["statusbar"].setText(_("IMDb save failed") + ": " + str(e))
+				writeText(base + "-reviews.json", self.reviewsJSON)
+				files.append(base + "-reviews.json")
+			if fileExists(self.posterFile):
+				copy(self.posterFile, base + ".jpg")
+				files.append(base + ".jpg")
+		except (OSError, ValueError) as e:
+			self.saveFinished(files, e)
+		else:
+			self.saveFinished(files)
 
 	def saveTxtDetails(self, poster=False):
-		try:
-			getTXT = self.IMDBsavetxt(poster)
-			if getTXT is not None:
-				filename = self.savingpath + "-" + self.titleId + ".txt"
-				writeText(filename, getTXT)
-				self["statusbar"].setText(_("IMDb save completed") + ": " + filename)
-			else:
-				from Screens.MessageBox import MessageBox
-				self.session.open(MessageBox, (_('IMDb can not get Movie Information to write to .txt file!')), MessageBox.TYPE_INFO, 10)
-		except Exception as e:
-			print('[IMDb] saveTxtDetails exception failure:', str(e))
-			self["statusbar"].setText(_("IMDb save failed") + ": " + str(e))
+		base = self.filmPath or self.savingBase()
+		files = [base + ".txt"]
+		if poster and self.posterurl:
+			files.append(base + ".jpg")
+		text = self.detailsText()
+		posterurl = self.posterurl
+
+		def write(answer):
+			if answer:
+				self.writeDetails(files, text, posterurl)
+
+		# Next to the film there can be a description or a cover from somewhere else.
+		existing = [x for x in files if self.filmPath and fileExists(x)]
+		if existing:
+			from Screens.MessageBox import MessageBox
+			self.session.openWithCallback(write, MessageBox, _("Overwrite the existing files?") + "\n\n" + "\n".join(existing), MessageBox.TYPE_YESNO, default=False)
+		else:
+			write(True)
 
 	def savePosterTxtDetails(self):
 		self.saveTxtDetails(True)
 
-	def IMDBsavetxt(self, poster=False):
-		if not self.titleId:
-			return None
+	def writeDetails(self, files, text, posterurl):
+		# files: the text file and, if it is wanted too, the poster.
+		written = []
+		try:
+			writeText(files[0], text)
+			written.append(files[0])
+			if len(files) > 1 and fileExists(self.posterBigFile):  # The big poster if we have it, otherwise download it.
+				copy(self.posterBigFile, files[1])
+				written.append(files[1])
+		except (OSError, ValueError) as e:
+			self.saveFinished(written, e)
+			return
+		if written == files:
+			self.saveFinished(written)
+			return
 
-		# save the poster.jpg (big poster if we have it, otherwise get full size)
-		if poster and self.posterurl:
-			postersave = self.savingpath + "-" + self.titleId + ".jpg"
-			dirname = split(postersave)[0]
-			if dirname and not isdir(dirname):
-				makedirs(dirname)
-			if fileExists(self.posterBigFile):
-				copy(self.posterBigFile, postersave)
-			else:
-				# print("[IMDB] downloading poster " + self.posterurl + " to " + postersave)
-				download = downloadPage(self.posterurl, postersave)
-				download.addErrback(self.http_failed)
+		def finished(error):  # None, the exception when writing failed, or the failure of the download.
+			self.saveFinished(written if error else files, getattr(error, "value", error))
+		# The original can have several MB, too much for the cover of a movie list.
+		downloadPage(posterurl.replace("_V1_", "_V1_QL75_UY1080_"), files[1]).addBoth(finished)
 
+	def detailsText(self):
 		return (
 			"%s\n"  # title
 			"%s\n"  # rating
@@ -2703,13 +2767,17 @@ class IMDbLCDScreen(Screen):
 class IMDbSetup(Setup):
 	def __init__(self, session):
 		Setup.__init__(self, session, "imdb", plugin="Extensions/IMDb", PluginLanguageDomain="IMDb")
-		self.setTitle(_("IMDb Setup") + " v" + __version__)
 		# Yellow is free in the setup screen: search for the current event, with the settings as they are
 		# shown (also unsaved ones, to try them out; Cancel still restores the saved values).
 		self["key_yellow"] = StaticText(_("IMDb search"))
 		self["searchActions"] = HelpableActionMap(self, ["ColorActions"], {
 			"yellow": (self.keySearch, _("Search for details from the Internet Movie Database")),
 		}, prio=0)
+
+	def createSetup(self, *args, **kwargs):
+		# Also called when a setting is changed, and sets the title from setup.xml every time.
+		Setup.createSetup(self, *args, **kwargs)
+		self.setTitle(_("IMDb Setup") + " v" + __version__)
 
 	def keySearch(self):
 		eventinfo(self.session)
@@ -2755,4 +2823,4 @@ def movielistSearch(session, serviceref, **kwargs):
 	bare = ext[1:].lower()
 	if ext in KNOWN_EXTENSIONS or bare in KNOWN_EXTENSIONS or bare in {x.lower() for x in KNOWN_EXTENSIONS2}:
 		eventName = sub(r"[\W_]+", ' ', root, 0)
-	session.open(IMDB, eventName)
+	session.open(IMDB, eventName, savepath=filmPath(serviceref))
