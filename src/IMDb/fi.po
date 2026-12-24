@@ -1,0 +1,662 @@
+# Finnish translations for enigma2-plugins package.
+# Copyright (C) 2014 THE enigma2-plugins'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the enigma2-plugins package.
+# Automatically generated, 2014.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: enigma2-plugins 3.2.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 19:13+0100\n"
+"PO-Revision-Date: 2026-12-24 20:19+0200\n"
+"Last-Translator: Orlandox\n"
+"Language-Team: Samzan/Kojo/Orlandox\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
+
+msgid " & "
+msgstr " & "
+
+#, python-format
+msgid "%d episodes"
+msgstr "%d jaksoa"
+
+#, python-format
+msgid "%d out of %d found this helpful."
+msgstr "%d/%d piti tätä hyödyllisenä."
+
+#, python-format
+msgid "%s of %s"
+msgstr "%s / %s"
+
+msgid "** Spoiler **"
+msgstr "** Juonipaljastus **"
+
+msgid "Always search in English"
+msgstr "Hae aina englanniksi"
+
+msgid "Ambiguous results"
+msgstr "Epäselvät tulokset"
+
+msgid "Ask IMDb for English titles and texts instead of the user interface language."
+msgstr "Pyydä IMDb:ltä englanninkieliset nimet ja tekstit käyttöliittymän kielen sijaan."
+
+msgid "Aspect ratio"
+msgstr "Kuvasuhde"
+
+msgid "Biography"
+msgstr "Elämäkerta"
+
+msgid "Born"
+msgstr "Syntynyt"
+
+msgid "Cast"
+msgstr "Näyttelijät"
+
+msgid "Cast & crew"
+msgstr "Näyttelijät ja tekijät"
+
+msgid "Certificate"
+msgstr "Ikäraja"
+
+msgid "Close"
+msgstr "Sulje"
+
+msgid "Color"
+msgstr "Väri"
+
+msgid "Connections"
+msgstr "Yhteydet"
+
+msgid "Couldn't get event name"
+msgstr "Ohjelman nimeä ei saatu"
+
+msgid "Country"
+msgid_plural "Countries"
+msgstr[0] "Maa"
+msgstr[1] "Maat"
+
+msgid "Creator"
+msgid_plural "Creators"
+msgstr[0] "Luoja"
+msgstr[1] "Luojat"
+
+msgid "Crew"
+msgstr "Tekijät"
+
+msgid "Details"
+msgstr "Tiedot"
+
+msgid "Details loaded. OK = play the trailer"
+msgstr "Tiedot ladattu. OK = toista traileri"
+
+msgid "Died"
+msgstr "Kuollut"
+
+msgid "Director"
+msgid_plural "Directors"
+msgstr[0] "Ohjaaja"
+msgstr[1] "Ohjaajat"
+
+msgid "Downloading Movie Poster..."
+msgstr "Ladataan elokuvan julistetta..."
+
+msgid "Downloading episodes..."
+msgstr "Ladataan jaksoja..."
+
+msgid "Downloading person details..."
+msgstr "Ladataan henkilön tietoja..."
+
+msgid "Downloading reviews..."
+msgstr "Ladataan arvosteluja..."
+
+msgid "Downloading seasons..."
+msgstr "Ladataan tuotantokausia..."
+
+msgid "Enable this to be able to access IMDb search setup from within the plugin browser."
+msgstr "Ota tämä käyttöön, jotta voit muokata IMDb-haun asetuksia suoraan lisäosien valinnassa."
+
+msgid "Enable this to be able to access IMDb searches from within the movie list."
+msgstr "Ota tämä käyttöön, jotta voit tehdä IMDb-hakuja suoraan tallenneluettelossa."
+
+msgid "Enable this to be able to access IMDb searches from within the plugin browser."
+msgstr "Ota tämä käyttöön, jotta voit tehdä IMDb-hakuja suoraan lisäosien valinnassa."
+
+msgid "Enter search"
+msgstr "Haku"
+
+msgid "Enter text to search for"
+msgstr "Tekstihaku"
+
+msgid "Episodes"
+msgstr "Jaksot"
+
+msgid "Exit"
+msgstr "Poistu"
+
+msgid "Exit IMDb search"
+msgstr "Poistu IMDb-hausta"
+
+msgid "Extra Info"
+msgstr "Lisätiedot"
+
+msgid "Filming locations"
+msgstr "Kuvauspaikat"
+
+msgid "Full plot"
+msgstr "Koko juoni"
+
+msgid "Full view"
+msgstr "Koko näkymä"
+
+msgid "Full-screen layout"
+msgstr "Koko näytön asettelu"
+
+msgid "Genre"
+msgid_plural "Genres"
+msgstr[0] "Genre"
+msgstr[1] "Genret"
+
+msgid "Goofs"
+msgstr "Mokat"
+
+msgid "IMDB Exception"
+msgstr "IMDb-poikkeus"
+
+msgid "IMDb Details parsed"
+msgstr "IMDb-tiedot jäsennetty"
+
+msgid "IMDb Download completed"
+msgstr "IMDb-lataus valmis"
+
+msgid "IMDb Download failed"
+msgstr "IMDb-lataus epäonnistui"
+
+msgid "IMDb Menu"
+msgstr "IMDb-valikko"
+
+msgid "IMDb Plugin"
+msgstr "IMDb-lisäosa"
+
+msgid "IMDb Re-Download completed"
+msgstr "IMDb-uudelleenlataus valmis"
+
+msgid "IMDb Reviews failed"
+msgstr "IMDb-arvostelut epäonnistuivat"
+
+msgid "IMDb Reviews parsed"
+msgstr "IMDb-arvostelut jäsennetty"
+
+msgid "IMDb Setup"
+msgstr "IMDb-asetukset"
+
+msgid "IMDb Top 250"
+msgstr "IMDb Top 250"
+
+msgid "IMDb blocked the request (bot check)"
+msgstr "IMDb esti pyynnön (bottitarkistus)"
+
+msgid "IMDb can not get Movie Information to write to .txt file!"
+msgstr "IMDb ei saanut elokuvan tietoja tallennettua tekstitiedostoon!"
+
+msgid "IMDb charts"
+msgstr "IMDb-listat"
+
+msgid "IMDb details unavailable"
+msgstr "IMDb-tietoja ei ole saatavilla"
+
+msgid "IMDb person"
+msgstr "IMDb-henkilö"
+
+msgid "IMDb person details unavailable"
+msgstr "IMDb-henkilötietoja ei ole saatavilla"
+
+msgid "IMDb query failed!"
+msgstr "IMDb-haku epäonnistui!"
+
+msgid "IMDb rating"
+msgstr "IMDb-luokitus"
+
+msgid "IMDb save completed"
+msgstr "IMDb-tallennus valmis"
+
+msgid "IMDb save failed"
+msgstr "IMDb-tallennus epäonnistui"
+
+msgid "IMDb search"
+msgstr "IMDb-haku"
+
+msgid "IMDb search failed, showing quick-search results (English titles)"
+msgstr "IMDb-haku epäonnistui, näytetään pikahaun tulokset (englanninkieliset nimet)"
+
+msgid "IMDb setup"
+msgstr "IMDb-asetukset"
+
+msgid "IMDb title failed!"
+msgstr "IMDb-nimikkeen haku epäonnistui!"
+
+#, python-format
+msgid "Ignoring invalid imdbId: %s"
+msgstr "Ohitetaan virheellinen imdbId: %s"
+
+msgid "Image gallery"
+msgstr "Kuvagalleria"
+
+msgid "Include adult content"
+msgstr "Sisällytä aikuisviihde"
+
+msgid "Include adult titles in the search results."
+msgstr "Sisällytä aikuisviihdenimikkeet hakutuloksiin."
+
+msgid "Include episodes in the results. Takes effect after the next search of IMDb for a show name."
+msgstr "Sisällytä jaksot tuloksiin. Tulee voimaan, kun seuraavan kerran haetaan IMDb:stä ohjelman nimeä."
+
+msgid "Interests"
+msgstr "Kiinnostuksen kohteet"
+
+msgid "Known for"
+msgstr "Tunnettu"
+
+msgid "Language"
+msgid_plural "Languages"
+msgstr[0] "Kieli"
+msgstr[1] "Kielet"
+
+msgid "Loading..."
+msgstr "Ladataan..."
+
+msgid "Lowest rated movies"
+msgstr "Huonoimmat arviot saaneet elokuvat"
+
+msgid "Menu"
+msgstr "MENU"
+
+msgid "IMDb"
+msgstr "Metascore"
+
+msgid "Most popular TV shows"
+msgstr "Suosituimmat TV-sarjat"
+
+msgid "Most popular movies"
+msgstr "Suosituimmat elokuvat"
+
+msgid "Move the selection"
+msgstr "Siirrä valintaa"
+
+msgid "Next"
+msgstr "Seuraava"
+
+msgid "Next episode"
+msgstr "Seuraava jakso"
+
+msgid "Next image"
+msgstr "Seuraava kuva"
+
+msgid "Next page"
+msgstr "Seuraava sivu"
+
+msgid "Next season"
+msgstr "Seuraava tuotantokausi"
+
+msgid "Next title"
+msgstr "Seuraava nimike"
+
+msgid "No IMDb match."
+msgstr "Ei IMDb-osumia."
+
+msgid "No IMDb match:"
+msgstr "Ei IMDb-osumia:"
+
+msgid "No biography available."
+msgstr "Elämäkertaa ei ole saatavilla."
+
+msgid "No cast list found in the database."
+msgstr "Tietokannasta ei löytynyt näyttelijätietoja."
+
+msgid "No details found."
+msgstr "Tietoja ei löytynyt."
+
+msgid "No episodes found."
+msgstr "Jaksoja ei löytynyt."
+
+msgid "No plot available."
+msgstr "Juonikuvausta ei ole saatavilla."
+
+#, python-format
+msgid "No programme information (EPG) for this channel. Use MENU > %s."
+msgstr "Ei ohjelmatietoja (EPG) tälle kanavalle. Käytä MENU > %s."
+
+msgid "No seasons found."
+msgstr "Tuotantokausia ei löytynyt."
+
+msgid "Nothing found."
+msgstr "Mitään ei löytynyt."
+
+msgid "Open the selected item"
+msgstr "Avaa valittu kohde"
+
+msgid "Open the series"
+msgstr "Avaa sarja"
+
+msgid "Page"
+msgstr "Sivu"
+
+msgid "Page down"
+msgstr "Sivu alas"
+
+msgid "Page up"
+msgstr "Sivu ylös"
+
+msgid "Parents guide"
+msgstr "Ikärajat ja sisältövaroitukset"
+
+msgid "Parsing reviews..."
+msgstr "Jäsennetään arvosteluja..."
+
+msgid "Play"
+msgstr "Toista"
+
+msgid "Play Trailer"
+msgstr "Toista traileri"
+
+msgid "Please select the matching entry"
+msgstr "Valitse sopivin hakutulos"
+
+msgid "Plot"
+msgstr "Juoni"
+
+msgid "Plot keywords"
+msgstr "Juonen avainsanat"
+
+msgid "Popularity"
+msgstr "Suosio"
+
+msgid "Poster"
+msgstr "Juliste"
+
+msgid "Posters"
+msgstr "Julisteet"
+
+msgid "Previous episode"
+msgstr "Edellinen jakso"
+
+msgid "Previous image"
+msgstr "Edellinen kuva"
+
+msgid "Previous page"
+msgstr "Edellinen sivu"
+
+msgid "Previous season"
+msgstr "Edellinen tuotantokausi"
+
+msgid "Previous title"
+msgstr "Edellinen nimike"
+
+msgid "Production companies"
+msgstr "Tuotantoyhtiöt"
+
+#, python-format
+msgid "Query IMDb: %s"
+msgstr "IMDb-haku: %s"
+
+msgid "Quotes"
+msgstr "Sitaatit"
+
+#, python-format
+msgid "Re-Query IMDb: %s..."
+msgstr "IMDb-uudelleenhaku: %s..."
+
+msgid "Release date"
+msgstr "Julkaisupäivä"
+
+#, python-format
+msgid "Result %d/%d"
+msgstr "Tulos %d/%d"
+
+msgid "Runtime"
+msgstr "Kesto"
+
+#, python-format
+msgid "S%d E%d - "
+msgstr "K%d J%d - "
+
+msgid "Save current Details as .json for offline use"
+msgstr "Tallenna nykyiset tiedot .json-muodossa offline-käyttöön"
+
+msgid "Save current Details as .txt"
+msgstr "Tallenna nykyiset tiedot tekstitiedostona"
+
+msgid "Save current Poster and Details as .txt"
+msgstr "Tallenna nykyinen juliste ja tiedot tekstitiedostona"
+
+msgid "Search Trailer"
+msgstr "Etsi traileria"
+
+msgid "Search for details from the Internet Movie Database"
+msgstr "Etsi IMDb:stä lisätietoja"
+
+#, python-format
+msgid "Season %s"
+msgstr "Tuotantokausi %s"
+
+msgid "Seasons"
+msgstr "Tuotantokaudet"
+
+msgid "Seasons and episodes"
+msgstr "Tuotantokaudet ja jaksot"
+
+msgid "Series"
+msgstr "Sarja"
+
+msgid "Settings for Internet Movie Database searches"
+msgstr "IMDb-haun asetukset"
+
+msgid "Setup"
+msgstr "Asetukset"
+
+msgid "Show a bigger poster"
+msgstr "Näytä isompi juliste"
+
+msgid "Show a darkened still of the film behind the details (full-screen layout only; needs python3-pillow)."
+msgstr "Näytä tummennettu still-kuva elokuvasta tietojen taustalla (vain koko näytön asettelussa; vaatii python3-pillow-paketin)."
+
+msgid "Show backdrop"
+msgstr "Näytä taustakuva"
+
+msgid "Show details of the selected episode"
+msgstr "Näytä valitun jakson tiedot"
+
+msgid "Show details of the selected title"
+msgstr "Näytä valitun nimikkeen tiedot"
+
+msgid "Show details, or the cast & crew list when the details are shown"
+msgstr "Näytä tiedot tai näyttelijä- ja tekijälista, kun tiedot ovat näkyvissä"
+
+msgid "Show details; on the details page, play the trailer"
+msgstr "Näytä tiedot; tietosivulla toista traileri"
+
+msgid "Show episode and year information for cast when available. Takes effect after the next fetch of show details."
+msgstr "Näytä näyttelijöiden jakso- ja vuositiedot, kun ne ovat saatavilla. Tulee voimaan ohjelman tietojen seuraavan haun jälkeen."
+
+msgid "Show episode and year information in cast list"
+msgstr "Näytä jakso- ja vuositiedot näyttelijälistassa"
+
+msgid "Show episodes in title menu"
+msgstr "Näytä jaksot nimivalikossa"
+
+msgid "Show extra information in title menu"
+msgstr "Näytä lisätiedot nimivalikossa"
+
+msgid "Show first page of user reviews"
+msgstr "Näytä käyttäjien arvostelujen ensimmäinen sivu"
+
+msgid "Show in movie list"
+msgstr "Näytä tallenneluettelossa"
+
+msgid "Show list of matched movies and series"
+msgstr "Näytä osuvimmat elokuvat ja sarjat"
+
+msgid "Show movie and series extra details"
+msgstr "Näytä elokuvien ja sarjojen lisätiedot"
+
+msgid "Show movie and series synopsis"
+msgstr "Näytä elokuvien ja sarjojen tiivistelmä"
+
+msgid "Show posters"
+msgstr "Näytä julisteet"
+
+msgid "Show search in plugin browser"
+msgstr "Näytä haku lisäosien valinnassa"
+
+msgid "Show setup in plugin browser"
+msgstr "Näytä asetukset lisäosien valinnassa"
+
+msgid "Show stills"
+msgstr "Näytä still-kuvat"
+
+msgid "Show the full biography"
+msgstr "Näytä koko elämäkerta"
+
+msgid "Show the full plot of the selected episode"
+msgstr "Näytä valitun jakson koko juoni"
+
+msgid "Show the runtime, type and genres. Takes effect after the next search of IMDb for a show name."
+msgstr "Näytä kesto, tyyppi ja genret. Tulee voimaan, kun IMDb:stä tehdään seuraavan ohjelman nimen haku."
+
+msgid "Sound mix"
+msgstr "Ääniformaatti"
+
+msgid "Still"
+msgstr "Still-kuva"
+
+msgid "Stills"
+msgstr "Still-kuvat"
+
+msgid "Storyline"
+msgstr "Juoniseloste"
+
+msgid "SubsSupport import failed"
+msgstr "SubsSupport-tuonti epäonnistui"
+
+msgid "SubsSupport search"
+msgstr "SubsSupport-haku"
+
+msgid "Synopsis"
+msgstr "Tiivistelmä"
+
+msgid "Tagline"
+msgstr "Iskulause"
+
+msgid "The Internet Movie Database"
+msgstr "The Internet Movie Database"
+
+msgid "This option allows you to add words/phrases for IMDb to ignore when searching. Please separate the words/phrases with commas."
+msgstr "Tämän vaihtoehdon avulla voit lisätä sanoja/lauseita, joita IMDb jättää huomiotta haussa. Erota sanat/lauseet pilkuilla."
+
+msgid "Title Menu"
+msgstr "Nimivalikko"
+
+msgid "Top 250 TV shows"
+msgstr "Top 250 TV-sarjat"
+
+msgid "Top 250 movies"
+msgstr "Top 250 elokuvat"
+
+msgid "Top cast"
+msgstr "Päänäyttelijät"
+
+msgid "Translate IMDb texts to the user interface language."
+msgstr "Käännä IMDb:n tekstit käyttöliittymän kielelle."
+
+msgid "Translate texts"
+msgstr "Käännä tekstit"
+
+msgid "Translating..."
+msgstr "Käännetään..."
+
+msgid "Trivia"
+msgstr "Nippelitieto"
+
+msgid "Use the plugin's own full-screen layout (HD, FHD, WQHD and UHD) with posters in the result list, a backdrop and galleries. Off: use the IMDb screen of your image's skin."
+msgstr "Käytä lisäosan omaa koko näytön asettelua (HD, FHD, WQHD ja UHD), jossa on julisteet tuloslistassa, taustakuva ja galleriat. Pois: käytä imagen ulkoasun (skin) IMDb-näkymää."
+
+msgid "User rating"
+msgstr "Käyttäjäarvio"
+
+msgid "User reviews"
+msgstr "Käyttäjäarvostelut"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Video gallery"
+msgstr "Videogalleria"
+
+msgid "View"
+msgstr "Näkymä"
+
+msgid "Words / phrases to ignore"
+msgstr "Huomiotta jätettävät sanat / lauseet"
+
+msgid "Writer"
+msgid_plural "Writers"
+msgstr[0] "Käsikirjoittaja"
+msgstr[1] "Käsikirjoittajat"
+
+msgid "YTTrailer import failed"
+msgstr "YTTrailer-tuonti epäonnistui"
+
+msgid "as"
+msgstr "on"
+
+msgid "connection error"
+msgstr "yhteysvirhe"
+
+msgid "details"
+msgstr "tiedot"
+
+msgid "localpath is no longer supported."
+msgstr "paikallista polkua (localpath) ei enää tueta."
+
+msgid "no user rating yet"
+msgstr "ei vielä käyttäjäarvioita"
+
+msgid "timeout"
+msgstr "aikakatkaisu"
+
+msgid "votes"
+msgstr "ääntä"
+
+#, python-brace-format
+msgid "{n} ep"
+msgid_plural "{n} eps"
+msgstr[0] "{n} jakso"
+msgstr[1] "{n} jaksoa"
+
+#, python-brace-format
+msgid "{n} nomination total"
+msgid_plural "{n} nominations total"
+msgstr[0] "{n} ehdokkuus yhteensä"
+msgstr[1] "{n} ehdokkuutta yhteensä"
+
+#, python-brace-format
+msgid "{n} win"
+msgid_plural "{n} wins"
+msgstr[0] "{n} voitto"
+msgstr[1] "{n} voittoa"
+
+#, python-brace-format
+msgid "{n} {award} nomination"
+msgid_plural "{n} {award} nominations"
+msgstr[0] "{n} {award} -ehdokkuus"
+msgstr[1] "{n} {award} -ehdokkuutta"
+
+#, python-brace-format
+msgid "{n} {award} win"
+msgid_plural "{n} {award} wins"
+msgstr[0] "{n} {award} -voitto"
+msgstr[1] "{n} {award} -voittoa"
