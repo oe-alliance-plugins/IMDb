@@ -1,7 +1,7 @@
 # -*- coding: UTF-8 -*-
 from json import dumps, loads
 from os import makedirs, remove
-from os.path import isdir, split, splitext
+from os.path import isdir, isfile, split, splitext
 from re import escape, finditer, match, sub
 from shutil import copy
 from threading import Lock
@@ -192,6 +192,12 @@ def moveList(menu, how):
 	if menu.instance:
 		menu.instance.moveSelection(getattr(menu.instance, how))
 	return listIndex(menu)
+
+
+def filmPath(ref):
+	# Path of a local recording or film without its extension, None for everything else (folder, stream).
+	path = ref.getPath() if ref else ""
+	return splitext(path)[0] if path and isfile(path) else None
 
 
 def titleFromFile(ref):
@@ -441,10 +447,9 @@ class IMDB(Screen, HelpableScreen):
 		self.callbackData = ""
 		self.callbackGenre = ""
 
-		# Always enable saving.
-		#self.saving = save
-		self.saving = True
-		self.savingpath = savepath or "/home/root/logs/imdb"
+		# Saving is always enabled (save is ignored). savepath is the path of the film without its extension:
+		# the text and the poster are then saved next to it. Without it, everything goes to the log folder.
+		self.filmPath = savepath
 		self.localpath = localpath
 
 		self.imdbId = imdbId
@@ -1607,6 +1612,7 @@ query TitleReviewsRefine {
 		self["castlabel"].setText(text2label(self.castTxt))
 
 		self.posterurl = get(title, ("primaryImage", "url"))
+		safeRemove(self.posterFile, self.posterBigFile)  # They can be the ones of the title shown before.
 		if self.posterurl:
 			posterurl = self.posterurl.replace("_V1_", "_V1_QL75_UY%d_" % self["poster"].instance.size().height())
 			self["statusbar"].setText(_("Downloading Movie Poster..."))
@@ -1965,7 +1971,7 @@ query TitleReviewsRefine {
 			(_("Setup"), self.setup),
 		))
 
-		if self.saving and self.titleId:
+		if self.titleId:
 			entries.extend((
 				(_("Save current Details as .json for offline use"), self.saveJsonDetails),
 				(_("Save current Details as .txt"), self.saveTxtDetails),
@@ -2000,55 +2006,84 @@ query TitleReviewsRefine {
 		ref.setName(name)
 		self.session.open(IMDbPlayer, ref)
 
+	def savingBase(self):
+		return "/home/root/logs/imdb-" + self.titleId
+
+	def saveFinished(self, files, error=None):
+		# files: what has been written. A message box, because the status line is too short for a path.
+		if self.isClosed:
+			return
+		text = []
+		if files:
+			text.append(_("IMDb save completed") + ":\n" + "\n".join(files))
+		if error:
+			print("[IMDb] saving failed:", str(error))
+			text.append(_("IMDb save failed") + ":\n" + str(error))
+		from Screens.MessageBox import MessageBox
+		self.session.open(MessageBox, "\n\n".join(text), MessageBox.TYPE_ERROR if error else MessageBox.TYPE_INFO, timeout=0 if error else 10)
+
 	def saveJsonDetails(self):
+		base = self.savingBase()
+		files = []
 		try:
-			isave = self.savingpath + "-" + self.titleId
-			writeText(isave + ".json", self.json)
+			writeText(base + ".json", self.json)
+			files.append(base + ".json")
 			if self.reviewsJSON:
-				writeText(isave + "-reviews.json", self.reviewsJSON)
-			try:
-				copy(self.posterFile, isave + ".jpg")
-			except OSError:
-				pass
-			self["statusbar"].setText(_("IMDb save completed") + ": " + isave + ".json")
-		except Exception as e:
-			print('[IMDb] saveJsonDetails exception failure:', str(e))
-			self["statusbar"].setText(_("IMDb save failed") + ": " + str(e))
+				writeText(base + "-reviews.json", self.reviewsJSON)
+				files.append(base + "-reviews.json")
+			if fileExists(self.posterFile):
+				copy(self.posterFile, base + ".jpg")
+				files.append(base + ".jpg")
+		except (OSError, ValueError) as e:
+			self.saveFinished(files, e)
+		else:
+			self.saveFinished(files)
 
 	def saveTxtDetails(self, poster=False):
-		try:
-			getTXT = self.IMDBsavetxt(poster)
-			if getTXT is not None:
-				filename = self.savingpath + "-" + self.titleId + ".txt"
-				writeText(filename, getTXT)
-				self["statusbar"].setText(_("IMDb save completed") + ": " + filename)
-			else:
-				from Screens.MessageBox import MessageBox
-				self.session.open(MessageBox, (_('IMDb can not get Movie Information to write to .txt file!')), MessageBox.TYPE_INFO, 10)
-		except Exception as e:
-			print('[IMDb] saveTxtDetails exception failure:', str(e))
-			self["statusbar"].setText(_("IMDb save failed") + ": " + str(e))
+		base = self.filmPath or self.savingBase()
+		files = [base + ".txt"]
+		if poster and self.posterurl:
+			files.append(base + ".jpg")
+		text = self.detailsText()
+		posterurl = self.posterurl
+
+		def write(answer):
+			if answer:
+				self.writeDetails(files, text, posterurl)
+
+		# Next to the film there can be a description or a cover from somewhere else.
+		existing = [x for x in files if self.filmPath and fileExists(x)]
+		if existing:
+			from Screens.MessageBox import MessageBox
+			self.session.openWithCallback(write, MessageBox, _("Overwrite the existing files?") + "\n\n" + "\n".join(existing), MessageBox.TYPE_YESNO, default=False)
+		else:
+			write(True)
 
 	def savePosterTxtDetails(self):
 		self.saveTxtDetails(True)
 
-	def IMDBsavetxt(self, poster=False):
-		if not self.titleId:
-			return None
+	def writeDetails(self, files, text, posterurl):
+		# files: the text file and, if it is wanted too, the poster.
+		written = []
+		try:
+			writeText(files[0], text)
+			written.append(files[0])
+			if len(files) > 1 and fileExists(self.posterBigFile):  # The big poster if we have it, otherwise download it.
+				copy(self.posterBigFile, files[1])
+				written.append(files[1])
+		except (OSError, ValueError) as e:
+			self.saveFinished(written, e)
+			return
+		if written == files:
+			self.saveFinished(written)
+			return
 
-		# save the poster.jpg (big poster if we have it, otherwise get full size)
-		if poster and self.posterurl:
-			postersave = self.savingpath + "-" + self.titleId + ".jpg"
-			dirname = split(postersave)[0]
-			if dirname and not isdir(dirname):
-				makedirs(dirname)
-			if fileExists(self.posterBigFile):
-				copy(self.posterBigFile, postersave)
-			else:
-				# print("[IMDB] downloading poster " + self.posterurl + " to " + postersave)
-				download = downloadPage(self.posterurl, postersave)
-				download.addErrback(self.http_failed)
+		def finished(error):  # None, the exception when writing failed, or the failure of the download.
+			self.saveFinished(written if error else files, getattr(error, "value", error))
+		# The original can have several MB, too much for the cover of a movie list.
+		downloadPage(posterurl.replace("_V1_", "_V1_QL75_UY1080_"), files[1]).addBoth(finished)
 
+	def detailsText(self):
 		return (
 			"%s\n"  # title
 			"%s\n"  # rating
@@ -2755,4 +2790,4 @@ def movielistSearch(session, serviceref, **kwargs):
 	bare = ext[1:].lower()
 	if ext in KNOWN_EXTENSIONS or bare in KNOWN_EXTENSIONS or bare in {x.lower() for x in KNOWN_EXTENSIONS2}:
 		eventName = sub(r"[\W_]+", ' ', root, 0)
-	session.open(IMDB, eventName)
+	session.open(IMDB, eventName, savepath=filmPath(serviceref))
