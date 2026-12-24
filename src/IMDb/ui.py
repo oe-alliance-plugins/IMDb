@@ -2767,13 +2767,17 @@ class IMDbLCDScreen(Screen):
 class IMDbSetup(Setup):
 	def __init__(self, session):
 		Setup.__init__(self, session, "imdb", plugin="Extensions/IMDb", PluginLanguageDomain="IMDb")
-		self.setTitle(_("IMDb Setup") + " v" + __version__)
 		# Yellow is free in the setup screen: search for the current event, with the settings as they are
 		# shown (also unsaved ones, to try them out; Cancel still restores the saved values).
 		self["key_yellow"] = StaticText(_("IMDb search"))
 		self["searchActions"] = HelpableActionMap(self, ["ColorActions"], {
 			"yellow": (self.keySearch, _("Search for details from the Internet Movie Database")),
 		}, prio=0)
+
+	def createSetup(self, *args, **kwargs):
+		# Also called when a setting is changed, and sets the title from setup.xml every time.
+		Setup.createSetup(self, *args, **kwargs)
+		self.setTitle(_("IMDb Setup") + " v" + __version__)
 
 	def keySearch(self):
 		eventinfo(self.session)
