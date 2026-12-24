@@ -1946,6 +1946,10 @@ query TitleReviewsRefine {
 			from .extras import IMDbChart
 			self.session.open(IMDbChart, ret[1], ret[0], headers=self.imdbGraphQLHeaders())
 
+	def openAbout(self):
+		from .about import IMDbAbout  # Loaded only when the information is opened.
+		self.session.open(IMDbAbout)
+
 	def openSeries(self):
 		if self.seriesInfo:
 			self.session.open(IMDB, self.seriesInfo[1] or self.seriesInfo[0], imdbId=self.seriesInfo[0])
@@ -1969,6 +1973,7 @@ query TitleReviewsRefine {
 			(_("Enter search"), self.openVirtualKeyBoard),
 			(_("IMDb charts"), self.openCharts),
 			(_("Setup"), self.setup),
+			(_("About IMDb"), self.openAbout),
 		))
 
 		if self.titleId:
