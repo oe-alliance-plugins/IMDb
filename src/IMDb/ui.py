@@ -391,9 +391,19 @@ def fullScreenSkin():
 STARS_WIDTHS = (210, 315, 420, 630)  # starsbar_*.png: 210 px (HD) and the larger ones per resolution.
 
 
+def starsWidth(width):
+	return min(STARS_WIDTHS, key=lambda w: abs(w - width))
+
+
+def starsFile(kind, width):
+	# kind: "empty" or "filled", width: one of STARS_WIDTHS.
+	from .layout import pluginFile
+	return pluginFile("starsbar_%s%s.png" % (kind, "" if width == STARS_WIDTHS[0] else "_%d" % width))
+
+
 def defaultSkin():
 	# The plugin's own IMDB screen, used when the image skin has none: 1920-based, scaled to the desktop.
-	from .layout import pluginFile, s, scaleSkin
+	from .layout import s, scaleSkin
 	skin = scaleSkin("""
 		<screen name="IMDB" position="center,center" size="1260,780">
 			<widget name="key_red" position="0,0" size="270,60" font="Regular;27" valign="center" halign="center" backgroundColor="#9f1313" foregroundColor="#ffffff" />
@@ -412,12 +422,11 @@ def defaultSkin():
 		</screen>""")
 	# The stars bar can't be scaled on every image (an eSlider draws its pixmap as it is): use the
 	# picture made for this resolution, at its own size.
-	width = min(STARS_WIDTHS, key=lambda w: abs(w - s(315)))
-	name = "starsbar_%s.png" if width == 210 else "starsbar_%s_" + str(width) + ".png"
+	width = starsWidth(s(315))
 	stars = """
 			<widget name="starsbg" pixmap="%s" position="%d,%d" size="%d,%d" zPosition="0" transparent="1" alphatest="on" />
 			<widget name="stars" pixmap="%s" position="%d,%d" size="%d,%d" zPosition="1" transparent="1" />
-		</screen>""" % (pluginFile(name % "empty"), s(885), s(70), width, round(width / 10), pluginFile(name % "filled"), s(885), s(70), width, round(width / 10))
+		</screen>""" % (starsFile("empty", width), s(885), s(70), width, round(width / 10), starsFile("filled", width), s(885), s(70), width, round(width / 10))
 	return skin.replace("\n\t\t</screen>", stars)
 
 
@@ -582,8 +591,23 @@ class IMDB(Screen, HelpableScreen):
 			"up": (self.pageUp, _("Page up")),
 		}, -1)
 
+		self.onLayoutFinish.append(self.fitStars)
 		self.onLayoutFinish.append(self.updateRichLayout)  # First layout pass, now that the widgets exist.
 		self.onLayoutFinish.append(self.getIMDB)
+
+	def fitStars(self):
+		# Many FHD skins reserve 315 px for the stars, but show the 210 px picture there. It is not scaled, so all
+		# ten stars were filled from a rating of 6.7 on. Use the picture that was made for the width in the skin.
+		from .layout import loadPixmap
+		for name, kind in (("starsbg", "empty"), ("stars", "filled")):
+			widget = self[name]
+			picture = str(dict(widget.skinAttributes or ()).get("pixmap", ""))
+			if not widget.instance or not picture.endswith("/IMDb/starsbar_%s.png" % kind):
+				continue  # Not in the skin, or a picture of its own.
+			width = starsWidth(widget.instance.size().width())
+			pixmap = loadPixmap(starsFile(kind, width)) if width != STARS_WIDTHS[0] else None
+			if pixmap:
+				widget.instance.setPixmap(pixmap)
 
 	# Page: 0 = results list, 1 = details, 2 = extra info, 3 = synopsis, 4 = reviews.
 	# Every change also updates the full-screen layout, so no code path can forget it.
